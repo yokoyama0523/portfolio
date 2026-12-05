@@ -13,7 +13,6 @@ import { Room } from "../components/home/Room";
 import { MobileBar } from "../components/MobileBar";
 import { ReserveTab } from "../components/ReserveTab";
 import { home } from "../content/home";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("dental", home.meta);
 

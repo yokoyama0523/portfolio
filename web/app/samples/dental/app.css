@@ -1,0 +1,298 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../shared";
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-xs: 561px;
+  --breakpoint-sm: 641px;
+  --breakpoint-md: 861px;
+  --breakpoint-lg: 1081px;
+  --breakpoint-xl: 1360px;
+
+  --color-*: initial;
+  --color-white: #fff;
+  --color-paper: #fff;
+  --color-mist: #f2f6f8;
+  --color-ink: #15395a;
+  --color-ink-2: #5b7286;
+  --color-ink-hover: #0e2a44;
+  --color-line: #d5dfe6;
+  --color-sky: #86aac8;
+  --color-sun: #b5574b;
+  --color-sat: #3f78a8;
+  --color-glow: rgb(134 170 200 / 0.4);
+  --color-shade: rgb(21 57 90 / 0.1);
+  --color-park: rgb(134 170 200 / 0.22);
+  --color-placeholder: #757575;
+  --color-cell: rgb(134 170 200 / 0.14);
+  --color-appt: #e6eff6;
+  --color-appt-hover: #d8e6f1;
+  --color-appt-done: #eef1f3;
+  --color-scrim: rgb(21 57 90 / 0.28);
+
+  --font-*: initial;
+  --font-min: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  --font-got: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+
+  --text-*: initial;
+  --text-10: 10px;
+  --text-11: 11px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-17: 17px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-21: 21px;
+  --text-22: 22px;
+  --text-24: 24px;
+  --text-26: 26px;
+  --text-28: 28px;
+  --text-31: 31px;
+  --text-36: 36px;
+  --text-hero: clamp(25px, 2.5vw, 34px);
+  --text-h1: clamp(28px, 3.2vw, 36px);
+  --text-news: clamp(24px, 2.8vw, 32px);
+  --text-h2: clamp(23px, 2.4vw, 28px);
+
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-tight: 1.3;
+  --leading-snug: 1.4;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+  --leading-cozy: 1.7;
+  --leading-title: 1.75;
+  --leading-note: 1.8;
+  --leading-body: 1.9;
+  --leading-loose: 2;
+  --leading-prose: 2.1;
+
+  --tracking-*: initial;
+  --tracking-none: 0;
+  --tracking-normal: normal;
+  --tracking-4: 0.04em;
+  --tracking-6: 0.06em;
+  --tracking-8: 0.08em;
+  --tracking-10: 0.1em;
+  --tracking-12: 0.12em;
+  --tracking-14: 0.14em;
+  --tracking-16: 0.16em;
+  --tracking-20: 0.2em;
+  --tracking-22: 0.22em;
+  --tracking-24: 0.24em;
+
+  --radius-*: initial;
+  --radius-xs: 3px;
+  --radius-sm: 4px;
+  --radius-box: 6px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+  --radius-circle: 50%;
+
+  --shadow-*: initial;
+  --shadow-float: 0 10px 30px -12px var(--color-shade);
+  --shadow-pop: 0 18px 40px -16px var(--color-shade);
+  --shadow-focus: 0 0 0 3px var(--color-glow);
+  --shadow-picked: inset 0 0 0 1px var(--color-ink);
+  --shadow-drawer: -12px 0 40px -20px var(--color-shade);
+
+  --stroke-width-icon: 1.6;
+
+  --spacing-gutter: clamp(20px, 5vw, 64px);
+  --spacing-safe: env(safe-area-inset-bottom);
+  --spacing-safe-12: calc(12px + env(safe-area-inset-bottom));
+  --spacing-safe-74: calc(74px + env(safe-area-inset-bottom));
+  --spacing-tcy: 0.16em;
+  --spacing-bar-shift: 4.25px;
+  --spacing-hair: 1.5px;
+  --spacing-tag: 6.4em;
+  --spacing-hero: clamp(560px, calc(100svh - 112px), 900px);
+  --spacing-hero-lg: clamp(520px, calc(100svh - 96px), 820px);
+  --spacing-hero-md: clamp(480px, calc(100svh - 160px), 720px);
+  --spacing-hero-y: clamp(32px, 7vh, 72px);
+  --spacing-hero-copy: clamp(152px, 15vw, 240px);
+  --spacing-hero-sub: clamp(40px, 6vw, 96px);
+  --spacing-copy-top: 0.62em;
+  --spacing-copy-x: 0.46em;
+  --spacing-copy-bottom: 0.42em;
+  --spacing-sub-top: 0.9em;
+  --spacing-sub-x: 0.6em;
+  --spacing-sub-bottom: 0.7em;
+  --spacing-dash: 0.7em;
+  --spacing-dash-top: 1.05em;
+  --spacing-dash-pad: 1.4em;
+  --spacing-risk: 0.6em;
+  --spacing-risk-top: 0.95em;
+  --spacing-risk-pad: 1.2em;
+  --spacing-para: 0.9em;
+  --spacing-pop: calc(100% + 6px);
+  --spacing-login: min(400px, 100%);
+  --spacing-drawer: min(460px, 100%);
+  --spacing-day-title: 8.5em;
+  --spacing-search: 15em;
+  --spacing-picker: 13em;
+  --spacing-option: 9em;
+  --spacing-hours-day: 3em;
+  --spacing-hours-label: 2.5em;
+  --spacing-alert: 1.6em;
+  --spacing-note: 1.7em;
+  --spacing-warn: 1.4em;
+  --container-content: 1120px;
+  --container-lead: 680px;
+  --container-photo: 560px;
+  --container-portrait: 360px;
+  --container-news: 880px;
+  --container-reserve: 800px;
+
+  --border-width-hair: 1.5px;
+
+  --content-slash: "／";
+  --content-prev: "‹ ";
+  --content-next: " ›";
+  --content-open: "○";
+  --content-few: "△";
+  --content-closed: "−";
+  --content-plus: "+";
+
+  --object-position-hero: 62% 40%;
+  --object-position-hero-md: 72% 50%;
+  --object-position-face: 50% 30%;
+  --object-position-room-2: 30% 50%;
+  --object-position-room-3: 20% 50%;
+
+  --default-transition-duration: 0.2s;
+  --default-transition-timing-function: ease;
+  --transition-property-bg: background;
+  --transition-property-bg-color: background, color;
+  --transition-property-choice: border-color, background;
+
+  --grid-template-columns-cta: 1fr auto;
+  --grid-template-columns-footer: 1.1fr 1fr 0.7fr;
+  --grid-template-columns-bar: 1fr 1.3fr 1fr;
+  --grid-template-columns-concept: minmax(0, 0.9fr) minmax(0, 1fr) auto;
+  --grid-template-columns-concept-lg: minmax(0, 1fr) auto;
+  --grid-template-columns-family: minmax(0, 1fr) minmax(0, 0.9fr);
+  --grid-template-columns-points: 9.5em 1fr;
+  --grid-template-columns-bring: minmax(0, 0.9fr) minmax(0, 1fr);
+  --grid-template-columns-doctor: minmax(0, 0.75fr) minmax(0, 1fr);
+  --grid-template-columns-staff: minmax(0, 0.5fr) minmax(0, 1fr);
+  --grid-template-columns-access-row: 6.5em 1fr;
+  --grid-template-columns-news-row: 6.2em auto minmax(0, 1fr);
+  --grid-template-columns-news-row-md: auto minmax(0, 1fr);
+  --grid-template-columns-side: 210px minmax(0, 1fr);
+  --grid-template-columns-step: 2em 10.5em 1fr;
+  --grid-template-columns-step-md: 1.6em 1fr;
+  --grid-template-columns-news-list: 6.4em auto minmax(0, 1fr) 10px;
+  --grid-template-columns-news-list-md: auto minmax(0, 1fr) 10px;
+  --grid-template-columns-around: minmax(0, 1fr) auto minmax(0, 1fr);
+  --grid-template-columns-week: repeat(7, 1fr);
+  --grid-template-columns-slots: repeat(auto-fill, minmax(88px, 1fr));
+  --grid-template-columns-sum: 8em 1fr;
+  --grid-template-columns-admin: 220px minmax(0, 1fr);
+  --grid-template-columns-detail: 7em minmax(0, 1fr);
+  --grid-template-columns-pair: 1fr 1fr;
+  --grid-template-columns-row: minmax(0, 1fr) auto;
+  --grid-template-columns-hours: 2.5em minmax(0, 1fr);
+  --grid-template-columns-fields: repeat(auto-fill, minmax(170px, 1fr));
+  --grid-auto-columns-room: 74%;
+
+  --animate-hero: dental-hero 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-copy-1: dental-copy 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
+  --animate-copy-2: dental-copy 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.85s both;
+  --animate-copy-3: dental-copy 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 1.2s both;
+
+  @keyframes dental-hero {
+    from {
+      opacity: 0;
+      transform: scale(1.04);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes dental-copy {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+}
+
+@import "../shared/credit.css";
+
+@custom-variant bad (&[aria-invalid="true"]);
+
+@utility break-phrase {
+  word-break: auto-phrase;
+}
+
+@utility palt {
+  font-feature-settings: "palt";
+}
+
+@utility vertical {
+  writing-mode: vertical-rl;
+}
+
+@utility horizontal {
+  writing-mode: horizontal-tb;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+}
+
+@utility upright {
+  text-orientation: upright;
+}
+
+@utility tcy {
+  text-combine-upright: all;
+}
+
+@utility select-chevron-* {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315395a' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-position: right --spacing(--value(number)) center;
+  background-size: 10px 6px;
+  background-repeat: no-repeat;
+}
+
+@utility hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--color-mist),
+    var(--color-mist) 6px,
+    var(--color-paper) 6px,
+    var(--color-paper) 12px
+  );
+}
+
+@utility credit-space {
+  --sample-wrap: var(--container-content);
+  --sample-gutter: var(--spacing-gutter);
+  --sample-credit-offset: 72px;
+
+  @variant max-md {
+    --sample-credit-offset: 62px;
+
+    &:has([data-bar]) {
+      --sample-credit-offset: 124px;
+    }
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+}

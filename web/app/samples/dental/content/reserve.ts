@@ -60,6 +60,8 @@ export const reserve = {
       label: "生年月日",
       placeholder: "1990/05/23",
       error: "1990/05/23 のように入力してください",
+      open: "カレンダーから選ぶ",
+      calendar: "生年月日のカレンダー",
     },
     who: { label: "どなたの予約ですか", options: ["本人", "子ども", "家族（本人以外）"] },
     note: { label: "備考", placeholder: "痛い場所、苦手なこと、診察券の番号、保育の希望など" },
@@ -95,5 +97,4 @@ export const reserve = {
     },
     back: "まどべ歯科のトップへ戻る",
   },
-  footer: "このページはポートフォリオ用です。予約は実際には送信されません。",
 };

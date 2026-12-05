@@ -13,7 +13,7 @@ export function Address({ withZip = false }: { withZip?: boolean }) {
       {clinic.addressParts.map((part, i) => (
         <Fragment key={part}>
           {i > 0 && <wbr />}
-          <span className="nw">{part}</span>
+          <span className="whitespace-nowrap">{part}</span>
         </Fragment>
       ))}
     </>

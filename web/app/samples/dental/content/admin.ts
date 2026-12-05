@@ -25,6 +25,10 @@ export const adminPage = {
   logout: "ログアウト",
   status: { booked: "予約", arrived: "来院済み", cancelled: "キャンセル" },
   source: { web: "WEB", tel: "TEL" },
+  datePicker: {
+    empty: "日付を選ぶ",
+    calendar: (label: string) => `${label}のカレンダー`,
+  },
   chair: (n: number) => `診療台${n}`,
   minutes: (n: number) => `${n}分`,
   day: {
@@ -194,5 +198,4 @@ export const adminPage = {
     reset: "最初の状態に戻す",
     resetConfirm: "予約・お知らせ・設定を最初の状態に戻します。よろしいですか。",
   },
-  footerLink: "院内用の画面（見本）",
 };

@@ -1,47 +1,46 @@
 import { Link } from "react-router";
-import { adminPage } from "../content/admin";
 import { footer } from "../content/chrome";
 import { clinic, reserveLabel } from "../content/clinic";
 import { Address } from "./Address";
 import { HoursNotes, HoursTable } from "./HoursTable";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
+import { btn, telNote, telNumber } from "./ui";
+
+const aboutText = "mt-5 text-13 leading-body";
 
 export function Footer({ onHome }: { onHome: boolean }) {
   return (
-    <footer className="ft">
-      <div className="ft-in">
-        <div className="ft-about">
+    <footer className="pt-28 pb-24 max-md:pt-20 max-md:pb-16">
+      <div className="mx-auto grid max-w-content grid-cols-footer gap-14 px-gutter max-md:grid-cols-1 max-md:gap-11">
+        <div>
           <Logo />
-          <p>
+          <p className={`${aboutText} text-ink-2`}>
             <Address withZip />
             <br />
             {clinic.station}
           </p>
-          <p className="ft-tel">
-            <small>{footer.telLabel}</small>
-            <a href={clinic.telHref}>{clinic.tel}</a>
+          <p className={`${aboutText} text-ink`}>
+            <small className={telNote}>{footer.telLabel}</small>
+            <a className={`${telNumber} text-22`} href={clinic.telHref}>
+              {clinic.tel}
+            </a>
           </p>
-          <Link className="btn" to={clinic.paths.reserve}>
+          <Link className={`${btn()} mt-5.5`} to={clinic.paths.reserve}>
             {reserveLabel}
           </Link>
         </div>
-        <div className="ft-hours">
-          <HoursTable caption={footer.hoursTitle} />
+        <div>
+          <HoursTable caption={footer.hoursTitle} className="text-13" />
           <HoursNotes />
         </div>
-        <nav className="ft-nav" aria-label={footer.menuTitle}>
-          <NavLinks onHome={onHome} />
+        <nav aria-label={footer.menuTitle}>
+          <NavLinks
+            onHome={onHome}
+            className="grid gap-2.5 text-14"
+            linkClassName="hover:underline hover:underline-offset-6"
+          />
         </nav>
-      </div>
-      <div className="ft-bottom">
-        <div>
-          <p>{footer.note}</p>
-          <p className="ft-links">
-            <Link to={clinic.paths.admin}>{adminPage.footerLink}</Link>
-            <small>{clinic.copyright}</small>
-          </p>
-        </div>
       </div>
     </footer>
   );

@@ -2,9 +2,24 @@ import { useState } from "react";
 import { startOfToday, ymd } from "~/samples/shared/dates";
 import { adminPage } from "../content/admin";
 import { type NewsCategory, type NewsPost, newsCategories } from "../content/posts";
+import { DateInput } from "./DateInput";
 import { dotDate, newsPath, newsState } from "./news";
 import { Sheet } from "./Sheet";
 import { clinicActions } from "./store";
+import {
+  actions,
+  block,
+  btn,
+  fieldName,
+  ghost,
+  input,
+  select,
+  statusText,
+  textareaBase,
+  underline,
+  warn,
+  wide,
+} from "./ui";
 
 const text = adminPage.news.editor;
 
@@ -59,18 +74,20 @@ export function NewsEditor({ id, news, onClose }: Props) {
 
   return (
     <Sheet title={saved ? text.editTitle : text.newTitle} onClose={onClose}>
-      <div className="when-fields two">
-        <label className="wide">
-          <span>{text.title}</span>
+      <div className="mb-3.5 grid grid-cols-2 gap-x-3 gap-y-2.5">
+        <label className={wide}>
+          <span className={fieldName}>{text.title}</span>
           <input
+            className={`${input} w-full`}
             value={draft.title}
             aria-invalid={tried && !draft.title.trim()}
             onChange={(e) => set({ title: e.target.value })}
           />
         </label>
         <label>
-          <span>{text.category}</span>
+          <span className={fieldName}>{text.category}</span>
           <select
+            className={`${select} w-full`}
             value={draft.category}
             onChange={(e) => set({ category: e.target.value as NewsCategory })}
           >
@@ -79,55 +96,57 @@ export function NewsEditor({ id, news, onClose }: Props) {
             ))}
           </select>
         </label>
-        <label>
-          <span>{text.date}</span>
-          <input
-            type="date"
-            value={draft.date}
-            aria-invalid={tried && !draft.date}
-            onChange={(e) => set({ date: e.target.value })}
-          />
-        </label>
-        <label className="wide">
-          <span>{text.body}</span>
+        <DateInput
+          label={text.date}
+          value={draft.date}
+          invalid={tried && !draft.date}
+          onChange={(date) => set({ date })}
+        />
+        <label className={wide}>
+          <span className={fieldName}>{text.body}</span>
           <textarea
-            className="news-text"
+            className={`${textareaBase} min-h-60 leading-note`}
             value={draft.body}
             aria-invalid={tried && !draft.body.trim()}
             aria-describedby="news-body-hint"
             onChange={(e) => set({ body: e.target.value })}
           />
         </label>
-        <p id="news-body-hint" className="hint wide">
+        <p id="news-body-hint" className="col-span-full -mt-1 text-12 text-ink-2">
           {text.bodyHint}
         </p>
       </div>
       {tried && errors.length > 0 && (
-        <ul className="warn" role="alert">
+        <ul className={warn} role="alert">
           {errors.map((error) => (
             <li key={error}>{error}</li>
           ))}
         </ul>
       )}
-      <div className="actions">
-        <button type="button" className="btn" onClick={() => save(true)}>
+      <div className={actions}>
+        <button type="button" className={btn()} onClick={() => save(true)}>
           {saved?.published ? text.update : text.publish}
         </button>
-        <button type="button" className="btn line" onClick={() => save(false)}>
+        <button type="button" className={btn({ line: true })} onClick={() => save(false)}>
           {saved?.published ? text.unpublish : text.saveDraft}
         </button>
       </div>
-      <p className="ok saved-note" role="status">
+      <p className={`${statusText} mt-3 min-h-note`} role="status">
         {message}
         {message && live && (
-          <a href={newsPath(id)} target="_blank" rel="noopener">
+          <a
+            className={`${underline} ml-2.5 whitespace-nowrap text-ink`}
+            href={newsPath(id)}
+            target="_blank"
+            rel="noopener"
+          >
             {text.view}
           </a>
         )}
       </p>
       {saved && (
-        <div className="block">
-          <button type="button" className="ghost danger" onClick={remove}>
+        <div className={block}>
+          <button type="button" className={ghost({ danger: true })} onClick={remove}>
             {text.remove}
           </button>
         </div>
