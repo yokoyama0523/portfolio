@@ -1,8 +1,8 @@
-hero-window.jpg	写真AC	https://www.photo-ac.com/main/detail/3986558
-counsel.jpg	写真AC	https://www.photo-ac.com/main/detail/3986839
-director.jpg	写真AC	https://www.photo-ac.com/main/detail/3986600
-hygienist.jpg	写真AC	https://www.photo-ac.com/main/detail/3986950
-reception.jpg	写真AC	https://www.photo-ac.com/main/detail/3987229
-treatment.jpg	写真AC	https://www.photo-ac.com/main/detail/3987091
-window.jpg	写真AC	https://www.photo-ac.com/main/detail/3986942
-family.jpg	写真AC	https://www.photo-ac.com/main/detail/2262547
+hero-window.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+counsel.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+director.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+hygienist.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+reception.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+treatment.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+window.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+family.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
