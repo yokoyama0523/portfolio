@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
+import { cx } from "~/samples/shared/cx";
 import { sampleMeta } from "~/samples/shared/meta";
 import { useHydrated } from "~/samples/shared/useHydrated";
 import { dotDate, newsPath, usePublicNews } from "../admin/news";
@@ -10,12 +11,18 @@ import { NewsTag } from "../components/NewsTag";
 import { PageHead } from "../components/PageHead";
 import { pageList } from "../components/pageList";
 import { ReserveTab } from "../components/ReserveTab";
+import { stamp } from "../components/ui";
 import { clinic } from "../content/clinic";
 import { newsPage as page } from "../content/news";
 import { type NewsCategory, newsCategories, newsCategorySlugs } from "../content/posts";
-import "../styles/sub.css";
 
 export const meta = () => sampleMeta("dental", page.meta);
+
+const pagerItem =
+  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-4 text-14 tabular-nums";
+const pagerLink = (active: boolean) =>
+  cx(pagerItem, active ? "border-ink bg-ink text-white" : "border-line bg-paper hover:border-sky");
+const pagerOff = `${pagerItem} border-line bg-paper opacity-40`;
 
 const search = (category: NewsCategory | null, n: number) => {
   const query = new URLSearchParams();
@@ -51,49 +58,84 @@ export default function DentalNews() {
   return (
     <>
       <Header onHome={false} />
-      <main className="sub">
+      <main>
         <PageHead title={page.title} lead={page.lead} image={page.image} alt={page.alt} />
-        <div className="news-index" ref={listRef}>
-          <nav className="news-filter" aria-label={page.filterLabel}>
-            {tabs.map((tab) => (
-              <Link
-                key={tab.label}
-                to={search(tab.value, 1)}
-                preventScrollReset
-                onClick={move}
-                aria-current={tab.value === category ? "page" : undefined}
-              >
-                {tab.label}
-              </Link>
-            ))}
+        <div
+          className="mx-auto max-w-news -scroll-mt-16 px-gutter pt-24 max-md:-scroll-mt-10 max-md:pt-16"
+          ref={listRef}
+        >
+          <nav
+            className="mb-7 flex flex-wrap gap-2 max-md:mb-5 max-md:flex-nowrap max-md:gap-1.5"
+            aria-label={page.filterLabel}
+          >
+            {tabs.map((tab) => {
+              const active = tab.value === category;
+              return (
+                <Link
+                  key={tab.label}
+                  to={search(tab.value, 1)}
+                  preventScrollReset
+                  onClick={move}
+                  aria-current={active ? "page" : undefined}
+                  className={cx(
+                    "inline-flex min-h-10 items-center rounded-pill border px-5 text-14 tracking-8 max-md:min-h-9.5 max-md:shrink-0 max-md:grow max-md:basis-auto max-md:justify-center max-md:px-2.5 max-md:text-13 max-md:tracking-4",
+                    active
+                      ? "border-ink bg-ink text-white"
+                      : "border-line bg-paper hover:border-sky",
+                  )}
+                >
+                  {tab.label}
+                </Link>
+              );
+            })}
           </nav>
           {shown.length === 0 ? (
-            <p className="news-empty">{page.empty}</p>
+            <p className="border-t border-ink py-10 text-ink-2">{page.empty}</p>
           ) : (
-            <ul className="news-rows">
+            <ul className="border-t border-ink">
               {shown.map((post) => (
-                <li key={post.id}>
-                  <Link to={newsPath(post.id)}>
-                    <time dateTime={post.date}>{dotDate(post.date)}</time>
-                    <NewsTag category={post.category} />
-                    <span className="news-title">{post.title}</span>
+                <li key={post.id} className="border-b border-line">
+                  <Link
+                    className="group grid grid-cols-news-list items-center gap-5 py-6 pr-1.5 text-15 leading-note after:size-2 after:rotate-45 after:border-t-hair after:border-r-hair after:border-ink-2 after:transition-transform hover:after:translate-x-0.75 hover:after:border-ink max-md:grid-cols-news-list-md max-md:gap-x-3.5 max-md:gap-y-2 max-md:py-5 max-md:pr-1 max-md:after:col-start-3 max-md:after:row-span-2 max-md:after:row-start-1"
+                    to={newsPath(post.id)}
+                  >
+                    <time className={stamp} dateTime={post.date}>
+                      {dotDate(post.date)}
+                    </time>
+                    <NewsTag
+                      category={post.category}
+                      className="max-md:col-start-2 max-md:row-start-1 max-md:justify-self-start"
+                    />
+                    <span className="font-medium group-hover:underline group-hover:underline-offset-5 max-md:col-span-2 max-md:col-start-1 max-md:row-start-2">
+                      {post.title}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
           )}
           {last > 1 && (
-            <nav className="news-pager" aria-label={page.pager.label}>
+            <nav
+              className="mt-10 flex flex-wrap items-center justify-center gap-2"
+              aria-label={page.pager.label}
+            >
               {current > 1 ? (
-                <Link to={search(category, current - 1)} preventScrollReset onClick={move}>
+                <Link
+                  className={pagerLink(false)}
+                  to={search(category, current - 1)}
+                  preventScrollReset
+                  onClick={move}
+                >
                   {page.pager.prev}
                 </Link>
               ) : (
-                <span aria-disabled="true">{page.pager.prev}</span>
+                <span className={pagerOff} aria-disabled="true">
+                  {page.pager.prev}
+                </span>
               )}
               {pageList(current, last).map((n, i) =>
                 n === "gap" ? (
-                  <span key={`gap-${i < 2 ? "a" : "b"}`} className="gap" aria-hidden="true">
+                  <span key={`gap-${i < 2 ? "a" : "b"}`} className="text-ink-2" aria-hidden="true">
                     …
                   </span>
                 ) : (
@@ -102,7 +144,7 @@ export default function DentalNews() {
                     to={search(category, n)}
                     preventScrollReset
                     onClick={move}
-                    className="num"
+                    className={pagerLink(n === current)}
                     aria-label={page.pager.page(n)}
                     aria-current={n === current ? "page" : undefined}
                   >
@@ -111,11 +153,18 @@ export default function DentalNews() {
                 ),
               )}
               {current < last ? (
-                <Link to={search(category, current + 1)} preventScrollReset onClick={move}>
+                <Link
+                  className={pagerLink(false)}
+                  to={search(category, current + 1)}
+                  preventScrollReset
+                  onClick={move}
+                >
                   {page.pager.next}
                 </Link>
               ) : (
-                <span aria-disabled="true">{page.pager.next}</span>
+                <span className={pagerOff} aria-disabled="true">
+                  {page.pager.next}
+                </span>
               )}
             </nav>
           )}

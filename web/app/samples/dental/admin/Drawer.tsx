@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { jpDate, ymd } from "~/samples/shared/dates";
 import { adminPage } from "../content/admin";
+import { DateInput } from "./DateInput";
 import type { Slot } from "./DayView";
 import { Sheet } from "./Sheet";
 import {
@@ -13,6 +14,22 @@ import {
   type Settings,
   slotTimes,
 } from "./store";
+import {
+  actions,
+  block,
+  btn,
+  fieldName,
+  fields,
+  input,
+  panelTitle,
+  pill,
+  row,
+  select,
+  statusText,
+  textarea,
+  warn,
+  wide,
+} from "./ui";
 
 const text = adminPage.drawer;
 const L = text.labels;
@@ -51,18 +68,15 @@ function When({
     ? freeChairs(data, date, time, minutes, ignore)
     : [];
   return (
-    <div className="when-fields">
+    <div className={fields}>
+      <DateInput label={L.date} value={date} onChange={onDate} />
       <label>
-        <span>{L.date}</span>
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => e.target.value && onDate(e.target.value)}
-        />
-      </label>
-      <label>
-        <span>{L.time}</span>
-        <select value={time} onChange={(e) => onTime(e.target.value)}>
+        <span className={fieldName}>{L.time}</span>
+        <select
+          className={`${select} w-full`}
+          value={time}
+          onChange={(e) => onTime(e.target.value)}
+        >
           {times.length === 0 && <option value={time}>{text.empty}</option>}
           {times.map((t) => (
             <option key={t} value={t}>
@@ -72,8 +86,12 @@ function When({
         </select>
       </label>
       <label>
-        <span>{L.chair}</span>
-        <select value={chair} onChange={(e) => onChair(Number(e.target.value))}>
+        <span className={fieldName}>{L.chair}</span>
+        <select
+          className={`${select} w-full`}
+          value={chair}
+          onChange={(e) => onChair(Number(e.target.value))}
+        >
           {chairs.length === 0 && <option value={chair}>{text.empty}</option>}
           {chairs.map((c) => (
             <option key={c} value={c}>
@@ -82,7 +100,7 @@ function When({
           ))}
         </select>
       </label>
-      {chairs.length === 0 && <p className="warn">{text.noFree}</p>}
+      {chairs.length === 0 && <p className={warn}>{text.noFree}</p>}
     </div>
   );
 }
@@ -115,28 +133,31 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
   ];
   return (
     <>
-      <p className={`state ${r.status}`}>{adminPage.status[r.status]}</p>
-      <dl className="detail-list">
+      <p className={pill(r.status)}>{adminPage.status[r.status]}</p>
+      <dl>
         {rows.map(([term, value]) => (
-          <div key={term}>
-            <dt>{term}</dt>
-            <dd>{value}</dd>
+          <div
+            key={term}
+            className="grid grid-cols-detail items-center gap-2 border-b border-b-line py-2 text-13"
+          >
+            <dt className="text-ink-2">{term}</dt>
+            <dd className="wrap-anywhere">{value}</dd>
           </div>
         ))}
       </dl>
-      <div className="actions">
+      <div className={actions}>
         {r.status === "booked" && (
           <>
             <button
               type="button"
-              className="btn"
+              className={btn()}
               onClick={() => clinicActions.change(r.id, { status: "arrived" })}
             >
               {text.arrive}
             </button>
             <button
               type="button"
-              className="btn line"
+              className={btn({ line: true })}
               onClick={() => clinicActions.change(r.id, { status: "cancelled" })}
             >
               {text.cancel}
@@ -146,7 +167,7 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
         {r.status !== "booked" && (
           <button
             type="button"
-            className="btn line"
+            className={btn({ line: true })}
             onClick={() => clinicActions.change(r.id, { status: "booked" })}
           >
             {text.restore}
@@ -154,8 +175,8 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
         )}
       </div>
       {r.status === "booked" && (
-        <section className="block">
-          <h3>{text.moveTitle}</h3>
+        <section className={block}>
+          <h3 className={panelTitle}>{text.moveTitle}</h3>
           <When
             data={data}
             date={date}
@@ -169,7 +190,7 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
           />
           <button
             type="button"
-            className="btn line"
+            className={btn({ line: true })}
             disabled={!canMove}
             onClick={() => clinicActions.change(r.id, { date, time, chair })}
           >
@@ -177,9 +198,10 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
           </button>
         </section>
       )}
-      <section className="block">
-        <h3>{L.note}</h3>
+      <section className={block}>
+        <h3 className={panelTitle}>{L.note}</h3>
         <textarea
+          className={textarea}
           aria-label={L.note}
           value={note}
           onChange={(e) => {
@@ -187,10 +209,10 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
             setSaved("");
           }}
         />
-        <div className="row">
+        <div className={row}>
           <button
             type="button"
-            className="btn line"
+            className={btn({ line: true })}
             onClick={() => {
               clinicActions.change(r.id, { note });
               setSaved(text.saved);
@@ -198,7 +220,7 @@ function Detail({ r, data }: { r: Reservation; data: Data }) {
           >
             {text.saveNote}
           </button>
-          <span className="ok" role="status">
+          <span className={statusText} role="status">
             {saved}
           </span>
         </div>
@@ -253,7 +275,7 @@ function NewForm({ slot, data, onDone }: { slot: Slot; data: Data; onDone: (id: 
   };
 
   return (
-    <div className="new">
+    <div>
       <When
         data={data}
         date={date}
@@ -264,10 +286,14 @@ function NewForm({ slot, data, onDone }: { slot: Slot; data: Data; onDone: (id: 
         onTime={setTime}
         onChair={setChair}
       />
-      <div className="when-fields">
+      <div className={fields}>
         <label>
-          <span>{L.length}</span>
-          <select value={minutes} onChange={(e) => setMinutes(Number(e.target.value))}>
+          <span className={fieldName}>{L.length}</span>
+          <select
+            className={`${select} w-full`}
+            value={minutes}
+            onChange={(e) => setMinutes(Number(e.target.value))}
+          >
             {text.lengths.map((n) => (
               <option key={n} value={n}>
                 {adminPage.minutes(n)}
@@ -276,44 +302,65 @@ function NewForm({ slot, data, onDone }: { slot: Slot; data: Data; onDone: (id: 
           </select>
         </label>
         <label>
-          <span>{L.kind}</span>
-          <select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+          <span className={fieldName}>{L.kind}</span>
+          <select
+            className={`${select} w-full`}
+            value={kind}
+            onChange={(e) => setKind(e.target.value as Kind)}
+          >
             {text.kinds.map((k) => (
               <option key={k}>{k}</option>
             ))}
           </select>
         </label>
-        <label className="wide">
-          <span>{L.menu}</span>
-          <select value={menu} onChange={(e) => setMenu(e.target.value)}>
+        <label className={wide}>
+          <span className={fieldName}>{L.menu}</span>
+          <select
+            className={`${select} w-full`}
+            value={menu}
+            onChange={(e) => setMenu(e.target.value)}
+          >
             {text.menus.map((m) => (
               <option key={m}>{m}</option>
             ))}
           </select>
         </label>
       </div>
-      <div className="when-fields">
-        <label className="wide">
-          <span>{L.name}</span>
-          <input value={name} onChange={(e) => setName(e.target.value)} />
+      <div className={fields}>
+        <label className={wide}>
+          <span className={fieldName}>{L.name}</span>
+          <input
+            className={`${input} w-full`}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
         </label>
-        <label className="wide">
-          <span>{L.kana}</span>
-          <input value={kana} onChange={(e) => setKana(e.target.value)} />
+        <label className={wide}>
+          <span className={fieldName}>{L.kana}</span>
+          <input
+            className={`${input} w-full`}
+            value={kana}
+            onChange={(e) => setKana(e.target.value)}
+          />
         </label>
-        <label className="wide">
-          <span>{L.tel}</span>
-          <input type="tel" value={tel} onChange={(e) => setTel(e.target.value)} />
+        <label className={wide}>
+          <span className={fieldName}>{L.tel}</span>
+          <input
+            type="tel"
+            className={`${input} w-full`}
+            value={tel}
+            onChange={(e) => setTel(e.target.value)}
+          />
         </label>
-        <label className="wide">
-          <span>{L.note}</span>
-          <textarea value={note} onChange={(e) => setNote(e.target.value)} />
+        <label className={wide}>
+          <span className={fieldName}>{L.note}</span>
+          <textarea className={textarea} value={note} onChange={(e) => setNote(e.target.value)} />
         </label>
       </div>
-      <p className="warn" role="alert">
+      <p className={warn} role="alert">
         {error}
       </p>
-      <button type="button" className="btn" onClick={create}>
+      <button type="button" className={btn()} onClick={create}>
         {text.create}
       </button>
     </div>

@@ -39,7 +39,7 @@ export const footer = {
   hoursTitle: "診療時間",
   menuTitle: "ページ",
   telLabel: "TEL",
-  note: "このページはポートフォリオ用の架空の医院です。写真は写真ACの素材で、本文の人物とは関係ありません。",
+  note: "写真は画像生成AI（Google Gemini）で作ったもので、実在の人物・医院ではありません。",
 };
 
 export const crumbs = { label: "現在の位置", home: "トップ" };

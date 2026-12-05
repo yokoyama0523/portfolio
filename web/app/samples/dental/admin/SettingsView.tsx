@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { cx } from "~/samples/shared/cx";
 import { jpDate } from "~/samples/shared/dates";
 import { Lines } from "~/samples/shared/Lines";
 import { adminPage } from "../content/admin";
+import { DateInput } from "./DateInput";
 import { DAY_NAMES, WEEK_ORDER } from "./hours";
 import {
   clinicActions,
@@ -12,6 +14,20 @@ import {
   toMinutes,
   toTime,
 } from "./store";
+import {
+  btn,
+  choiceName,
+  ghost,
+  inputBase,
+  lead,
+  padded,
+  panelTitle,
+  row,
+  select,
+  statusText,
+  toolbar,
+  warn,
+} from "./ui";
 
 const text = adminPage.settings;
 const PARTS: Part[] = ["am", "pm"];
@@ -25,6 +41,9 @@ const timeOptions = (from: number, to: number) => {
 const TIMES = timeOptions(7 * 60, 22 * 60);
 const SLOTS = [15, 30, 60];
 const CHAIRS = [1, 2, 3, 4, 5];
+
+const cell = "py-2 pr-5 text-left whitespace-nowrap";
+const option = "inline-flex flex-col items-start gap-1";
 
 const parse = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
@@ -57,14 +76,16 @@ function SessionFields({
 }) {
   const name = DAY_NAMES[day];
   return (
-    <div className={session.open ? "session" : "session off"}>
+    <div className="flex items-center gap-2">
       <input
         type="checkbox"
+        className={`${inputBase} mr-1 size-4.5 min-h-0 accent-ink`}
         aria-label={text.openLabel(name, text[part])}
         checked={session.open}
         onChange={() => onChange({ ...session, open: !session.open })}
       />
       <select
+        className={select}
         aria-label={text.start(name, text[part])}
         value={session.start}
         disabled={!session.open}
@@ -74,8 +95,11 @@ function SessionFields({
           <option key={t}>{t}</option>
         ))}
       </select>
-      <span aria-hidden="true">{text.to}</span>
+      <span className="text-ink-2" aria-hidden="true">
+        {text.to}
+      </span>
       <select
+        className={select}
         aria-label={text.end(name, text[part])}
         value={session.end}
         disabled={!session.open}
@@ -126,44 +150,68 @@ export function SettingsView({ settings }: { settings: Settings }) {
 
   return (
     <>
-      <div className="toolbar settings-bar">
+      <div className={toolbar}>
         {errors.length > 0 ? (
-          <ul className="warn" role="alert">
+          <ul className={warn} role="alert">
             {errors.map((error) => (
               <li key={error}>{error}</li>
             ))}
           </ul>
         ) : (
-          <span className="ok" role="status">
+          <span className={statusText} role="status">
             {message}
           </span>
         )}
-        <button type="button" className="btn" disabled={errors.length > 0} onClick={save}>
+        <button
+          type="button"
+          className={`${btn()} ml-auto`}
+          disabled={errors.length > 0}
+          onClick={save}
+        >
           {text.save}
         </button>
       </div>
-      <section className="pnl">
-        <h2>{text.weekTitle}</h2>
-        <p className="lead">
+      <section className={padded}>
+        <h2 className={panelTitle}>{text.weekTitle}</h2>
+        <p className={lead}>
           <Lines lines={text.weekLead} />
         </p>
-        <div className="week-wrap">
-          <table className="week">
-            <thead>
+        <div className="overflow-x-auto">
+          <table className="min-w-140 border-collapse max-md:block max-md:min-w-0">
+            <thead className="max-md:hidden">
               <tr>
-                <th scope="col">{text.day}</th>
-                <th scope="col">{text.am}</th>
-                <th scope="col">{text.pm}</th>
+                {([text.day, text.am, text.pm] as const).map((label) => (
+                  <th key={label} scope="col" className={`${cell} text-12 font-medium text-ink-2`}>
+                    {label}
+                  </th>
+                ))}
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block">
               {WEEK_ORDER.map((day) => (
-                <tr key={day}>
-                  <th scope="row" className={day === 0 ? "sun" : day === 6 ? "sat" : undefined}>
+                <tr
+                  key={day}
+                  className="border-t border-t-line max-md:grid max-md:grid-cols-hours max-md:py-2"
+                >
+                  <th
+                    scope="row"
+                    className={cx(
+                      cell,
+                      "w-hours-day font-medium max-md:row-span-2 max-md:self-center max-md:p-0",
+                      day === 0 && "text-sun",
+                      day === 6 && "text-sat",
+                    )}
+                  >
                     {DAY_NAMES[day]}
                   </th>
                   {PARTS.map((part) => (
-                    <td key={part} data-label={text[part]}>
+                    <td
+                      key={part}
+                      className={`${cell} max-md:flex max-md:items-center max-md:gap-2.5 max-md:py-1 max-md:pr-0`}
+                    >
+                      <span className="hidden w-hours-label text-12 text-ink-2 max-md:block">
+                        {text[part]}
+                      </span>
                       <SessionFields
                         day={day}
                         part={part}
@@ -178,12 +226,13 @@ export function SettingsView({ settings }: { settings: Settings }) {
           </table>
         </div>
       </section>
-      <section className="pnl">
-        <h2>{text.slotTitle}</h2>
-        <div className="grid-fields">
-          <label className="sel" htmlFor="s-slot">
-            <span>{text.slotMinutes}</span>
+      <section className={padded}>
+        <h2 className={panelTitle}>{text.slotTitle}</h2>
+        <div className="grid grid-cols-fields gap-x-6 gap-y-4">
+          <label className={option} htmlFor="s-slot">
+            <span className={choiceName}>{text.slotMinutes}</span>
             <select
+              className={`${select} min-w-option`}
               id="s-slot"
               value={draft.slotMinutes}
               onChange={(e) => set({ slotMinutes: Number(e.target.value) })}
@@ -195,9 +244,10 @@ export function SettingsView({ settings }: { settings: Settings }) {
               ))}
             </select>
           </label>
-          <label className="sel" htmlFor="s-chairs">
-            <span>{text.chairs}</span>
+          <label className={option} htmlFor="s-chairs">
+            <span className={choiceName}>{text.chairs}</span>
             <select
+              className={`${select} min-w-option`}
               id="s-chairs"
               value={draft.chairs}
               onChange={(e) => set({ chairs: Number(e.target.value) })}
@@ -209,9 +259,10 @@ export function SettingsView({ settings }: { settings: Settings }) {
               ))}
             </select>
           </label>
-          <label className="sel" htmlFor="s-ahead">
-            <span>{text.lookahead}</span>
+          <label className={option} htmlFor="s-ahead">
+            <span className={choiceName}>{text.lookahead}</span>
             <select
+              className={`${select} min-w-option`}
               id="s-ahead"
               value={draft.lookaheadDays}
               onChange={(e) => set({ lookaheadDays: Number(e.target.value) })}
@@ -225,26 +276,24 @@ export function SettingsView({ settings }: { settings: Settings }) {
           </label>
         </div>
       </section>
-      <section className="pnl">
-        <h2>{text.holidaysTitle}</h2>
-        <div className="row">
-          <input
-            type="date"
-            aria-label={text.holidaysTitle}
-            value={holiday}
-            onChange={(e) => setHoliday(e.target.value)}
-          />
-          <button type="button" className="btn line" onClick={addHoliday}>
+      <section className={padded}>
+        <h2 className={panelTitle}>{text.holidaysTitle}</h2>
+        <div className={row}>
+          <DateInput label={text.holidaysTitle} hideLabel value={holiday} onChange={setHoliday} />
+          <button type="button" className={btn({ line: true })} onClick={addHoliday}>
             {text.holidayAdd}
           </button>
         </div>
-        <ul className="holidays">
+        <ul className="mt-3 max-w-95">
           {draft.holidays.map((date) => (
-            <li key={date}>
+            <li
+              key={date}
+              className="flex items-center justify-between border-b border-b-line py-1.5"
+            >
               {jpDate(parse(date))}
               <button
                 type="button"
-                className="ghost"
+                className={ghost()}
                 onClick={() => set({ holidays: draft.holidays.filter((d) => d !== date) })}
               >
                 {text.holidayRemove}
@@ -253,10 +302,10 @@ export function SettingsView({ settings }: { settings: Settings }) {
           ))}
         </ul>
       </section>
-      <section className="pnl">
-        <h2>{text.resetTitle}</h2>
-        <p className="lead">{text.resetLead}</p>
-        <button type="button" className="btn line" onClick={reset}>
+      <section className={padded}>
+        <h2 className={panelTitle}>{text.resetTitle}</h2>
+        <p className={lead}>{text.resetLead}</p>
+        <button type="button" className={btn({ line: true })} onClick={reset}>
           {text.reset}
         </button>
       </section>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
+import { cx } from "~/samples/shared/cx";
 import { startOfToday } from "~/samples/shared/dates";
 import { sampleMeta } from "~/samples/shared/meta";
 import { AdminLogin } from "../admin/AdminLogin";
@@ -10,14 +11,15 @@ import { NewsEditor } from "../admin/NewsEditor";
 import { NewsView } from "../admin/NewsView";
 import { SettingsView } from "../admin/SettingsView";
 import { clinicActions, newNewsId, useClinic } from "../admin/store";
+import { root } from "../admin/ui";
 import { WindowMark } from "../components/Icons";
 import { adminPage as text } from "../content/admin";
 import { clinic as site } from "../content/clinic";
-import "../styles/admin.css";
 
 export const meta = () => sampleMeta("dental", text.meta);
 
 const [firstView] = text.views;
+const footLink = "cursor-pointer text-left text-ink-2 underline underline-offset-4";
 
 const parse = (date: string) => {
   const [y, m, d] = date.split("-").map(Number);
@@ -59,42 +61,52 @@ export default function DentalAdmin() {
     openReservation(id);
   };
 
-  if (!data || !date) return <div className="adm" />;
+  if (!data || !date) return <div className={root} />;
   if (!data.signedIn)
     return (
-      <div className="adm">
+      <div className={root}>
         <AdminLogin />
       </div>
     );
 
   return (
-    <div className="adm">
-      <div className="adm-app">
-        <aside className="adm-side">
-          <p className="adm-brand">
+    <div className={root}>
+      <div className="grid min-h-screen grid-cols-admin max-md:grid-cols-1">
+        <aside className="sticky top-0 flex h-screen flex-col gap-6 border-r border-r-line bg-paper px-4 py-6 max-md:static max-md:h-auto max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-3 max-md:border-r-0 max-md:border-b max-md:border-b-line max-md:py-3">
+          <p className="flex items-center gap-2.5 px-2">
             <WindowMark />
             <span>
-              <b>{site.name}</b>
-              <small>{text.brand}</small>
+              <b className="block font-min text-17 leading-tight font-semibold tracking-14">
+                {site.name}
+              </b>
+              <small className="text-11 text-ink-2">{text.brand}</small>
             </span>
           </p>
-          <nav aria-label={text.navLabel}>
+          <nav
+            className="grid gap-1 max-md:order-3 max-md:flex max-md:w-full max-md:overflow-x-auto"
+            aria-label={text.navLabel}
+          >
             {text.views.map((item) => (
               <Link
                 key={item.id}
                 to={{ hash: item.id }}
+                className={cx(
+                  "rounded-box px-3 py-2.25 max-md:whitespace-nowrap",
+                  item.id === view.id ? "bg-ink text-white" : "hover:bg-mist",
+                )}
                 aria-current={item.id === view.id ? "page" : undefined}
               >
                 {item.label}
               </Link>
             ))}
           </nav>
-          <div className="adm-side-ft">
-            <a href={site.paths.home} target="_blank" rel="noopener">
+          <div className="mt-auto grid gap-2 px-3 text-12 max-md:mt-0 max-md:ml-auto max-md:flex max-md:gap-3.5 max-md:px-0">
+            <a className={footLink} href={site.paths.home} target="_blank" rel="noopener">
               {text.openSite}
             </a>
             <button
               type="button"
+              className={footLink}
               onClick={() => {
                 clinicActions.signOut();
                 navigate({ hash: "" });
@@ -104,8 +116,10 @@ export default function DentalAdmin() {
             </button>
           </div>
         </aside>
-        <main className="adm-main">
-          <h1>{view.label}</h1>
+        <main className="min-w-0 px-8 pt-7 pb-16 max-md:px-4 max-md:pt-5 max-md:pb-12">
+          <h1 className="mb-4.5 font-min text-22 leading-normal font-semibold tracking-12">
+            {view.label}
+          </h1>
           {view.id === "day" && (
             <DayView
               date={date}

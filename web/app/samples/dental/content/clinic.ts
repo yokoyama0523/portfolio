@@ -5,7 +5,6 @@ const home = samplePath("dental");
 export const clinic = {
   name: "まどべ歯科",
   tagline: "家族で通う歯医者",
-  copyright: "© Madobe Dental",
   tel: "03-0000-0000",
   telHref: "tel:0300000000",
   zip: "〒000-0000",

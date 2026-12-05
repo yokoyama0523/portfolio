@@ -5,9 +5,31 @@ import { adminPage } from "../content/admin";
 import { type NewsCategory, type NewsPost, newsCategories } from "../content/posts";
 import { byNewest, dotDate, type NewsState, newsPath, newsState } from "./news";
 import { Pager } from "./Pager";
+import {
+  btn,
+  choiceLabel,
+  choiceName,
+  count,
+  empty,
+  filters,
+  link,
+  listCell,
+  listHead,
+  listHeadCell,
+  listRow,
+  listTable,
+  pill,
+  segment,
+  segmentButton,
+  select,
+  tableWrap,
+  underline,
+} from "./ui";
 
 const text = adminPage.news;
 const STATES = Object.keys(text.states) as NewsState[];
+const columns = ["date", "category", "title", "state", "page"] as const;
+const cell = `${listCell} py-3`;
 
 type Props = { news: NewsPost[]; onOpen: (id: string) => void; onNew: () => void };
 
@@ -34,13 +56,14 @@ export function NewsView({ news, onOpen, onNew }: Props) {
 
   return (
     <>
-      <div className="pnl filters" ref={top}>
-        <fieldset className="seg">
-          <legend className="sr">{text.state}</legend>
-          {(["all", ...STATES] as const).map((id) => (
+      <div className={filters} ref={top}>
+        <fieldset className={segment}>
+          <legend className="sr-only">{text.state}</legend>
+          {(["all", ...STATES] as const).map((id, i) => (
             <button
               key={id}
               type="button"
+              className={segmentButton(state === id, i === 0)}
               aria-pressed={state === id}
               onClick={() => {
                 setState(id);
@@ -51,9 +74,10 @@ export function NewsView({ news, onOpen, onNew }: Props) {
             </button>
           ))}
         </fieldset>
-        <label className="sel">
-          <span>{text.category}</span>
+        <label className={choiceLabel}>
+          <span className={choiceName}>{text.category}</span>
           <select
+            className={select}
             value={category}
             onChange={(e) => {
               setCategory(e.target.value as NewsCategory | "all");
@@ -66,49 +90,64 @@ export function NewsView({ news, onOpen, onNew }: Props) {
             ))}
           </select>
         </label>
-        <span className="count">
+        <span className={count}>
           {rows.length > 0
             ? text.range(start + 1, start + shown.length, rows.length)
             : text.count(0)}
         </span>
-        <button type="button" className="btn" onClick={onNew}>
+        <button type="button" className={btn()} onClick={onNew}>
           {text.add}
         </button>
       </div>
-      <div className="pnl table-wrap">
+      <div className={tableWrap}>
         {rows.length === 0 ? (
-          <p className="empty">{text.empty}</p>
+          <p className={empty}>{text.empty}</p>
         ) : (
-          <table className="nlist">
-            <thead>
+          <table className={`${listTable} min-w-160`}>
+            <thead className={listHead}>
               <tr>
-                <th scope="col">{text.columns.date}</th>
-                <th scope="col">{text.columns.category}</th>
-                <th scope="col">{text.columns.title}</th>
-                <th scope="col">{text.columns.state}</th>
-                <th scope="col">{text.columns.page}</th>
+                {columns.map((column) => (
+                  <th key={column} scope="col" className={`${listHeadCell} whitespace-nowrap`}>
+                    {text.columns[column]}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {shown.map((post) => {
                 const value = newsState(post, today);
                 return (
-                  <tr key={post.id}>
-                    <td className="date">{dotDate(post.date)}</td>
-                    <td>
+                  <tr key={post.id} className={`${listRow} max-md:gap-y-1.5`}>
+                    <td
+                      className={`${cell} whitespace-nowrap text-ink-2 tabular-nums max-md:col-start-1 max-md:row-start-1`}
+                    >
+                      {dotDate(post.date)}
+                    </td>
+                    <td className={`${cell} max-md:col-start-1 max-md:row-start-3`}>
                       <NewsTag category={post.category} />
                     </td>
-                    <td className="title">
-                      <button type="button" onClick={() => onOpen(post.id)}>
+                    <td
+                      className={`${cell} w-full max-md:col-start-1 max-md:col-end-3 max-md:row-start-2 max-md:row-end-3`}
+                    >
+                      <button type="button" className={link} onClick={() => onOpen(post.id)}>
                         {post.title}
                       </button>
                     </td>
-                    <td>
-                      <span className={`state ${value}`}>{text.states[value]}</span>
+                    <td
+                      className={`${cell} max-md:col-start-2 max-md:row-start-1 max-md:justify-self-end`}
+                    >
+                      <span className={pill(value)}>{text.states[value]}</span>
                     </td>
-                    <td className="view">
+                    <td
+                      className={`${cell} max-md:col-start-2 max-md:row-start-3 max-md:justify-self-end`}
+                    >
                       {value === "live" && (
-                        <a href={newsPath(post.id)} target="_blank" rel="noopener">
+                        <a
+                          className={`${underline} whitespace-nowrap`}
+                          href={newsPath(post.id)}
+                          target="_blank"
+                          rel="noopener"
+                        >
                           {text.view}
                         </a>
                       )}
