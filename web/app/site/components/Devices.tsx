@@ -16,7 +16,7 @@ export function LaptopMock({ image, sizes, alt = "" }: Props) {
           />
         </span>
       </span>
-      <span className="-mx-hinge block h-2.5 rounded-b-laptop bg-gradient-to-b from-hinge-light to-hinge-dark" />
+      <span className="-mx-hinge block h-2.5 rounded-b-laptop bg-linear-to-b from-hinge-light to-hinge-dark" />
     </span>
   );
 }

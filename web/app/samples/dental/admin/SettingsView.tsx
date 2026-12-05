@@ -177,7 +177,7 @@ export function SettingsView({ settings }: { settings: Settings }) {
           <Lines lines={text.weekLead} />
         </p>
         <div className="overflow-x-auto">
-          <table className="min-w-140 border-collapse max-md:block max-md:min-w-0">
+          <table className="min-w-week-table border-collapse max-md:block max-md:min-w-0">
             <thead className="max-md:hidden">
               <tr>
                 {([text.day, text.am, text.pm] as const).map((label) => (
