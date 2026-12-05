@@ -1,6 +1,23 @@
 import { SelectField } from "~/samples/shared/form/SelectField";
 import { TextField } from "~/samples/shared/form/TextField";
 import { checkout } from "../content/checkout";
+import {
+  field as fieldClasses,
+  fieldset,
+  ghostButton,
+  grid,
+  hint,
+  legend,
+  nav,
+  option,
+  optionNote,
+  options,
+  optionTitle,
+  primary,
+  radio,
+  selectField,
+  wide,
+} from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 const { wrap, payment } = checkout;
@@ -12,6 +29,7 @@ export function ExtrasPane({ form }: { form: Checkout }) {
       id={id}
       {...payment[id]}
       className={className}
+      classes={fieldClasses}
       required={checkout.required}
       invalid={card.isInvalid(id)}
       inputRef={card.register(id)}
@@ -20,47 +38,51 @@ export function ExtrasPane({ form }: { form: Checkout }) {
     />
   );
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{wrap.legend}</legend>
-        <div className="opts">
-          {[wrap.paper, wrap.box].map((option) => (
-            <label key={option.value} className="opt">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{wrap.legend}</legend>
+        <div className={options}>
+          {[wrap.paper, wrap.box].map((choice) => (
+            <label key={choice.value} className={option}>
               <input
+                className={radio}
                 type="radio"
                 name="wrap"
-                value={option.value}
-                checked={form.wrapping === option.value}
-                onChange={() => form.setWrapping(option.value)}
+                value={choice.value}
+                checked={form.wrapping === choice.value}
+                onChange={() => form.setWrapping(choice.value)}
               />
               <span>
-                <b>{option.title}</b>
-                <small>{option.note}</small>
+                <b className={optionTitle}>{choice.title}</b>
+                <small className={optionNote}>{choice.note}</small>
               </span>
-              <span className="pr">{option.price}</span>
+              <span className="font-min text-15">{choice.price}</span>
             </label>
           ))}
         </div>
         {form.isGift && (
-          <div className="gift">
-            <div className="f">
+          <div className="mt-3">
+            <div className={grid}>
               <SelectField
                 id="noshi"
                 {...wrap.noshi}
+                classes={selectField}
                 value={gift.values.noshi}
                 onChange={(value) => gift.update("noshi", value)}
               />
               <TextField
                 id="naire"
                 {...wrap.naire}
+                classes={fieldClasses}
                 value={gift.values.naire}
                 onChange={(value) => gift.update("naire", value)}
               />
-              <div className="w">
-                <label className="t" htmlFor="message">
+              <div className={wide}>
+                <label className={fieldClasses.label} htmlFor="message">
                   {wrap.message.label}
                 </label>
                 <input
+                  className={fieldClasses.input}
                   type="text"
                   id="message"
                   name="message"
@@ -74,12 +96,13 @@ export function ExtrasPane({ form }: { form: Checkout }) {
           </div>
         )}
       </fieldset>
-      <fieldset>
-        <legend>{payment.legend}</legend>
-        <div className="opts">
+      <fieldset className={fieldset}>
+        <legend className={legend}>{payment.legend}</legend>
+        <div className={options}>
           {payment.methods.map((method) => (
-            <label key={method.value} className="opt">
+            <label key={method.value} className={option}>
               <input
+                className={radio}
                 type="radio"
                 name="pay"
                 value={method.value}
@@ -87,29 +110,29 @@ export function ExtrasPane({ form }: { form: Checkout }) {
                 onChange={() => form.setMethod(method.value)}
               />
               <span>
-                <b>{method.value}</b>
-                <small>{method.note}</small>
+                <b className={optionTitle}>{method.value}</b>
+                <small className={optionNote}>{method.note}</small>
               </span>
               <span />
             </label>
           ))}
         </div>
         {form.paysByCard && (
-          <div className="card">
-            <div className="f">
-              {cardField("cno", "w")}
+          <div className="mt-3">
+            <div className={grid}>
+              {cardField("cno", wide)}
               {cardField("exp")}
               {cardField("cvc")}
             </div>
-            <p className="hint card-hint">{payment.cardHint}</p>
+            <p className={`${hint} mt-2`}>{payment.cardHint}</p>
           </div>
         )}
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.delivery)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.delivery)}>
           {checkout.back}
         </button>
-        <button type="button" className="btn" onClick={form.leaveExtras}>
+        <button type="button" className={primary} onClick={form.leaveExtras}>
           {payment.next}
         </button>
       </div>

@@ -1,7 +1,17 @@
 import { Summary } from "~/samples/shared/form/Summary";
 import { checkout } from "../content/checkout";
 import { yen } from "../content/store";
+import { plainButton } from "../ui";
+import { fieldset, ghostButton, hint, legend, nav, primary } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
+
+const cell = "border-b border-line py-2.5";
+const summary = {
+  list: "grid grid-cols-sum border-t border-line",
+  term: `${cell} text-11 tracking-18 text-sumi-2`,
+  detail: `${cell} whitespace-pre-line`,
+  edit: `${plainButton} ml-2.5 border-b border-line text-10.5 text-sumi-2`,
+};
 
 const text = checkout.confirm;
 const { labels } = text;
@@ -39,17 +49,17 @@ export function ConfirmPane({ form }: { form: Checkout }) {
     },
   ];
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} />
-        <p className="hint confirm-hint">{text.hint}</p>
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
+        <p className={`${hint} mt-3`}>{text.hint}</p>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.extras)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.extras)}>
           {checkout.back}
         </button>
-        <button type="submit" className="btn">
+        <button type="submit" className={primary}>
           {text.submit}
         </button>
       </div>

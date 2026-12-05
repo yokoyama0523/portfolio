@@ -3,6 +3,19 @@ import { SelectField } from "~/samples/shared/form/SelectField";
 import { TextField } from "~/samples/shared/form/TextField";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
+import {
+  control,
+  field as fieldClasses,
+  fieldset,
+  ghost,
+  grid,
+  label,
+  legend,
+  nav,
+  primary,
+  selectField,
+  wide,
+} from "./ui";
 import type { Checkout } from "./useCheckout";
 
 const text = checkout.delivery;
@@ -19,6 +32,7 @@ export function DeliveryPane({ form }: { form: Checkout }) {
       type={type}
       {...text[id]}
       className={className}
+      classes={fieldClasses}
       required={checkout.required}
       invalid={address.isInvalid(id)}
       inputRef={address.register(id)}
@@ -27,24 +41,24 @@ export function DeliveryPane({ form }: { form: Checkout }) {
     />
   );
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="f">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className={grid}>
           {field("name")}
           {field("tel", "tel")}
           {field("zip")}
           <div>
-            <label className="t" htmlFor="pref">
+            <label className={label} htmlFor="pref">
               {text.pref.label}
-              <em>{checkout.required}</em>
+              <em className={fieldClasses.required}>{checkout.required}</em>
             </label>
             <select
               id="pref"
               name="pref"
               required
               aria-invalid={address.isInvalid("pref")}
-              className={address.isInvalid("pref") ? "bad" : undefined}
+              className={control}
               value={address.values.pref}
               onChange={(event) => address.update("pref", event.target.value)}
             >
@@ -54,23 +68,24 @@ export function DeliveryPane({ form }: { form: Checkout }) {
               ))}
             </select>
           </div>
-          {field("addr", "text", "w")}
-          {field("email", "email", "w")}
+          {field("addr", "text", wide)}
+          {field("email", "email", wide)}
           <SelectField
             id="when"
             {...text.when}
+            classes={selectField}
             value={address.values.when}
             onChange={(value) => address.update("when", value)}
           />
         </div>
       </fieldset>
-      <div className="nav">
-        <Link className="btn g" to={store.paths.home}>
+      <div className={nav}>
+        <Link className={ghost} to={store.paths.home}>
           {checkout.backToShop}
         </Link>
         <button
           type="button"
-          className="btn"
+          className={primary}
           disabled={form.cart.lines.length === 0}
           onClick={form.leaveDelivery}
         >
