@@ -2,6 +2,7 @@ import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
+import { jp } from "../ui";
 
 export function Numbers({ animate }: { animate: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -28,11 +29,19 @@ export function Numbers({ animate }: { animate: boolean }) {
   );
 
   return (
-    <section ref={root} className="nums">
+    <section
+      ref={root}
+      className="grid grid-cols-nums gap-gut border-y border-line bg-fog px-gut py-band backdrop-blur-sm max-md:grid-cols-one max-md:gap-7 max-md:py-band-md"
+    >
       {studio.numbers.map((item) => (
-        <div key={item.label}>
-          <b data-n={item.value}>{item.value}</b>
-          <span className="jp label">{item.label}</span>
+        <div key={item.label} className="flex flex-col gap-1.5">
+          <b
+            className="text-num leading-num font-black tracking-n5 tabular-nums"
+            data-n={item.value}
+          >
+            {item.value}
+          </b>
+          <span className={`${jp} text-13 text-ink-2`}>{item.label}</span>
         </div>
       ))}
     </section>

@@ -13,7 +13,6 @@ import { Manifesto } from "../components/Manifesto";
 import { Numbers } from "../components/Numbers";
 import { Works } from "../components/Works";
 import { studio } from "../content/studio";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("motion", studio.meta);
 
@@ -49,14 +48,14 @@ export default function MotionHome() {
       {flags.ready && <GlCanvas reducedMotion={flags.reducedMotion} />}
       {animate && flags.finePointer && <Cursor />}
       <Header />
-      <div className="page">
+      <div className="relative z-1">
         <Hero start={intro && animate} />
         <Manifesto animate={animate} />
         <Numbers animate={animate} />
         <Works animate={animate} />
         <Caps animate={animate} />
         <Contact magnetic={animate && flags.finePointer} />
-        <footer className="ft">
+        <footer className="flex flex-wrap justify-between gap-x-6 gap-y-3 border-t border-line px-gut pt-6 pb-8 font-jp text-11 text-ink-2">
           <span>{studio.footer.copy}</span>
           <span>{studio.footer.stack}</span>
         </footer>

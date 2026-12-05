@@ -7,5 +7,5 @@ export function GlCanvas({ reducedMotion }: { reducedMotion: boolean }) {
     if (!canvas.current) return;
     return createBlob(canvas.current, reducedMotion);
   }, [reducedMotion]);
-  return <canvas ref={canvas} className="gl" />;
+  return <canvas ref={canvas} className="fixed inset-0 z-0 block size-full" />;
 }
