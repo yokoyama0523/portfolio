@@ -146,7 +146,7 @@ export function ListView({ reservations, onOpen }: Props) {
         {rows.length === 0 ? (
           <p className={empty}>{text.empty}</p>
         ) : (
-          <table className={`${listTable} min-w-170`}>
+          <table className={`${listTable} min-w-list-table`}>
             <thead className={listHead}>
               <tr>
                 {columns.map((column) => (

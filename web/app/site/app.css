@@ -6,6 +6,7 @@
 
 @theme {
   --font-brand: "Outfit Variable", system-ui, sans-serif;
+  --font-weight-exponent: 280;
   --font-latin: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
   --font-jp: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", sans-serif;
 
@@ -38,6 +39,8 @@
   --text-3xl: 24px;
   --text-4xl: 34px;
   --text-5xl: 56px;
+  --text-exponent: 1.084em;
+  --text-exponent--line-height: 0;
   --text-6xl: 64px;
   --text-display-lead: clamp(18px, 1.6vw, 22px);
   --text-display-subhead: clamp(22px, 2.8vw, 36px);
@@ -86,6 +89,8 @@
   --spacing-word: 0.22em;
   --spacing-word-gap: 0.3em;
   --spacing-descender: 0.12em;
+  --spacing-exponent-raise: 0.234em;
+  --spacing-exponent-nudge: calc(1px - 0.0266em);
   --spacing-mock-x: 9%;
   --spacing-mock-bottom: 14%;
   --spacing-hinge: 6%;

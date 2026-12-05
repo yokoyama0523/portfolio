@@ -19,7 +19,7 @@ export function Logo({
       </svg>
       <span className="font-brand text-2xl font-medium leading-none tracking-1">
         {site.brandMark.base}
-        <span className="relative -top-[0.234em] ml-[calc(1px-0.0266em)] text-[1.084em] leading-0 font-[280]">
+        <span className="relative -top-exponent-raise ml-exponent-nudge text-exponent font-exponent">
           {site.brandMark.exponent}
         </span>
       </span>

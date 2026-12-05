@@ -24,7 +24,7 @@ export function ContactBand() {
         ))}
       </div>
       <div
-        className="absolute inset-0 -z-10 bg-gradient-to-r from-accent via-accent/85 to-accent/40"
+        className="absolute inset-0 -z-10 bg-linear-to-r from-accent via-accent/85 to-accent/40"
         aria-hidden="true"
       />
       <div className="mx-auto flex max-w-content flex-col gap-14 md:flex-row md:items-end md:justify-between">
