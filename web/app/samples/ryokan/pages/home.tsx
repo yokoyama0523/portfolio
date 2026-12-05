@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { cx } from "~/samples/shared/cx";
 import { sampleMeta } from "~/samples/shared/meta";
 import { useActiveSection } from "~/samples/shared/useActiveSection";
 import { Book } from "../components/home/Book";
@@ -8,9 +8,20 @@ import { Hero } from "../components/home/Hero";
 import { Hour } from "../components/home/Hour";
 import { Rooms } from "../components/home/Rooms";
 import { darkTones, home, type Tone } from "../content/home";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("ryokan", home.meta);
+
+export const handle = { root: "leading-airy" };
+
+const tones: Record<Tone, string> = {
+  t15: "tone-t15",
+  t16: "tone-t16",
+  t18: "tone-t18",
+  t21: "tone-t21",
+  t06: "tone-t06",
+  t08: "tone-t08",
+  t10: "tone-t10",
+};
 
 type Scene = { tone: Tone; clock: ClockFace };
 
@@ -32,20 +43,25 @@ export default function RyokanHome() {
     { tone: first.tone, clock: first.clock },
     observe,
   );
-  const theme = { "--bg": `var(--${active.tone})` } as CSSProperties;
   return (
-    <div className={darkTones.includes(active.tone) ? "page dark" : "page"} style={theme}>
+    <div
+      className={cx(
+        "bg-tone text-fg transition-page duration-1400 motion-reduce:transition-none",
+        tones[active.tone],
+        darkTones.includes(active.tone) && "night",
+      )}
+    >
       <Header />
       <Clock face={active.clock} fallback={last.clock} />
-      <main>
+      <main data-smooth-scroll>
         <Hero />
-        {home.hours.map((hour) => (
-          <Hour key={hour.id} hour={hour} sectionRef={refs[hour.id]} />
+        {home.hours.map((hour, i) => (
+          <Hour key={hour.id} hour={hour} flip={i % 2 === 0} sectionRef={refs[hour.id]} />
         ))}
         <Rooms sectionRef={refs[home.rooms.id]} />
         <Book sectionRef={refs[home.book.id]} />
       </main>
-      <footer className="ft">
+      <footer className="flex flex-wrap justify-between gap-x-10 gap-y-3 border-t border-line pt-12 pr-gut pb-16 pl-indent text-11 tracking-20 text-fg-2 max-lg:pl-gut">
         <div>{home.footer.note}</div>
         <div>{home.footer.union}</div>
       </footer>
