@@ -1,4 +1,5 @@
-import { type CSSProperties, useCallback, useState } from "react";
+import { useCallback, useState } from "react";
+import { cx } from "~/samples/shared/cx";
 import { sampleMeta } from "~/samples/shared/meta";
 import { Toast } from "~/samples/shared/Toast";
 import { useActiveSection } from "~/samples/shared/useActiveSection";
@@ -11,11 +12,21 @@ import { Hero } from "../components/home/Hero";
 import { Shop } from "../components/home/Shop";
 import { Subscription } from "../components/home/Subscription";
 import { Visual } from "../components/home/Visual";
-import { home, type Scene } from "../content/home";
+import { home, type Scene, type Tone } from "../content/home";
 import { type ProductId, products } from "../content/store";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("coffee", home.meta);
+
+export const handle = { root: "palt font-jp text-13 leading-loose" };
+
+const roasts: Record<Tone, string> = {
+  r1: "roast-r1",
+  r2: "roast-r2",
+  r3: "roast-r3",
+  r4: "roast-r4",
+  r5: "roast-r5",
+  r6: "roast-r6",
+};
 
 const observe = { rootMargin: "-45% 0px -45% 0px" };
 
@@ -42,9 +53,14 @@ export default function CoffeeHome() {
   return (
     <>
       <Header onOpenCart={() => setOpen(true)} />
-      <div className="page" style={{ "--roast": `var(--${active.tone})` } as CSSProperties}>
+      <div
+        className={cx(
+          "grid min-h-screen grid-cols-page max-md:grid-cols-one max-md:pt-13.5",
+          roasts[active.tone],
+        )}
+      >
         <Visual scene={active} />
-        <main className="right">
+        <main className="px-gut" data-smooth-scroll>
           <Hero sectionRef={refs.hero} />
           {home.beans.map((bean, index) => (
             <Bean
@@ -61,7 +77,11 @@ export default function CoffeeHome() {
         </main>
       </div>
       <Drawer open={open} onClose={close} />
-      <Toast message={toast.message} stamp={toast.stamp} />
+      <Toast
+        message={toast.message}
+        stamp={toast.stamp}
+        className="pointer-events-none fixed bottom-7 left-1/2 z-42 -translate-x-1/2 translate-y-5 rounded-pill bg-fg px-4.5 py-2.5 text-12 text-white opacity-0 transition-all duration-400 data-on:translate-y-0 data-on:opacity-100 motion-reduce:transition-none"
+      />
     </>
   );
 }
