@@ -1,4 +1,15 @@
 import { quote } from "../content/quote";
+import {
+  control,
+  error,
+  fieldset,
+  ghostButton,
+  label,
+  legend,
+  nav,
+  primary,
+  required as requiredMark,
+} from "./ui";
 import { type ContactField, type QuoteForm, type RequiredField, STEP } from "./useQuoteForm";
 
 const text = quote.contact;
@@ -23,18 +34,18 @@ const labels = {
 
 export function ContactPane({ form }: { form: QuoteForm }) {
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="f">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className="grid grid-cols-two gap-x-5 gap-y-4 max-sm:grid-cols-one">
           {inputs.map(({ id, type, required }) => {
             const field = labels[id as keyof typeof labels];
             const bad = required ? form.invalid.includes(required) : false;
             return (
               <div key={id}>
-                <label className="t" htmlFor={id}>
+                <label className={label} htmlFor={id}>
                   {field.label}
-                  {required && <em>{quote.required}</em>}
+                  {required && <em className={requiredMark}>{quote.required}</em>}
                 </label>
                 <input
                   ref={
@@ -50,13 +61,13 @@ export function ContactPane({ form }: { form: QuoteForm }) {
                   required={Boolean(required)}
                   aria-invalid={bad}
                   aria-describedby={required ? `${id}-error` : undefined}
-                  className={bad ? "bad" : undefined}
+                  className={`${control} peer bad:border-err`}
                   placeholder={field.placeholder}
                   value={form.contact[id]}
                   onChange={(event) => form.updateContact(id, event.target.value)}
                 />
                 {"error" in field && (
-                  <div className="errmsg" id={`${id}-error`}>
+                  <div className={error} id={`${id}-error`}>
                     {field.error}
                   </div>
                 )}
@@ -64,12 +75,13 @@ export function ContactPane({ form }: { form: QuoteForm }) {
             );
           })}
           <div>
-            <label className="t" htmlFor="industry">
+            <label className={label} htmlFor="industry">
               {text.industry.label}
             </label>
             <select
               id="industry"
               name="industry"
+              className={control}
               value={form.contact.industry}
               onChange={(event) => form.updateContact("industry", event.target.value)}
             >
@@ -80,11 +92,11 @@ export function ContactPane({ form }: { form: QuoteForm }) {
           </div>
         </div>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.content)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.content)}>
           {quote.back}
         </button>
-        <button type="button" className="btn" onClick={form.leaveContact}>
+        <button type="button" className={primary} onClick={form.leaveContact}>
           {quote.next.contact}
         </button>
       </div>

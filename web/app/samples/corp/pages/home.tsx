@@ -11,9 +11,10 @@ import { Hero } from "../components/home/Hero";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("corp", home.meta);
+
+export const handle = { root: "palt-tnum text-13 leading-loose tracking-4" };
 
 const HEADER_HEIGHT = 70;
 
@@ -23,7 +24,7 @@ export default function CorpHome() {
   return (
     <>
       <Header solid={solid} />
-      <main>
+      <main data-smooth-scroll>
         <Hero ref={hero} />
         <Biz />
         <Tech />
