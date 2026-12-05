@@ -9,15 +9,16 @@ import { Perf } from "../components/home/Perf";
 import { Think } from "../components/home/Think";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("house", home.meta);
+
+export const handle = { root: "palt text-13 leading-prose font-normal" };
 
 export default function HouseHome() {
   return (
     <>
       <Header />
-      <main>
+      <main data-smooth-scroll>
         <Hero />
         <Works />
         <Think />

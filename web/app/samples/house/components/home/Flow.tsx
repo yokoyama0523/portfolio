@@ -1,39 +1,43 @@
 import { home } from "../../content/home";
 import { Head } from "./Head";
+import { section } from "./ui";
 
 const { flow } = home;
 const months = Array.from({ length: flow.months }, (_, i) => String(i + 1));
 const NAME_COLUMN = 1;
+const chart = "grid grid-cols-chart max-md:grid-cols-chart-md";
 
 export function Flow() {
   return (
-    <section className="sec flow" id={flow.id}>
+    <section className={section} id={flow.id}>
       <Head title={flow.title} text={flow.text} />
-      <div className="chart">
-        <div className="months">
-          <span />
+      <div className="mt-2">
+        <div className={`${chart} border-b border-sumi pb-1.5 text-11 text-mute`}>
+          <span className="invisible" />
           {months.map((month) => (
-            <span key={month}>{month}</span>
+            <span key={month} className="max-md:odd:invisible">
+              {month}
+            </span>
           ))}
         </div>
         {flow.phases.map((phase) => (
-          <div key={phase.name} className="row">
-            <span className="nm">
+          <div key={phase.name} className={`${chart} min-h-12.5 items-center border-b border-line`}>
+            <span className="text-13">
               {phase.name}
-              <small>{phase.span}</small>
+              <small className="block text-11 leading-snug text-mute">{phase.span}</small>
             </span>
             <span
-              className={phase.accent ? "bar o" : "bar"}
+              className={phase.accent ? "h-2.5 bg-wood" : "h-2.5 bg-sumi"}
               style={{ gridColumn: `${phase.from + NAME_COLUMN}/${phase.to + NAME_COLUMN}` }}
             />
           </div>
         ))}
       </div>
-      <div className="notes">
+      <div className="mt-notes grid grid-cols-three gap-col max-md:grid-cols-one">
         {flow.notes.map((note) => (
           <div key={note.title}>
-            <b>{note.title}</b>
-            <p>{note.text}</p>
+            <b className="mb-1 block font-min text-15 font-bold">{note.title}</b>
+            <p className="text-12.5 text-mute">{note.text}</p>
           </div>
         ))}
       </div>
