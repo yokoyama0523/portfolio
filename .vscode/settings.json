@@ -1,0 +1,18 @@
+{
+  "files.associations": {
+    "*.css": "tailwindcss"
+  },
+  "tailwindCSS.experimental.configFile": {
+    "app/site/app.css": "app/site/**",
+    "app/samples/ceramic/app.css": "app/samples/ceramic/**",
+    "app/samples/coffee/app.css": "app/samples/coffee/**",
+    "app/samples/corp/app.css": "app/samples/corp/**",
+    "app/samples/dental/app.css": ["app/samples/dental/**", "app/samples/shared/**"],
+    "app/samples/ec/app.css": "app/samples/ec/**",
+    "app/samples/house/app.css": "app/samples/house/**",
+    "app/samples/motion/app.css": "app/samples/motion/**",
+    "app/samples/ryokan/app.css": "app/samples/ryokan/**",
+    "app/samples/salon/app.css": "app/samples/salon/**",
+    "app/samples/tax/app.css": "app/samples/tax/**"
+  }
+}
