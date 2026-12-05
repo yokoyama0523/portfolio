@@ -12,7 +12,10 @@ import { adminPage as text } from "../content/admin";
 import { shop } from "../content/catalog";
 import { paths } from "../content/paths";
 import { useShop } from "../store/ShopContext";
-import "../styles/admin.css";
+import { note } from "../ui";
+
+const shell = "min-h-screen bg-admin-bg";
+const sideLink = "flex px-3 py-1 text-12 text-side-mute hover:text-w";
 
 export const meta = () => sampleMeta("ec", text.meta);
 
@@ -24,7 +27,7 @@ const stampOf = (date: Date) =>
 function Updated() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => setNow(new Date()), []);
-  return <span className="d">{now ? text.updated(stampOf(now)) : ""}</span>;
+  return <span className={note}>{now ? text.updated(stampOf(now)) : ""}</span>;
 }
 
 export default function EcAdmin() {
@@ -45,23 +48,26 @@ export default function EcAdmin() {
   };
   const close = useCallback(() => setDrawerOpen(false), []);
 
-  if (!loaded) return <div className="admin" />;
+  if (!loaded) return <div className={shell} />;
   if (!admin.signedIn)
     return (
-      <div className="admin">
+      <div className={shell}>
         <AdminLogin />
       </div>
     );
 
   return (
-    <div className="admin">
-      <div className="app">
-        <aside className="sb">
-          <div className="logo">{shop.name}</div>
-          <nav aria-label={text.navLabel}>
+    <div className={shell}>
+      <div className="grid min-h-screen grid-cols-admin max-md:grid-cols-one">
+        <aside className="sticky top-0 h-screen bg-side px-4 py-5 text-side-text max-md:static max-md:h-auto max-md:p-3">
+          <div className="-mr-logo px-2.5 pt-1.5 pb-4.5 font-display text-16 leading-none font-medium tracking-20 text-w opsz-28 max-md:-mr-logo-md max-md:tracking-22">
+            {shop.name}
+          </div>
+          <nav className="max-md:flex max-md:flex-wrap max-md:gap-1" aria-label={text.navLabel}>
             {text.views.map((item) => (
               <Link
                 key={item.id}
+                className="flex items-center gap-2.5 rounded-tab px-3 py-2.5 text-13 text-side-mute hover:text-w current:bg-side-active current:text-w"
                 to={{ hash: item.id }}
                 aria-current={item.id === view.id ? "page" : undefined}
               >
@@ -69,18 +75,18 @@ export default function EcAdmin() {
               </Link>
             ))}
           </nav>
-          <div className="sb-ft">
-            <a href={paths.home} target="_blank" rel="noopener">
+          <div className="absolute right-4 bottom-5 left-4 text-11 text-side-dim max-md:hidden">
+            <a className={sideLink} href={paths.home} target="_blank" rel="noopener">
               {text.openShop}
             </a>
-            <button type="button" onClick={admin.signOut}>
+            <button type="button" className={sideLink} onClick={admin.signOut}>
               {text.logout}
             </button>
           </div>
         </aside>
-        <main className="mainp">
-          <div className="top">
-            <h1>{view.label}</h1>
+        <main className="px-7 py-6 max-md:p-4">
+          <div className="mb-5 flex items-center justify-between">
+            <h1 className="text-18 font-medium">{view.label}</h1>
             <Updated key={view.id} />
           </div>
           {view.id === "dash" && <Dashboard onOpen={openFromDashboard} />}

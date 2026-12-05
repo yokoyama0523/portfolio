@@ -6,9 +6,12 @@ import { PrefectureField } from "../components/PrefectureField";
 import { accountPage } from "../content/account";
 import { useShop } from "../store/ShopContext";
 import type { Address, User } from "../store/types";
+import { btn, field as fieldClasses, fields as fieldGrid, note, wide } from "../ui";
 import { useToast } from "../ui/ToastContext";
 
 const text = accountPage.addresses;
+
+const action = "border-b border-line text-11.5 text-mute";
 
 const blank = { name: "", kana: "", zip: "", pref: "", addr1: "", addr2: "", tel: "" };
 
@@ -86,6 +89,7 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
       type={type}
       label={text.fields[id]}
       className={className}
+      classes={fieldClasses}
       invalid={fields.isInvalid(id)}
       inputRef={fields.register(id)}
       value={fields.values[id]}
@@ -97,39 +101,47 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
     <>
       {addresses.length ? (
         addresses.map((address, i) => (
-          <div key={`${address.zip}${address.addr1}${address.name}`} className="ad">
+          <div
+            key={`${address.zip}${address.addr1}${address.name}`}
+            className="mb-2.5 grid grid-cols-head gap-2 border border-line px-4 py-3.5 text-12.5"
+          >
             <div>
-              <b className="medium">{address.name}</b>
-              {address.main && <span className="main">{text.main}</span>}
+              <b className="font-medium">{address.name}</b>
+              {address.main && (
+                <span className="ml-1.5 bg-ink px-1.5 py-px text-10.5 text-w">{text.main}</span>
+              )}
               <br />〒{address.zip} {address.pref}
               {address.addr1} {address.addr2}
               <br />
               {address.tel}
             </div>
-            <div className="btns">
+            <div className="flex items-start gap-2.5">
               {!address.main && (
                 <button
                   type="button"
+                  className={action}
                   onClick={() => save(addresses.map((item, k) => ({ ...item, main: k === i })))}
                 >
                   {text.makeMain}
                 </button>
               )}
-              <button type="button" onClick={() => edit(i)}>
+              <button type="button" className={action} onClick={() => edit(i)}>
                 {text.edit}
               </button>
-              <button type="button" onClick={() => remove(i)}>
+              <button type="button" className={action} onClick={() => remove(i)}>
                 {text.remove}
               </button>
             </div>
           </div>
         ))
       ) : (
-        <p className="note">{text.empty}</p>
+        <p className={note}>{text.empty}</p>
       )}
-      <div className="addf">
-        <h3>{editing === null ? text.addTitle : text.editTitle}</h3>
-        <form className="f" noValidate onSubmit={submit}>
+      <div className="mt-3.5 border border-line p-4.5">
+        <h3 className="mb-2.5 text-14 font-medium">
+          {editing === null ? text.addTitle : text.editTitle}
+        </h3>
+        <form className={fieldGrid} noValidate onSubmit={submit}>
           {inputs.map(({ id, dom, type }) => field(id, dom, type))}
           <PrefectureField
             id="ap"
@@ -138,15 +150,15 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
             value={fields.values.pref}
             onChange={(value) => fields.update("pref", value)}
           />
-          {field("addr1", "a1", "text", "w")}
-          {field("addr2", "a2", "text", "w")}
+          {field("addr1", "a1", "text", wide)}
+          {field("addr2", "a2", "text", wide)}
           {field("tel", "at", "tel")}
-          <div className="end">
-            <button type="submit" className="btn sm">
+          <div className="flex gap-1.5 self-end">
+            <button type="submit" className={btn("ink", "sm")}>
               {text.save}
             </button>
             {editing !== null && (
-              <button type="button" className="btn g sm" onClick={reset}>
+              <button type="button" className={btn("g", "sm")} onClick={reset}>
                 {text.cancel}
               </button>
             )}

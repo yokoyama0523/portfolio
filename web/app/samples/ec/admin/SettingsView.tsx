@@ -2,6 +2,8 @@ import { useState } from "react";
 import { adminPage } from "../content/admin";
 import type { Coupon } from "../content/catalog";
 import { useShop } from "../store/ShopContext";
+import { btn, cell, control, fields, head, label as labelClass, note, table, wide } from "../ui";
+import { panel, panelTitle, toolControl, tools } from "./ui";
 
 const text = adminPage.settings;
 
@@ -51,14 +53,15 @@ export function SettingsView() {
 
   return (
     <>
-      <div className="pnl">
-        <h2>{text.shippingTitle}</h2>
-        <div className="f narrow">
+      <div className={panel}>
+        <h2 className={panelTitle}>{text.shippingTitle}</h2>
+        <div className={`${fields} max-w-box`}>
           <div>
-            <label className="t" htmlFor="sship">
+            <label className={labelClass} htmlFor="sship">
               {text.shipping}
             </label>
             <input
+              className={control}
               type="number"
               id="sship"
               value={shipping}
@@ -66,43 +69,52 @@ export function SettingsView() {
             />
           </div>
           <div>
-            <label className="t" htmlFor="sfree">
+            <label className={labelClass} htmlFor="sfree">
               {text.freeFrom}
             </label>
             <input
+              className={control}
               type="number"
               id="sfree"
               value={freeFrom}
               onChange={(event) => setFreeFrom(event.target.value)}
             />
           </div>
-          <div className="w">
-            <button type="button" className="btn sm" onClick={saveShipping}>
+          <div className={wide}>
+            <button type="button" className={btn("ink", "sm")} onClick={saveShipping}>
               {text.save}
             </button>{" "}
-            <span className="note">{message}</span>
+            <span className={note}>{message}</span>
           </div>
         </div>
       </div>
-      <div className="pnl">
-        <h2>{text.couponsTitle}</h2>
-        <table className="tb">
+      <div className={panel}>
+        <h2 className={panelTitle}>{text.couponsTitle}</h2>
+        <table className={table}>
           <thead>
             <tr>
               {text.couponColumns.map((column) => (
-                <th key={column}>{column}</th>
+                <th key={column} className={head}>
+                  {column}
+                </th>
               ))}
-              <th />
+              <th className={head} />
             </tr>
           </thead>
           <tbody>
             {Object.entries(settings.coupons).map(([key, coupon]) => (
               <tr key={key}>
-                <td className="code">{key}</td>
-                <td>{coupon.type === "rate" ? text.rateOff(coupon.value) : text.freeShipping}</td>
-                <td>{coupon.label}</td>
-                <td>
-                  <button type="button" className="danger" onClick={() => removeCoupon(key)}>
+                <td className={`${cell} font-en font-medium`}>{key}</td>
+                <td className={cell}>
+                  {coupon.type === "rate" ? text.rateOff(coupon.value) : text.freeShipping}
+                </td>
+                <td className={cell}>{coupon.label}</td>
+                <td className={cell}>
+                  <button
+                    type="button"
+                    className="text-11.5 text-sale"
+                    onClick={() => removeCoupon(key)}
+                  >
                     {text.remove}
                   </button>
                 </td>
@@ -110,16 +122,17 @@ export function SettingsView() {
             ))}
           </tbody>
         </table>
-        <div className="tools add">
+        <div className={`${tools} mt-3`}>
           <input
             type="text"
-            className="upper"
+            className={`${toolControl} uppercase`}
             placeholder={text.codePlaceholder}
             aria-label={text.codePlaceholder}
             value={code}
             onChange={(event) => setCode(event.target.value)}
           />
           <select
+            className={toolControl}
             aria-label={text.couponColumns[1]}
             value={type}
             onChange={(event) => setType(event.target.value as Coupon["type"])}
@@ -132,7 +145,7 @@ export function SettingsView() {
           </select>
           <input
             type="number"
-            className="short"
+            className={`${toolControl} w-20`}
             placeholder={text.valuePlaceholder}
             aria-label={text.types[0].label}
             value={value}
@@ -140,20 +153,21 @@ export function SettingsView() {
           />
           <input
             type="text"
+            className={toolControl}
             placeholder={text.labelPlaceholder}
             aria-label={text.labelPlaceholder}
             value={label}
             onChange={(event) => setLabel(event.target.value)}
           />
-          <button type="button" className="btn sm" onClick={addCoupon}>
+          <button type="button" className={btn("ink", "sm")} onClick={addCoupon}>
             {text.add}
           </button>
         </div>
       </div>
-      <div className="pnl">
-        <h2>{text.demoTitle}</h2>
-        <p className="note">{text.demoText}</p>
-        <button type="button" className="btn g sm reset" onClick={reset}>
+      <div className={panel}>
+        <h2 className={panelTitle}>{text.demoTitle}</h2>
+        <p className={note}>{text.demoText}</p>
+        <button type="button" className={`${btn("g", "sm")} mt-2.5`} onClick={reset}>
           {text.reset}
         </button>
       </div>
