@@ -25,16 +25,26 @@ export function Caps({ animate }: { animate: boolean }) {
   );
 
   return (
-    <section ref={root} className="caps" id={caps.id}>
-      <h2>
+    <section
+      ref={root}
+      className="grid grid-cols-caps gap-gut bg-ink px-gut py-section text-paper max-md:grid-cols-one"
+      id={caps.id}
+    >
+      <h2 className="sticky top-30 self-start text-section leading-none font-bold tracking-n3 max-md:static">
         <Words words={caps.title} />
       </h2>
       <ol>
-        {caps.items.map((item) => (
-          <li key={item.title}>
+        {caps.items.map((item, i) => (
+          <li
+            key={item.title}
+            className="grid grid-cols-cap gap-4 border-t border-fog-line py-6.5 opacity-0 lift-item motion-reduce:transform-none motion-reduce:opacity-100"
+          >
+            <span className="font-serif text-20 text-blue italic brightness-180">
+              {String(i + 1).padStart(2, "0")}
+            </span>
             <div>
-              <b>{item.title}</b>
-              <p>{item.text}</p>
+              <b className="mb-1.5 block text-22 tracking-n2">{item.title}</b>
+              <p className="max-w-cap font-jp text-13 leading-cap text-fog-text">{item.text}</p>
             </div>
           </li>
         ))}

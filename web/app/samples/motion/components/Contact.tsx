@@ -1,6 +1,7 @@
 import { type PointerEvent, useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
+import { serif } from "../ui";
 
 const { contact } = studio;
 const PULL = 0.35;
@@ -22,20 +23,23 @@ export function Contact({ magnetic }: { magnetic: boolean }) {
   };
 
   return (
-    <section className="contact" id={contact.id}>
-      <div className="big">
-        {contact.big.before} <i>{contact.big.italic}</i>
+    <section
+      className="flex min-h-screen flex-col justify-center gap-10 px-gut pt-section pb-tail"
+      id={contact.id}
+    >
+      <div className="text-big leading-display font-black tracking-n5">
+        {contact.big.before} <i className={`${serif} tracking-n2`}>{contact.big.italic}</i>
       </div>
-      <div className="row">
-        <div className="info">
-          <b>{contact.email}</b>
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <div className="font-jp text-13 leading-loose text-ink-2">
+          <b className="block font-grot text-20 tracking-n2 text-ink">{contact.email}</b>
           {contact.address}
           <br />
           {contact.note}
         </div>
         <a
           ref={button}
-          className="mag"
+          className="inline-flex size-45 items-center justify-center rounded-circle bg-blue text-15 font-bold tracking-n1 text-white will-change-transform"
           href={`mailto:${contact.email}`}
           data-cur=""
           onPointerMove={pull}

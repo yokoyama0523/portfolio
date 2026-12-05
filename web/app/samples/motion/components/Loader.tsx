@@ -37,8 +37,14 @@ export function Loader({ onIntro }: { onIntro: () => void }) {
 
   if (gone) return null;
   return (
-    <div ref={root} className="loader" aria-hidden="true">
-      <small className="jp">{studio.loader.label}</small>
+    <div
+      ref={root}
+      className="fixed inset-0 z-100 flex items-end justify-between bg-ink p-gut font-grot text-count leading-display font-black tracking-n4 text-paper motion-reduce:hidden"
+      aria-hidden="true"
+    >
+      <small className="self-start font-jp text-12 font-medium tracking-20 normal-case">
+        {studio.loader.label}
+      </small>
       <span>{count}</span>
     </div>
   );
