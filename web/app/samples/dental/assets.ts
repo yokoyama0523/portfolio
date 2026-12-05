@@ -17,7 +17,7 @@ const heroSrc = import.meta.glob<ImageAsset>("./assets/hero-window.jpg", {
 const heroSet = import.meta.glob<string>("./assets/hero-window.jpg", {
   eager: true,
   import: "default",
-  query: "?w=900;1400;2000;2800&quality=74&progressive&as=srcset",
+  query: "?w=900;1400;2000;2400&quality=74&progressive&as=srcset",
 });
 
 export const hero = {

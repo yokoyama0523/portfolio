@@ -24,7 +24,7 @@ export const home = {
       "それをうかがってから、治療の計画を決めます。",
     ],
     image: image("counsel.jpg"),
-    alt: "診療台で歯科衛生士と話す患者",
+    alt: "モニターのお口の写真を見ながら、診療台の患者に説明する歯科衛生士",
     points: [
       {
         title: "削る前に説明",
@@ -62,7 +62,7 @@ export const home = {
       "お話を聞いて、お口全体を調べて、治療の計画をいっしょに決めます。",
     ],
     image: image("reception.jpg"),
-    alt: "受付で診察券を渡す歯科衛生士",
+    alt: "受付で診察券を渡すスタッフ",
     steps: [
       {
         title: "ご予約",
