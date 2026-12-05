@@ -4,16 +4,17 @@ import { useShop } from "../store/ShopContext";
 import { HeartIcon } from "../ui/Icons";
 import { useToast } from "../ui/ToastContext";
 
-type Props = { id: string; className: string; label?: string; children?: ReactNode };
+type Classes = { root: string; icon: string; on: string };
+type Props = { id: string; classes: Classes; label?: string; children?: ReactNode };
 
-export function WishButton({ id, className, label = shell.card.wish, children }: Props) {
+export function WishButton({ id, classes, label = shell.card.wish, children }: Props) {
   const { wish } = useShop();
   const toast = useToast();
   const on = wish.has(id);
   return (
     <button
       type="button"
-      className={on ? `${className} on` : className}
+      className={classes.root}
       aria-label={children ? undefined : label}
       aria-pressed={on}
       onClick={(event) => {
@@ -22,7 +23,7 @@ export function WishButton({ id, className, label = shell.card.wish, children }:
         toast(added ? shell.toast.wishOn : shell.toast.wishOff);
       }}
     >
-      <HeartIcon />
+      <HeartIcon className={on ? `${classes.icon} ${classes.on}` : classes.icon} />
       {children}
     </button>
   );

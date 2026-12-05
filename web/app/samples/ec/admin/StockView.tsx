@@ -7,14 +7,27 @@ import { categories, products } from "../content/catalog";
 import { orderStatus } from "../content/orderStatus";
 import { priceOf, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
+import { cell, head, note, table } from "../ui";
 import { useToast } from "../ui/ToastContext";
 import { CommitInput } from "./CommitInput";
 import { skus } from "./stats";
+import {
+  cellControl,
+  cellRight,
+  headRight,
+  panel,
+  thumb,
+  toolCheck,
+  toolCheckInput,
+  toolControl,
+  tools,
+} from "./ui";
 
 const text = adminPage.stock;
 const low = adminPage.lowStock;
 
-const rowClass = (left: number) => (left === 0 ? "out" : left <= low ? "low" : undefined);
+const rowClass = (left: number) =>
+  left === 0 ? "*:bg-row-out" : left <= low ? "*:bg-row-low" : undefined;
 
 export function StockView() {
   const { stock, admin } = useShop();
@@ -35,8 +48,9 @@ export function StockView() {
 
   return (
     <>
-      <div className="tools">
+      <div className={tools}>
         <input
+          className={toolControl}
           type="search"
           placeholder={text.search}
           aria-label={text.search}
@@ -44,6 +58,7 @@ export function StockView() {
           onChange={(event) => setQuery(event.target.value)}
         />
         <select
+          className={toolControl}
           aria-label={text.allCategories}
           value={category}
           onChange={(event) => setCategory(event.target.value)}
@@ -55,42 +70,44 @@ export function StockView() {
             </option>
           ))}
         </select>
-        <label className="check">
+        <label className={toolCheck}>
           <input
+            className={toolCheckInput}
             type="checkbox"
             checked={lowOnly}
             onChange={(event) => setLowOnly(event.target.checked)}
           />
           {text.lowOnly}
         </label>
-        <span className="note">{text.count(rows.length)}</span>
+        <span className={note}>{text.count(rows.length)}</span>
       </div>
-      <div className="pnl">
-        <table className="tb">
+      <div className={panel}>
+        <table className={table}>
           <thead>
             <tr>
-              <th />
-              <th>{text.columns.product}</th>
-              <th>{text.columns.color}</th>
-              <th>{text.columns.size}</th>
-              <th className="r">{text.columns.price}</th>
-              <th>{text.columns.stock}</th>
-              <th />
+              <th className={head} />
+              <th className={head}>{text.columns.product}</th>
+              <th className={head}>{text.columns.color}</th>
+              <th className={head}>{text.columns.size}</th>
+              <th className={headRight}>{text.columns.price}</th>
+              <th className={head}>{text.columns.stock}</th>
+              <th className={head} />
             </tr>
           </thead>
           <tbody>
             {rows.map(({ product, variant, size, left }) => (
               <tr key={`${product.id}|${variant.color}|${size}`} className={rowClass(left)}>
-                <td>
-                  <Img className="thumb" image={image(variant.images[0])} />
+                <td className={cell}>
+                  <Img className={`w-8 ${thumb}`} image={image(variant.images[0])} />
                 </td>
-                <td>{product.name}</td>
-                <td>{variant.color}</td>
-                <td>{size}</td>
-                <td className="r">{yen(priceOf(product))}</td>
-                <td>
+                <td className={cell}>{product.name}</td>
+                <td className={cell}>{variant.color}</td>
+                <td className={cell}>{size}</td>
+                <td className={cellRight}>{yen(priceOf(product))}</td>
+                <td className={cell}>
                   <CommitInput
                     key={left}
+                    className={`${cellControl} w-16`}
                     type="number"
                     min={0}
                     defaultValue={left}
@@ -101,7 +118,7 @@ export function StockView() {
                     }}
                   />
                 </td>
-                <td>
+                <td className={cell}>
                   {left === 0 ? (
                     <StatusPill status={orderStatus.cancelled} label={text.soldOut} />
                   ) : left <= low ? (

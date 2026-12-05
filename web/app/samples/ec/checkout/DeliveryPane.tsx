@@ -1,6 +1,8 @@
 import { addDays, jpDate, ymd } from "~/samples/shared/dates";
 import { Choice } from "~/samples/shared/form/Choice";
 import { checkoutPage as text } from "../content/checkout";
+import { control, option, optionInput, optionNote, options, optionTitle } from "../ui";
+import { back, fieldset, legend, nav, next } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 const dateChoices = (fastest: Date) =>
@@ -12,33 +14,37 @@ const dateChoices = (fastest: Date) =>
 export function DeliveryPane({ form }: { form: Checkout }) {
   const { fastest } = form;
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.delivery.dateLegend}</legend>
-        <div className="opts">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.delivery.dateLegend}</legend>
+        <div className={options}>
           <Choice
+            className={option}
+            inputClassName={optionInput}
             type="radio"
             name="ddate"
             value="none"
             checked={form.dateMode === "none"}
             onChange={() => form.setDateMode("none")}
           >
-            <b>{text.delivery.fastest}</b>
-            <small>
+            <b className={optionTitle}>{text.delivery.fastest}</b>
+            <small className={optionNote}>
               {fastest ? text.delivery.fastestNote(fastest.getMonth() + 1, fastest.getDate()) : ""}
             </small>
           </Choice>
           <Choice
+            className={option}
+            inputClassName={optionInput}
             type="radio"
             name="ddate"
             value="pick"
             checked={form.dateMode === "pick"}
             onChange={() => form.setDateMode("pick")}
           >
-            <b>{text.delivery.pick}</b>
-            <small>
+            <b className={optionTitle}>{text.delivery.pick}</b>
+            <small className={optionNote}>
               <select
-                className="date-select"
+                className={control}
                 aria-label={text.delivery.pickLabel}
                 value={form.pickedDate}
                 onFocus={() => form.setDateMode("pick")}
@@ -55,11 +61,13 @@ export function DeliveryPane({ form }: { form: Checkout }) {
           </Choice>
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{text.delivery.timeLegend}</legend>
-        <div className="opts">
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.delivery.timeLegend}</legend>
+        <div className={options}>
           {text.delivery.times.map((time) => (
             <Choice
+              className={option}
+              inputClassName={optionInput}
               key={time}
               type="radio"
               name="dtime"
@@ -67,29 +75,31 @@ export function DeliveryPane({ form }: { form: Checkout }) {
               checked={form.time === time}
               onChange={() => form.setTime(time)}
             >
-              <b>{time}</b>
+              <b className={optionTitle}>{time}</b>
             </Choice>
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{text.delivery.giftLegend}</legend>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.delivery.giftLegend}</legend>
         <Choice
+          className={option}
+          inputClassName={optionInput}
           type="checkbox"
           name="gift"
           value="gift"
           checked={form.gift}
           onChange={() => form.setGift(!form.gift)}
         >
-          <b>{text.delivery.gift}</b>
-          <small>{text.delivery.giftNote}</small>
+          <b className={optionTitle}>{text.delivery.gift}</b>
+          <small className={optionNote}>{text.delivery.giftNote}</small>
         </Choice>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.address)}>
+      <div className={nav}>
+        <button type="button" className={back} onClick={() => form.go(STEP.address)}>
           {text.back}
         </button>
-        <button type="button" className="btn" onClick={form.next}>
+        <button type="button" className={next} onClick={form.next}>
           {text.delivery.next}
         </button>
       </div>

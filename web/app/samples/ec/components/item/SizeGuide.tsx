@@ -1,5 +1,6 @@
 import type { Product } from "../../content/catalog";
 import { itemPage as text } from "../../content/item";
+import { note } from "../../ui";
 import { Measurements } from "../Measurements";
 
 export function SizeGuide({
@@ -13,7 +14,8 @@ export function SizeGuide({
 }) {
   return (
     <div
-      className={open ? "modal on" : "modal"}
+      className="fixed inset-0 z-70 hidden place-items-center bg-scrim p-5 data-on:grid"
+      data-on={open || undefined}
       role="dialog"
       aria-modal="true"
       aria-label={text.modal.label}
@@ -24,13 +26,13 @@ export function SizeGuide({
         if (event.key === "Escape") onClose();
       }}
     >
-      <div className="bx">
-        <button type="button" className="x" onClick={onClose}>
+      <div className="max-h-modal w-full max-w-panel overflow-auto bg-w p-7">
+        <button type="button" className="float-right text-12.5" onClick={onClose}>
           {text.modal.close}
         </button>
-        <h2>{text.modal.title}</h2>
+        <h2 className="mb-3 text-16 font-medium">{text.modal.title}</h2>
         <Measurements product={product} />
-        <p className="note modal-note">{text.modal.note}</p>
+        <p className={`${note} mt-3`}>{text.modal.note}</p>
       </div>
     </div>
   );

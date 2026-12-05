@@ -3,7 +3,21 @@ import { Link } from "react-router";
 import type { Product } from "../../content/catalog";
 import { home } from "../../content/home";
 import { paths } from "../../content/paths";
+import { revealChildren } from "../../ui";
 import { ProductCard } from "../ProductCard";
+import { more, sectionTitle, textLink } from "./ui";
+
+const arrow =
+  "absolute top-arrow z-2 grid size-11.5 place-items-center rounded-circle bg-arrow text-ink transition-opacity duration-400 ease-out-lux disabled:pointer-events-none disabled:opacity-0 max-md:hidden";
+const chevron = {
+  className: "size-3.75",
+  viewBox: "0 0 16 16",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 1.6,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 const EDGE_PX = 2;
 
@@ -38,41 +52,45 @@ export function NewRail({ products }: { products: Product[] }) {
   };
 
   return (
-    <section className="sec row" id="new" aria-labelledby="new-title">
-      <h2 id="new-title" className="sec-title">
+    <section className="pt-home" id="new" aria-labelledby="new-title">
+      <h2 id="new-title" className={`${sectionTitle} mb-title`}>
         {home.newTitle}
       </h2>
-      <div className="row-wrap">
+      <div className="relative">
         <button
           type="button"
-          className="arrow prev"
+          className={`${arrow} left-7`}
           aria-label={home.railPrev}
           disabled={edge.start}
           onClick={() => go(-1)}
         >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
+          <svg aria-hidden="true" {...chevron}>
             <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
           </svg>
         </button>
-        <div className="rail" ref={rail} onScroll={measure}>
+        <div
+          className={`grid auto-cols-rail grid-flow-col gap-4 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 scrollbar-none snap-x snap-mandatory stagger-4 *:snap-start ${revealChildren} webkit-scrollbar:hidden max-md:auto-cols-rail-md max-md:gap-2.5`}
+          ref={rail}
+          onScroll={measure}
+        >
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
         <button
           type="button"
-          className="arrow next"
+          className={`${arrow} right-7`}
           aria-label={home.railNext}
           disabled={edge.end}
           onClick={() => go(1)}
         >
-          <svg viewBox="0 0 16 16" aria-hidden="true">
+          <svg aria-hidden="true" {...chevron}>
             <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.2" />
           </svg>
         </button>
       </div>
-      <p className="sec-more">
-        <Link className="ul" to={paths.list("new=1")}>
+      <p className={more}>
+        <Link className={`${textLink} text-13`} to={paths.list("new=1")}>
           {home.seeAll}
         </Link>
       </p>

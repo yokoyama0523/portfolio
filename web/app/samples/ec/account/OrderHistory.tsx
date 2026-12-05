@@ -7,9 +7,12 @@ import { longDate } from "../store/dates";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order } from "../store/types";
+import { btn, empty } from "../ui";
 import { useToast } from "../ui/ToastContext";
 
 const text = accountPage.orders;
+
+const action = btn("g", "sm");
 
 function OrderCard({ order }: { order: Order }) {
   const { orders } = useShop();
@@ -22,10 +25,12 @@ function OrderCard({ order }: { order: Order }) {
   };
   const a = order.addr;
   return (
-    <div className={open ? "od open" : "od"}>
-      <div className="h">
+    <div className="mb-3 border border-line">
+      <div className="grid grid-cols-head items-center gap-x-4 gap-y-2 bg-bg px-4 py-3 text-12">
         <div>
-          <b>{order.no}</b>　<span>{longDate(order.at)}</span>
+          <b className="font-en text-13 font-medium tracking-3">{order.no}</b>
+          {"　"}
+          <span>{longDate(order.at)}</span>
         </div>
         <StatusPill status={order.status} />
       </div>
@@ -34,11 +39,18 @@ function OrderCard({ order }: { order: Order }) {
         const variant =
           product?.variants.find((v) => v.color === item.color) ?? product?.variants[0];
         return (
-          <div key={`${item.id}|${item.color}|${item.size}`} className="it">
-            {variant ? <Img image={image(variant.images[0])} /> : <span />}
+          <div
+            key={`${item.id}|${item.color}|${item.size}`}
+            className="grid grid-cols-order-line items-center gap-3 border-t border-line px-4 py-2.5 text-12.5"
+          >
+            {variant ? (
+              <Img className="aspect-3/4 bg-bg object-cover" image={image(variant.images[0])} />
+            ) : (
+              <span />
+            )}
             <div>
               {product ? product.name : item.id}
-              <small>
+              <small className="block text-smaller text-mute">
                 {item.color}／{item.size}　×{item.qty}
               </small>
             </div>
@@ -46,47 +58,50 @@ function OrderCard({ order }: { order: Order }) {
           </div>
         );
       })}
-      <div className="ft">
+      <div className="flex flex-wrap items-center justify-between gap-3 overflow-hidden border-t border-line px-4 py-2.5 text-12.5">
         <span>
           {text.total}
-          <b className="medium">{yen(order.total)}</b>
+          <b className="font-medium">{yen(order.total)}</b>
           {text.shipping(order.ship ? ` ${yen(order.ship)}` : text.free)}
           {order.tracking && (
             <>
               {text.tracking}
-              <b className="tracking">{order.tracking}</b>
+              <b className="font-en font-medium">{order.tracking}</b>
             </>
           )}
         </span>
-        <div className="btns">
-          <button type="button" className="btn g sm" onClick={() => setOpen(!open)}>
+        <div className="flex gap-2">
+          <button type="button" className={action} onClick={() => setOpen(!open)}>
             {text.detail}
           </button>
           {order.status === text.cancellable ? (
-            <button type="button" className="btn g sm" onClick={cancel}>
+            <button type="button" className={action} onClick={cancel}>
               {text.cancel}
             </button>
           ) : text.returnable.includes(order.status) ? (
-            <button type="button" className="btn g sm" onClick={() => toast(text.returned)}>
+            <button type="button" className={action} onClick={() => toast(text.returned)}>
               {text.returnLabel}
             </button>
           ) : null}
         </div>
       </div>
-      <div className="det">
-        <b>{text.labels.address}</b>
+      <div
+        className={`${open ? "grid" : "hidden"} grid-cols-detail gap-x-3 gap-y-1 border-t border-line px-4 py-3 text-12.5`}
+      >
+        <b className="font-medium">{text.labels.address}</b>
         <span>
           {a.name}　〒{a.zip} {a.pref}
           {a.addr1} {a.addr2}
         </span>
-        <b>{text.labels.delivery}</b>
+        <b className="font-medium">{text.labels.delivery}</b>
         <span>
-          {order.delivery.date === text.noDate ? text.noDate : longDate(order.delivery.date)}　
+          {order.delivery.date === text.noDate ? text.noDate : longDate(order.delivery.date)}
+          {"　"}
           {order.delivery.time}
         </span>
-        <b>{text.labels.payment}</b>
+        <b className="font-medium">{text.labels.payment}</b>
         <span>{text.payNames[order.pay]}</span>
-        <b>{text.labels.breakdown}</b>
+        <b className="font-medium">{text.labels.breakdown}</b>
         <span>
           {text.breakdown.sub}
           {yen(order.sub)}
@@ -104,7 +119,7 @@ function OrderCard({ order }: { order: Order }) {
 export function OrderHistory({ email }: { email: string }) {
   const { orders } = useShop();
   const mine = orders.mine(email);
-  if (mine.length === 0) return <div className="empty">{text.empty}</div>;
+  if (mine.length === 0) return <div className={empty}>{text.empty}</div>;
   return (
     <>
       {mine.map((order) => (

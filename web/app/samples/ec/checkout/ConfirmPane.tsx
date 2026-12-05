@@ -3,7 +3,12 @@ import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
 import { longDate } from "../store/dates";
 import { yen } from "../store/pricing";
+import { lineLink, note } from "../ui";
+import { agree, agreeInput, back, fieldset, legend, nav, next } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
+
+const box =
+  "mb-3 grid grid-cols-confirm items-start gap-x-3 gap-y-1.5 border border-line px-4 py-3.5 text-12.5";
 
 export function ConfirmPane({ form }: { form: Checkout }) {
   const a = form.currentAddress();
@@ -43,45 +48,50 @@ export function ConfirmPane({ form }: { form: Checkout }) {
     { label: text.confirm.payment, step: STEP.payment, body: payName },
   ];
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.confirm.legend}</legend>
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.confirm.legend}</legend>
         {rows.map((row) => (
-          <div key={row.label} className="cf">
-            <b>{row.label}</b>
+          <div key={row.label} className={box}>
+            <b className="font-medium">{row.label}</b>
             <span>{row.body}</span>
-            <button type="button" className="ed" onClick={() => form.go(row.step)}>
+            <button
+              type="button"
+              className="border-b border-line text-11.5 text-mute"
+              onClick={() => form.go(row.step)}
+            >
               {text.confirm.edit}
             </button>
           </div>
         ))}
-        <div className="cf">
-          <b>{text.confirm.total}</b>
-          <span className="total">
+        <div className={box}>
+          <b className="font-medium">{text.confirm.total}</b>
+          <span className="text-16 font-medium">
             {yen(form.totals.total)}
-            <span className="note">{text.confirm.totalNote(form.totals.ship === 0)}</span>
+            <span className={`${note} ml-2`}>{text.confirm.totalNote(form.totals.ship === 0)}</span>
           </span>
           <span />
         </div>
       </fieldset>
-      <label className="agree">
+      <label className={agree}>
         <input
+          className={agreeInput}
           type="checkbox"
           checked={form.agree}
           onChange={(event) => form.setAgree(event.target.checked)}
         />
         <span>
-          <Link className="underline" to={paths.guide("return")}>
+          <Link className={lineLink} to={paths.guide("return")}>
             {text.confirm.agree.link}
           </Link>
           {text.confirm.agree.after}
         </span>
       </label>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.payment)}>
+      <div className={nav}>
+        <button type="button" className={back} onClick={() => form.go(STEP.payment)}>
           {text.back}
         </button>
-        <button type="submit" className="btn" disabled={!form.agree}>
+        <button type="submit" className={next} disabled={!form.agree}>
           {text.confirm.place}
         </button>
       </div>

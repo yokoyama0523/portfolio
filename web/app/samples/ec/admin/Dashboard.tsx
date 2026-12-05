@@ -6,11 +6,14 @@ import { orderStatus } from "../content/orderStatus";
 import { yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import { productStock } from "../store/stock";
+import { cell, head, note, softLink, table } from "../ui";
 import { SalesChart } from "./SalesChart";
 import { bestSellers, dailySales, kpis, lowStockCount, newestFirst } from "./stats";
+import { cellRight, headRight, panel, panelTitle, split } from "./ui";
 
 const text = adminPage.dash;
 const c = text.columns;
+const kpiText = "block text-11.5 text-mute";
 
 type Props = { now: Date; onOpen: (no: string) => void };
 
@@ -37,7 +40,7 @@ function Overview({ now, onOpen }: Props) {
       value: yen(k.recent.total),
       note: (
         <>
-          <i className={k.change < 0 ? "dn" : undefined}>
+          <i className={`text-11 not-italic ${k.change < 0 ? "text-sale" : "text-ok"}`}>
             {k.change >= 0 ? "+" : ""}
             {k.change}%
           </i>
@@ -50,7 +53,7 @@ function Overview({ now, onOpen }: Props) {
       title: text.kpis.soldOut,
       value: text.kpis.sku(k.soldOut),
       note: (
-        <Link className="underline-soft" to={{ hash: "stock" }}>
+        <Link className={softLink} to={{ hash: "stock" }}>
           {text.kpis.seeStock}
         </Link>
       ),
@@ -80,34 +83,34 @@ function Overview({ now, onOpen }: Props) {
   ];
   return (
     <>
-      <div className="kpis">
+      <div className="mb-5 grid grid-cols-five gap-3 max-md:grid-cols-two">
         {cards.map((card) => (
-          <div key={card.title} className="kpi">
-            <small>{card.title}</small>
-            <b>{card.value}</b>
-            <small>{card.note}</small>
+          <div key={card.title} className="border border-line bg-w px-4.5 py-4">
+            <small className={kpiText}>{card.title}</small>
+            <b className="mt-1 block font-en text-24 font-semibold tracking-n1">{card.value}</b>
+            <small className={kpiText}>{card.note}</small>
           </div>
         ))}
       </div>
-      <div className="two">
-        <div className="pnl">
-          <h2>
+      <div className={split}>
+        <div className={panel}>
+          <h2 className={panelTitle}>
             {text.chartTitle}
-            <span className="note">
+            <span className={note}>
               {text.chartTotal(yen(days.reduce((sum, d) => sum + d.total, 0)))}
             </span>
           </h2>
           <SalesChart days={days} />
         </div>
-        <div className="pnl">
-          <h2>{text.todoTitle}</h2>
-          <table className="tb">
+        <div className={panel}>
+          <h2 className={panelTitle}>{text.todoTitle}</h2>
+          <table className={table}>
             <tbody>
               {todo.map((row) => (
                 <tr key={row.label}>
-                  <td>{row.label}</td>
-                  <td className="r">
-                    <Link className="count" to={{ hash: row.hash }}>
+                  <td className={cell}>{row.label}</td>
+                  <td className={cellRight}>
+                    <Link className="font-en text-16 font-semibold" to={{ hash: row.hash }}>
                       {row.count}
                     </Link>
                   </td>
@@ -117,22 +120,22 @@ function Overview({ now, onOpen }: Props) {
           </table>
         </div>
       </div>
-      <div className="two">
-        <div className="pnl">
-          <h2>
+      <div className={split}>
+        <div className={panel}>
+          <h2 className={panelTitle}>
             {text.recentTitle}
-            <Link className="all" to={{ hash: "orders" }}>
+            <Link className="border-b border-ink text-12" to={{ hash: "orders" }}>
               {text.all}
             </Link>
           </h2>
-          <table className="tb">
+          <table className={table}>
             <thead>
               <tr>
-                <th>{c.no}</th>
-                <th>{c.at}</th>
-                <th>{c.name}</th>
-                <th className="r">{c.total}</th>
-                <th>{c.status}</th>
+                <th className={head}>{c.no}</th>
+                <th className={head}>{c.at}</th>
+                <th className={head}>{c.name}</th>
+                <th className={headRight}>{c.total}</th>
+                <th className={head}>{c.status}</th>
               </tr>
             </thead>
             <tbody>
@@ -140,15 +143,21 @@ function Overview({ now, onOpen }: Props) {
                 .slice(0, text.recentCount)
                 .map((order) => (
                   <tr key={order.no}>
-                    <td>
-                      <button type="button" className="no" onClick={() => onOpen(order.no)}>
+                    <td className={cell}>
+                      <button
+                        type="button"
+                        className="font-en font-medium"
+                        onClick={() => onOpen(order.no)}
+                      >
                         {order.no}
                       </button>
                     </td>
-                    <td>{order.at.slice(5, 16).replace("T", " ").replace("-", "/")}</td>
-                    <td>{order.name}</td>
-                    <td className="r">{yen(order.total)}</td>
-                    <td>
+                    <td className={cell}>
+                      {order.at.slice(5, 16).replace("T", " ").replace("-", "/")}
+                    </td>
+                    <td className={cell}>{order.name}</td>
+                    <td className={cellRight}>{yen(order.total)}</td>
+                    <td className={cell}>
                       <StatusPill status={order.status} />
                     </td>
                   </tr>
@@ -156,22 +165,22 @@ function Overview({ now, onOpen }: Props) {
             </tbody>
           </table>
         </div>
-        <div className="pnl">
-          <h2>{text.bestTitle}</h2>
-          <table className="tb">
+        <div className={panel}>
+          <h2 className={panelTitle}>{text.bestTitle}</h2>
+          <table className={table}>
             <thead>
               <tr>
-                <th>{c.product}</th>
-                <th className="r">{c.qty}</th>
-                <th className="r">{c.stock}</th>
+                <th className={head}>{c.product}</th>
+                <th className={headRight}>{c.qty}</th>
+                <th className={headRight}>{c.stock}</th>
               </tr>
             </thead>
             <tbody>
               {bestSellers(k.recentOrders, text.bestCount).map((row) => (
                 <tr key={row.id}>
-                  <td>{row.product?.name ?? row.id}</td>
-                  <td className="r">{row.qty}</td>
-                  <td className="r">
+                  <td className={cell}>{row.product?.name ?? row.id}</td>
+                  <td className={cellRight}>{row.qty}</td>
+                  <td className={cellRight}>
                     {row.product ? productStock(stockOverrides, row.product) : "-"}
                   </td>
                 </tr>

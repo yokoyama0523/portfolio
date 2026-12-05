@@ -4,7 +4,12 @@ import { useFields } from "~/samples/shared/form/useFields";
 import { isEmail, isFilled } from "~/samples/shared/validation";
 import { accountPage as text } from "../content/account";
 import { useShop } from "../store/ShopContext";
+import { alert, btn, field, note } from "../ui";
 import { useToast } from "../ui/ToastContext";
+import { heading } from "./ui";
+
+const form = "grid grid-cols-one gap-x-4.5 gap-y-3.5";
+const code = "palt-tnum font-en font-medium";
 
 const hasMinLength = (value: string) => value.length >= text.register.minLength;
 
@@ -26,31 +31,32 @@ function LoginForm({ onDone }: { onDone: () => void }) {
   };
   return (
     <section>
-      <h2>{text.login.title}</h2>
-      <div className="demo">
+      <h2 className={heading}>{text.login.title}</h2>
+      <div className="mb-3.5 bg-bg px-3.5 py-3 text-12">
         {text.login.demo.before}
-        <code>{text.login.demoAccount.email}</code>
+        <code className={code}>{text.login.demoAccount.email}</code>
         {text.login.demo.between}
-        <code>{text.login.demoAccount.password}</code>
+        <code className={code}>{text.login.demoAccount.password}</code>
       </div>
-      <form className="f" noValidate onSubmit={submit}>
+      <form className={form} noValidate onSubmit={submit}>
         {(["email", "password"] as const).map((id) => (
           <TextField
             key={id}
             id={id === "email" ? "le" : "lp"}
             type={id}
             {...text.login[id]}
+            classes={field}
             invalid={fields.isInvalid(id)}
             inputRef={fields.register(id)}
             value={fields.values[id]}
             onChange={(value) => fields.update(id, value)}
           />
         ))}
-        <div className="note alert" role="alert">
+        <div className={alert} role="alert">
           {message}
         </div>
         <div>
-          <button type="submit" className="btn full">
+          <button type="submit" className={`${btn()} w-full`}>
             {text.login.submit}
           </button>
         </div>
@@ -92,9 +98,9 @@ function RegisterForm({
   ] as const;
   return (
     <section id="register">
-      <h2>{text.register.title}</h2>
-      <p className="note lead">{text.register.lead}</p>
-      <form className="f" noValidate onSubmit={submit}>
+      <h2 className={heading}>{text.register.title}</h2>
+      <p className={`${note} mb-3`}>{text.register.lead}</p>
+      <form className={form} noValidate onSubmit={submit}>
         {inputs.map(({ id, dom, type }) => {
           const register = fields.register(id);
           return (
@@ -103,6 +109,7 @@ function RegisterForm({
               id={dom}
               type={type}
               {...text.register[id]}
+              classes={field}
               required={text.required}
               invalid={fields.isInvalid(id)}
               inputRef={(element) => {
@@ -114,11 +121,11 @@ function RegisterForm({
             />
           );
         })}
-        <div className="note alert" role="alert">
+        <div className={alert} role="alert">
           {message}
         </div>
         <div>
-          <button type="submit" className="btn w full">
+          <button type="submit" className={`${btn("w")} w-full`}>
             {text.register.submit}
           </button>
         </div>
@@ -135,7 +142,7 @@ export function AuthForms({
   emailRef?: (element: HTMLInputElement | null) => void;
 }) {
   return (
-    <div className="auth">
+    <div className="mt-3 grid max-w-auth grid-cols-two gap-lay-wide max-md:grid-cols-one">
       <LoginForm onDone={onDone} />
       <RegisterForm onDone={onDone} emailRef={emailRef} />
     </div>

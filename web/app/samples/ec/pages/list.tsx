@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { Lines } from "~/samples/shared/Lines";
 import { sampleMeta } from "~/samples/shared/meta";
+import { useHydrated } from "~/samples/shared/useHydrated";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -20,8 +21,7 @@ import {
   writeFilters,
 } from "../store/filter";
 import { useShop } from "../store/ShopContext";
-import "../styles/list.css";
-import { useHydrated } from "~/samples/shared/useHydrated";
+import { btn, empty, grid, note, title as titleClass, wrap } from "../ui";
 import type { Route } from "./+types/list";
 
 const titleOf = (filters: Filters) =>
@@ -48,6 +48,13 @@ const toggle = (list: string[], value: string) =>
   list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
 
 const noParams = new URLSearchParams();
+
+const heading = "mb-2 border-t border-line pt-4.5 text-12 font-medium tracking-8";
+const check = "flex cursor-pointer items-center gap-2 py-1 text-12.5";
+const box = "m-0 size-3.5 accent-ink";
+const sizeOption =
+  "flex cursor-pointer items-center gap-0 border border-line px-2.5 py-1 text-12.5 has-checked:border-ink has-checked:bg-ink has-checked:text-w";
+const pageBox = "grid h-9 min-w-9 place-items-center border text-12.5";
 
 export default function EcList() {
   const [searchParams, setParams] = useSearchParams();
@@ -102,20 +109,28 @@ export default function EcList() {
   return (
     <>
       <Header />
-      <main className={open ? "wrap filter-open" : "wrap"}>
+      <main className={`group/list ${wrap}`} data-open={open || undefined}>
         <Breadcrumb items={[{ label: title }]} />
-        <h1 className="ttl">{title}</h1>
-        <p className="note">{lead}</p>
-        <div className="lay">
-          <aside className="side" aria-label={text.filterLabel}>
-            <button type="button" className="close" onClick={() => setOpen(false)}>
+        <h1 className={titleClass}>{title}</h1>
+        <p className={note}>{lead}</p>
+        <div className="grid grid-cols-list items-start gap-lay-list max-md:grid-cols-one">
+          <aside
+            className="sticky top-20 max-md:fixed max-md:inset-0 max-md:z-50 max-md:hidden max-md:overflow-auto max-md:bg-w max-md:px-gut max-md:pt-5 max-md:pb-25 max-md:group-data-open/list:block"
+            aria-label={text.filterLabel}
+          >
+            <button
+              type="button"
+              className="ml-auto block border border-line px-3 py-1.5 text-12.5 md:hidden"
+              onClick={() => setOpen(false)}
+            >
               {text.close}
             </button>
-            <h3>{text.headings.category}</h3>
+            <h3 className={heading}>{text.headings.category}</h3>
             <div>
               {[{ id: "", name: text.allCategories }, ...categories].map((category) => (
-                <label key={category.id}>
+                <label key={category.id} className={check}>
                   <input
+                    className={box}
                     type="radio"
                     name="cat"
                     value={category.id}
@@ -126,42 +141,48 @@ export default function EcList() {
                 </label>
               ))}
             </div>
-            <h3>{text.headings.color}</h3>
+            <h3 className={heading}>{text.headings.color}</h3>
             <div>
               {allColors.map((color) => (
-                <label key={color}>
+                <label key={color} className={check}>
                   <input
+                    className={box}
                     type="checkbox"
                     name="color"
                     value={color}
                     checked={draft.colors.includes(color)}
                     onChange={() => change({ colors: toggle(draft.colors, color) })}
                   />
-                  <i className="sw" style={{ background: swatchOf(color) }} />
+                  <i
+                    className="inline-block size-3 rounded-circle border border-swatch-edge"
+                    style={{ background: swatchOf(color) }}
+                  />
                   {color}
                 </label>
               ))}
             </div>
-            <h3>{text.headings.size}</h3>
-            <div className="sizes">
-              {allSizes.map((size) => (
-                <label key={size}>
+            <h3 className={heading}>{text.headings.size}</h3>
+            <div className="flex flex-wrap gap-1.5">
+              {allSizes.map((option) => (
+                <label key={option} className={sizeOption}>
                   <input
+                    className="absolute m-0 size-0 opacity-0"
                     type="checkbox"
                     name="size"
-                    value={size}
-                    checked={draft.sizes.includes(size)}
-                    onChange={() => change({ sizes: toggle(draft.sizes, size) })}
+                    value={option}
+                    checked={draft.sizes.includes(option)}
+                    onChange={() => change({ sizes: toggle(draft.sizes, option) })}
                   />
-                  {size}
+                  {option}
                 </label>
               ))}
             </div>
-            <h3>{text.headings.price}</h3>
+            <h3 className={heading}>{text.headings.price}</h3>
             <div>
               {text.prices.map((price) => (
-                <label key={price.value}>
+                <label key={price.value} className={check}>
                   <input
+                    className={box}
                     type="radio"
                     name="price"
                     value={price.value}
@@ -172,44 +193,59 @@ export default function EcList() {
                 </label>
               ))}
             </div>
-            <h3>{text.headings.stock}</h3>
-            <label>
+            <h3 className={heading}>{text.headings.stock}</h3>
+            <label className={check}>
               <input
+                className={box}
                 type="checkbox"
                 checked={draft.inStock}
                 onChange={() => change({ inStock: !draft.inStock })}
               />
               {text.inStock}
             </label>
-            <Link className="clear" to={paths.list()}>
+            <Link
+              className="mt-4.5 inline-block border-b border-line text-11.5 text-mute"
+              to={paths.list()}
+            >
               {text.clear}
             </Link>
-            <button type="button" className="btn full apply" onClick={() => go(draft)}>
+            <button
+              type="button"
+              className={`${btn()} w-full max-md:fixed max-md:inset-x-gut max-md:bottom-4 max-md:w-auto md:hidden`}
+              onClick={() => go(draft)}
+            >
               {text.apply}
             </button>
           </aside>
           <div>
-            <div className="bar">
-              <div className="cnt">
-                <b>{found.length}</b>
+            <div className="mt-3.5 mb-5.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-12.5">
+                <b className="mr-0.5 text-16 font-medium">{found.length}</b>
                 {text.count}
               </div>
-              <div className="chips">
+              <div className="flex flex-wrap gap-1.5">
                 {chips.map((chip) => (
                   <button
                     key={chip.label}
                     type="button"
+                    className="rounded-pill border border-line px-2.5 py-0.75 text-11.5"
                     onClick={() => go({ ...applied, ...chip.patch, page: 1 })}
                   >
                     {chip.label}
+                    <span className="text-mute">{" ×"}</span>
                   </button>
                 ))}
               </div>
-              <div className="sorter">
-                <button type="button" className="btn g sm fbtn" onClick={() => setOpen(true)}>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  className={btn("g", "sm", "hidden max-md:inline-flex")}
+                  onClick={() => setOpen(true)}
+                >
                   {text.open}
                 </button>
                 <select
+                  className="m-0 w-auto appearance-none border border-line py-1.75 pr-7 pl-2.5 text-12.5 select-arrow"
                   aria-label={text.sortLabel}
                   value={applied.sort}
                   onChange={(event) => go({ ...applied, sort: event.target.value, page: 1 })}
@@ -222,25 +258,33 @@ export default function EcList() {
                 </select>
               </div>
             </div>
-            <div className="grid">
+            <div className={grid}>
               {shown.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
             {found.length === 0 && (
-              <div className="empty">
+              <div className={empty}>
                 <Lines lines={text.empty} />
               </div>
             )}
-            <nav className="pg" aria-label={text.pagesLabel}>
+            <nav className="mt-10 flex justify-center gap-1.5" aria-label={text.pagesLabel}>
               {pages > 1 &&
                 Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
                   n === page ? (
-                    <span key={n} aria-current="page">
+                    <span
+                      key={n}
+                      className={`${pageBox} border-ink bg-ink text-w`}
+                      aria-current="page"
+                    >
                       {n}
                     </span>
                   ) : (
-                    <Link key={n} to={`?${writeFilters({ ...applied, page: n })}`}>
+                    <Link
+                      key={n}
+                      className={`${pageBox} border-line`}
+                      to={`?${writeFilters({ ...applied, page: n })}`}
+                    >
                       {n}
                     </Link>
                   ),

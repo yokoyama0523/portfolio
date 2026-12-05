@@ -22,9 +22,17 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastContext value={show}>
       {children}
-      <div className={visible ? "toast on" : "toast"} role="status">
+      <div
+        className="pointer-events-none fixed bottom-7 left-1/2 z-60 -translate-x-1/2 translate-y-4 bg-ink px-5 py-2.75 text-12.5 whitespace-nowrap text-w opacity-0 transition-all duration-300 data-on:pointer-events-auto data-on:translate-y-0 data-on:opacity-100 motion-reduce:transition-none"
+        data-on={visible || undefined}
+        role="status"
+      >
         {toast?.message}
-        {toast?.link && <Link to={toast.link.to}>{toast.link.label}</Link>}
+        {toast?.link && (
+          <Link className="ml-2.5 border-b border-w text-w" to={toast.link.to}>
+            {toast.link.label}
+          </Link>
+        )}
       </div>
     </ToastContext>
   );

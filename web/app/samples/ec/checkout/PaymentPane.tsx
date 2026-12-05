@@ -2,6 +2,17 @@ import { Choice } from "~/samples/shared/form/Choice";
 import { TextField } from "~/samples/shared/form/TextField";
 import { checkoutPage as text } from "../content/checkout";
 import type { Payment } from "../store/types";
+import {
+  field as fieldClasses,
+  note,
+  option,
+  optionInput,
+  optionNote,
+  options,
+  optionTitle,
+  wide,
+} from "../ui";
+import { back, fieldset, legend, nav, next } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 export function PaymentPane({ form }: { form: Checkout }) {
@@ -11,6 +22,7 @@ export function PaymentPane({ form }: { form: Checkout }) {
       id={id}
       {...text.payment[id]}
       className={className}
+      classes={fieldClasses}
       required={text.required}
       invalid={card.isInvalid(id)}
       inputRef={card.register(id)}
@@ -19,12 +31,14 @@ export function PaymentPane({ form }: { form: Checkout }) {
     />
   );
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.payment.legend}</legend>
-        <div className="opts">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.payment.legend}</legend>
+        <div className={options}>
           {text.payment.methods.map((method) => (
             <Choice
+              className={option}
+              inputClassName={optionInput}
               key={method.value}
               type="radio"
               name="pay"
@@ -32,29 +46,29 @@ export function PaymentPane({ form }: { form: Checkout }) {
               checked={form.pay === method.value}
               onChange={() => form.setPay(method.value as Payment)}
             >
-              <b>{method.title}</b>
-              <small>{method.note}</small>
+              <b className={optionTitle}>{method.title}</b>
+              <small className={optionNote}>{method.note}</small>
             </Choice>
           ))}
         </div>
       </fieldset>
       {form.pay === "card" && (
-        <fieldset>
-          <legend>{text.payment.cardLegend}</legend>
-          <div className="card-f">
-            {field("cno", "w")}
+        <fieldset className={fieldset}>
+          <legend className={legend}>{text.payment.cardLegend}</legend>
+          <div className="grid grid-cols-card gap-3 max-md:grid-cols-two">
+            {field("cno", wide)}
             {field("cname")}
             {field("cexp")}
             {field("ccvc")}
           </div>
-          <p className="note card-note">{text.payment.cardNote}</p>
+          <p className={`${note} mt-2`}>{text.payment.cardNote}</p>
         </fieldset>
       )}
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.delivery)}>
+      <div className={nav}>
+        <button type="button" className={back} onClick={() => form.go(STEP.delivery)}>
           {text.back}
         </button>
-        <button type="button" className="btn" onClick={form.next}>
+        <button type="button" className={next} onClick={form.next}>
           {text.payment.next}
         </button>
       </div>

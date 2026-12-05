@@ -1,4 +1,10 @@
 import { pickPrefecture, prefectures } from "../content/prefectures";
+import {
+  control,
+  error as errorClass,
+  label as labelClass,
+  required as requiredClass,
+} from "../ui";
 
 type Props = {
   id: string;
@@ -21,16 +27,16 @@ export function PrefectureField({
 }: Props) {
   return (
     <div>
-      <label className="t" htmlFor={id}>
+      <label className={labelClass} htmlFor={id}>
         {label}
-        {required && <em>{required}</em>}
+        {required && <em className={requiredClass}>{required}</em>}
       </label>
       <select
         id={id}
         name={id}
         required
         aria-invalid={invalid}
-        className={invalid ? "bad" : undefined}
+        className={`${control} peer`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
@@ -39,7 +45,7 @@ export function PrefectureField({
           <option key={pref}>{pref}</option>
         ))}
       </select>
-      {error && <div className="errmsg">{error}</div>}
+      {error && <div className={errorClass}>{error}</div>}
     </div>
   );
 }

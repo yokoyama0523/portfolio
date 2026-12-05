@@ -4,9 +4,11 @@ import { orderStatus, orderStatuses } from "../content/orderStatus";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order, Payment } from "../store/types";
+import { btn, cell, head, note, softLink, table } from "../ui";
 import { useToast } from "../ui/ToastContext";
 import { CommitInput } from "./CommitInput";
 import { newestFirst, ordersCsv, timeStamp } from "./stats";
+import { cellControl, cellRight, headRight, panel, toolControl, tools } from "./ui";
 
 const text = adminPage.orders;
 const payments = Object.keys(text.payNames) as Payment[];
@@ -58,8 +60,9 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
 
   return (
     <>
-      <div className="tools">
+      <div className={tools}>
         <input
+          className={toolControl}
           type="search"
           placeholder={text.search}
           aria-label={text.search}
@@ -67,6 +70,7 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
           onChange={(event) => setQuery(event.target.value)}
         />
         <select
+          className={toolControl}
           aria-label={text.allStatuses}
           value={status}
           onChange={(event) => setStatus(event.target.value)}
@@ -77,6 +81,7 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
           ))}
         </select>
         <select
+          className={toolControl}
           aria-label={text.allPayments}
           value={pay}
           onChange={(event) => setPay(event.target.value)}
@@ -88,21 +93,21 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
             </option>
           ))}
         </select>
-        <span className="note">{text.count(shown.length)}</span>
+        <span className={note}>{text.count(shown.length)}</span>
         <button
           type="button"
-          className="btn g sm push"
+          className={`${btn("g", "sm")} ml-auto`}
           onClick={() => download(text.csvName, ordersCsv(text.csvHead, orders.all.map(csvRow)))}
         >
           {text.csv}
         </button>
       </div>
-      <div className="pnl">
-        <table className="tb">
+      <div className={panel}>
+        <table className={table}>
           <thead>
             <tr>
               {text.columns.map((column) => (
-                <th key={column.label} className={"right" in column ? "r" : undefined}>
+                <th key={column.label} className={"right" in column ? headRight : head}>
                   {column.label}
                 </th>
               ))}
@@ -111,22 +116,23 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
           <tbody>
             {shown.map((order) => (
               <tr key={order.no}>
-                <td>
+                <td className={cell}>
                   <button
                     type="button"
-                    className="no underline-soft"
+                    className={`${softLink} font-en font-medium`}
                     onClick={() => onOpen(order.no)}
                   >
                     {order.no}
                   </button>
                 </td>
-                <td>{timeStamp(order.at).replace(/-/g, "/")}</td>
-                <td>{order.name}</td>
-                <td>{order.items.reduce((sum, item) => sum + item.qty, 0)}</td>
-                <td className="r">{yen(order.total)}</td>
-                <td>{adminPage.payShort[order.pay]}</td>
-                <td>
+                <td className={cell}>{timeStamp(order.at).replace(/-/g, "/")}</td>
+                <td className={cell}>{order.name}</td>
+                <td className={cell}>{order.items.reduce((sum, item) => sum + item.qty, 0)}</td>
+                <td className={cellRight}>{yen(order.total)}</td>
+                <td className={cell}>{adminPage.payShort[order.pay]}</td>
+                <td className={cell}>
                   <select
+                    className={cellControl}
                     aria-label={text.statusLabel}
                     value={order.status}
                     onChange={(event) => changeStatus(order, event.target.value)}
@@ -136,11 +142,11 @@ export function OrdersView({ onOpen }: { onOpen: (no: string) => void }) {
                     ))}
                   </select>
                 </td>
-                <td>
+                <td className={cell}>
                   <CommitInput
                     key={`${order.no}-${order.tracking}`}
                     type="text"
-                    className="tracking"
+                    className={`${cellControl} font-en`}
                     aria-label={text.trackingPlaceholder}
                     defaultValue={order.tracking}
                     placeholder={text.trackingPlaceholder}
