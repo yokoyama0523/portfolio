@@ -8,9 +8,8 @@ type Props = { className?: string; children: ReactNode; as?: "div" | "article"; 
 export function Reveal({ className, children, as: Tag = "div", id }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, options);
-  const classes = [className, "r", seen ? "in" : ""].filter(Boolean).join(" ");
   return (
-    <Tag ref={ref} id={id} className={classes}>
+    <Tag ref={ref} id={id} className={className} data-seen={seen || undefined}>
       {children}
     </Tag>
   );
