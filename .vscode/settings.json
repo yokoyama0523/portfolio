@@ -3,19 +3,16 @@
     "*.css": "tailwindcss"
   },
   "tailwindCSS.experimental.configFile": {
-    "web/app/site/app.css": "web/app/site/**",
-    "web/app/samples/ceramic/app.css": "web/app/samples/ceramic/**",
-    "web/app/samples/coffee/app.css": "web/app/samples/coffee/**",
-    "web/app/samples/corp/app.css": "web/app/samples/corp/**",
-    "web/app/samples/dental/app.css": [
-      "web/app/samples/dental/**",
-      "web/app/samples/shared/**"
-    ],
-    "web/app/samples/ec/app.css": "web/app/samples/ec/**",
-    "web/app/samples/house/app.css": "web/app/samples/house/**",
-    "web/app/samples/motion/app.css": "web/app/samples/motion/**",
-    "web/app/samples/ryokan/app.css": "web/app/samples/ryokan/**",
-    "web/app/samples/salon/app.css": "web/app/samples/salon/**",
-    "web/app/samples/tax/app.css": "web/app/samples/tax/**"
+    "app/site/app.css": "app/site/**",
+    "app/samples/ceramic/app.css": "app/samples/ceramic/**",
+    "app/samples/coffee/app.css": "app/samples/coffee/**",
+    "app/samples/corp/app.css": "app/samples/corp/**",
+    "app/samples/dental/app.css": ["app/samples/dental/**", "app/samples/shared/**"],
+    "app/samples/ec/app.css": "app/samples/ec/**",
+    "app/samples/house/app.css": "app/samples/house/**",
+    "app/samples/motion/app.css": "app/samples/motion/**",
+    "app/samples/ryokan/app.css": "app/samples/ryokan/**",
+    "app/samples/salon/app.css": "app/samples/salon/**",
+    "app/samples/tax/app.css": "app/samples/tax/**"
   }
 }

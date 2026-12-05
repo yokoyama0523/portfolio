@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://yokoyama-dev.com/">
-    <img src="web/public/favicon.svg" alt="Saku² logo" width="80" height="80">
+    <img src="public/favicon.svg" alt="Saku² logo" width="80" height="80">
   </a>
 
   <h1 align="center">Saku²</h1>
@@ -73,11 +73,11 @@ All companies, shops and people are fictional.
 
 | | |
 |---|---|
-| [<img src="web/app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI** — fashion store<br>Catalog, product pages, cart, checkout, account and admin panel | [<img src="web/app/samples/dental/media/thumb.jpg" alt="Madobe Dental" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**Madobe Dental** — dental clinic<br>Treatment guide, a booking form with open slots, news, and a staff dashboard for bookings and news posts |
-| [<img src="web/app/samples/corp/media/thumb.jpg" alt="Minato Seiki" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**Minato Seiki** — precision parts maker<br>Company site with a drawing-based quote request and factory tours | [<img src="web/app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY** — coffee bean store<br>Beans ordered by roast level and a subscription checkout |
-| [<img src="web/app/samples/ceramic/media/thumb.jpg" alt="Tsuchi to Hi" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**Tsuchi to Hi** — tableware shop<br>One-of-a-kind items and a checkout with gift wrapping | [<img src="web/app/samples/tax/media/thumb.jpg" alt="Asahi Tax Accountants" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**Asahi Tax Accountants** — tax office<br>Published fees and a first-consultation booking |
-| [<img src="web/app/samples/house/media/thumb.jpg" alt="Sugiura Komuten" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**Sugiura Komuten** — home builder<br>Project gallery and open-house reservations | [<img src="web/app/samples/ryokan/media/thumb.jpg" alt="Yuyado Yuragi" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**Yuyado Yuragi** — hot spring inn<br>A day that passes as you scroll, and a stay reservation |
-| [<img src="web/app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair** — hair salon<br>Menu and a booking form by stylist and time | [<img src="web/app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM** — creative studio<br>three.js 3D and scroll-driven motion |
+| [<img src="app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI** — fashion store<br>Catalog, product pages, cart, checkout, account and admin panel | [<img src="app/samples/dental/media/thumb.jpg" alt="Madobe Dental" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**Madobe Dental** — dental clinic<br>Treatment guide, a booking form with open slots, news, and a staff dashboard for bookings and news posts |
+| [<img src="app/samples/corp/media/thumb.jpg" alt="Minato Seiki" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**Minato Seiki** — precision parts maker<br>Company site with a drawing-based quote request and factory tours | [<img src="app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY** — coffee bean store<br>Beans ordered by roast level and a subscription checkout |
+| [<img src="app/samples/ceramic/media/thumb.jpg" alt="Tsuchi to Hi" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**Tsuchi to Hi** — tableware shop<br>One-of-a-kind items and a checkout with gift wrapping | [<img src="app/samples/tax/media/thumb.jpg" alt="Asahi Tax Accountants" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**Asahi Tax Accountants** — tax office<br>Published fees and a first-consultation booking |
+| [<img src="app/samples/house/media/thumb.jpg" alt="Sugiura Komuten" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**Sugiura Komuten** — home builder<br>Project gallery and open-house reservations | [<img src="app/samples/ryokan/media/thumb.jpg" alt="Yuyado Yuragi" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**Yuyado Yuragi** — hot spring inn<br>A day that passes as you scroll, and a stay reservation |
+| [<img src="app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair** — hair salon<br>Menu and a booking form by stylist and time | [<img src="app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM** — creative studio<br>three.js 3D and scroll-driven motion |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -98,14 +98,14 @@ All companies, shops and people are fictional.
 
 ### Prerequisites
 
-- Node.js 22.18 or later (the exact version is in [`web/.node-version`](web/.node-version))
+- Node.js 22.18 or later (the exact version is in [`.node-version`](.node-version))
 - npm
 
 ### Installation
 
 ```sh
 git clone https://github.com/yokoyama0523/portfolio.git
-cd portfolio/web
+cd portfolio
 npm ci
 npm run dev
 ```
@@ -115,8 +115,6 @@ Open the URL that `npm run dev` prints. The portfolio is at `/` and the samples 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Scripts
-
-Run these from `web/`.
 
 | Command | Description |
 |---|---|
@@ -132,7 +130,7 @@ Run these from `web/`.
 ## Project Structure
 
 ```
-web/
+portfolio/
 ├── app/
 │   ├── config.ts            Site-wide settings: name, URL, paths, icons
 │   ├── root.tsx             HTML shell and error boundary
