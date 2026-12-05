@@ -1,27 +1,50 @@
+import { cx } from "~/samples/shared/cx";
 import { jpDate, ymd } from "~/samples/shared/dates";
 import { reserve } from "../content/reserve";
 import { availability, calendar, dayRange, rangeLabel, slotsFor } from "./calendar";
+import { fieldset, ghost, hint, legend, nav, primary, uaButton } from "./ui";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.date;
 const headClass = (i: number) =>
-  i === 0 ? "d sun" : i === calendar.dayNames.length - 1 ? "d sat" : "d";
+  cx(
+    "text-center text-11",
+    i === 0 ? "text-err" : i === calendar.dayNames.length - 1 ? "text-ink" : "text-mute",
+  );
+const mark = {
+  ok: "after:content-ok after:text-10 after:text-ink",
+  few: "after:content-few after:text-10 after:text-mute",
+  x: "",
+};
+const picked = "border border-ink bg-ink text-paper";
+const box = "border border-soft-line bg-white";
+const headButton = `${uaButton} font-jp text-11 tracking-14 text-mute`;
 
 function Calendar({ form }: { form: ReserveForm }) {
   const { today, weekStart, date } = form;
   if (!today || !weekStart) return null;
   return (
     <>
-      <div className="calhead">
-        <button type="button" disabled={!form.canGoBack} onClick={() => form.moveWeek(-1)}>
+      <div className="mb-2 flex max-w-cal items-center justify-between font-en text-18">
+        <button
+          type="button"
+          className={headButton}
+          disabled={!form.canGoBack}
+          onClick={() => form.moveWeek(-1)}
+        >
           {text.prev}
         </button>
         <span>{rangeLabel(weekStart)}</span>
-        <button type="button" disabled={!form.canGoForward} onClick={() => form.moveWeek(1)}>
+        <button
+          type="button"
+          className={headButton}
+          disabled={!form.canGoForward}
+          onClick={() => form.moveWeek(1)}
+        >
           {text.next}
         </button>
       </div>
-      <div className="cal">
+      <div className="grid max-w-cal grid-cols-week gap-1">
         {calendar.dayNames.map((day, i) => (
           <div key={day} className={headClass(i)}>
             {day}
@@ -29,16 +52,19 @@ function Calendar({ form }: { form: ReserveForm }) {
         ))}
         {dayRange(weekStart).map((day) => {
           const state = availability(day, today);
-          const picked = date && ymd(date) === ymd(day);
-          const classes = [state === "x" ? "" : state, picked ? "on" : ""]
-            .filter(Boolean)
-            .join(" ");
+          const on = date && ymd(date) === ymd(day);
           return (
             <button
               key={ymd(day)}
               type="button"
               disabled={state === "x"}
-              className={classes || undefined}
+              className={cx(
+                uaButton,
+                "flex aspect-square flex-col items-center justify-center text-14 leading-none",
+                on ? picked : box,
+                "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-off",
+                mark[state],
+              )}
               onClick={() => form.pickDate(day)}
             >
               {day.getDate()}
@@ -52,7 +78,7 @@ function Calendar({ form }: { form: ReserveForm }) {
 
 function Slots({ form }: { form: ReserveForm }) {
   const { date } = form;
-  if (!date) return <p className="hint">{text.pickDayFirst}</p>;
+  if (!date) return <p className={hint}>{text.pickDayFirst}</p>;
   return (
     <>
       {slotsFor(date, form.totals.minutes).map((slot) => (
@@ -60,7 +86,11 @@ function Slots({ form }: { form: ReserveForm }) {
           key={slot.time}
           type="button"
           disabled={!slot.open}
-          className={form.time === slot.time ? "on" : undefined}
+          className={cx(
+            "cursor-pointer py-2.25 text-13",
+            form.time === slot.time ? picked : box,
+            "disabled:bg-transparent disabled:text-off disabled:line-through",
+          )}
           onClick={() => form.setTime(slot.time)}
         >
           {slot.time}
@@ -72,33 +102,33 @@ function Slots({ form }: { form: ReserveForm }) {
 
 export function DatePane({ form }: { form: ReserveForm }) {
   const { date, time } = form;
-  const picked = date
+  const choice = date
     ? `${jpDate(date)}　${time ? `${time}${text.from}` : text.pickTime}`
     : text.nothingPicked;
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <p className="hint">{text.hint}</p>
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <p className={hint}>{text.hint}</p>
         <Calendar form={form} />
       </fieldset>
-      <fieldset>
-        <legend>{text.timeLegend}</legend>
-        <div className="slots">
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.timeLegend}</legend>
+        <div className="mt-4 grid max-w-cal grid-cols-slots gap-2">
           <Slots form={form} />
         </div>
-        <div className="pick">
+        <div className="mt-3.5 text-12.5 text-mute">
           {text.picked}
-          <b>{picked}</b>
+          <b className="ml-2 font-normal text-ink">{choice}</b>
         </div>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.stylist)}>
+      <div className={nav}>
+        <button type="button" className={ghost} onClick={() => form.go(STEP.stylist)}>
           {reserve.back}
         </button>
         <button
           type="button"
-          className="btn"
+          className={primary}
           disabled={!(date && time)}
           onClick={() => form.go(STEP.contact)}
         >

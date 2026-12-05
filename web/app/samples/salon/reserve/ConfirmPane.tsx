@@ -1,9 +1,17 @@
 import { jpDate } from "~/samples/shared/dates";
 import { Summary } from "~/samples/shared/form/Summary";
 import { reserve } from "../content/reserve";
+import { fieldset, ghost, hint, legend, nav, primary, uaButton } from "./ui";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.confirm;
+const cell = "border-b border-soft-line py-3";
+const summary = {
+  list: "grid grid-cols-sum border-t border-soft-line",
+  term: `${cell} text-11 tracking-16 text-mute`,
+  detail: cell,
+  edit: `${uaButton} ml-2.5 border-b border-soft-line text-10.5 tracking-14 text-mute`,
+};
 const { labels } = text;
 
 export function ConfirmPane({ form }: { form: ReserveForm }) {
@@ -29,17 +37,17 @@ export function ConfirmPane({ form }: { form: ReserveForm }) {
     { label: labels.note, value: or(values.note), step: STEP.contact },
   ];
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} />
-        <p className="hint confirm-hint">{text.hint}</p>
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
+        <p className={`${hint} mt-3`}>{text.hint}</p>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.contact)}>
+      <div className={nav}>
+        <button type="button" className={ghost} onClick={() => form.go(STEP.contact)}>
           {reserve.back}
         </button>
-        <button type="submit" className="btn">
+        <button type="submit" className={primary}>
           {text.submit}
         </button>
       </div>
