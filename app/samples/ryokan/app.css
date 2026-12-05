@@ -1,0 +1,191 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../shared";
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-sm: 601px;
+  --breakpoint-md: 701px;
+  --breakpoint-lg: 981px;
+
+  --color-*: initial;
+  --color-white: #fff;
+  --color-t15: #fff;
+  --color-t16: #eae8e3;
+  --color-t18: #3a3f45;
+  --color-t21: #141c2b;
+  --color-t06: #dfe6ea;
+  --color-t08: #f1f4f6;
+  --color-t10: #fff;
+  --color-tone: var(--color-t15);
+  --color-fg: #1d1d1b;
+  --color-fg-2: rgb(29 29 27 / 0.6);
+  --color-line: rgb(29 29 27 / 0.16);
+  --color-shu: #a8402f;
+  --color-light: #efe9dc;
+  --color-light-2: rgb(239 233 220 / 0.62);
+  --color-light-line: rgb(239 233 220 / 0.22);
+  --color-placeholder: #757575;
+
+  --font-*: initial;
+  --font-min: "Kaisei Tokumin", "Hiragino Mincho ProN", serif;
+  --font-got: "Noto Sans JP Variable", "Hiragino Kaku Gothic ProN", sans-serif;
+
+  --text-*: initial;
+  --text-9: 9px;
+  --text-10: 10px;
+  --text-10\.5: 10.5px;
+  --text-11: 11px;
+  --text-11\.5: 11.5px;
+  --text-12: 12px;
+  --text-12\.5: 12.5px;
+  --text-13: 13px;
+  --text-13\.5: 13.5px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-19: 19px;
+  --text-20: 20px;
+  --text-24: 24px;
+  --text-30: 30px;
+  --text-32: 32px;
+  --text-smaller: smaller;
+  --text-clock: clamp(34px, 4vw, 54px);
+  --text-title: clamp(30px, 4.2vw, 56px);
+  --text-hour: clamp(28px, 3.4vw, 44px);
+  --text-h2: clamp(26px, 3vw, 38px);
+  --text-h1: clamp(26px, 3vw, 34px);
+
+  --text-shadow-*: initial;
+  --text-shadow-title: 0 2px 20px rgb(0 0 0 / 0.35);
+
+  --leading-*: initial;
+  --leading-none: 1;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.6;
+  --leading-loose: 2;
+  --leading-airy: 2.2;
+
+  --tracking-*: initial;
+  --tracking-2: 0.02em;
+  --tracking-4: 0.04em;
+  --tracking-6: 0.06em;
+  --tracking-10: 0.1em;
+  --tracking-14: 0.14em;
+  --tracking-16: 0.16em;
+  --tracking-20: 0.2em;
+  --tracking-22: 0.22em;
+  --tracking-24: 0.24em;
+  --tracking-30: 0.3em;
+
+  --radius-*: initial;
+  --radius-circle: 50%;
+
+  --spacing-gut: clamp(20px, 6vw, 96px);
+  --spacing-indent: calc(clamp(20px, 6vw, 96px) + 120px);
+  --spacing-sec: clamp(80px, 10vw, 140px);
+  --spacing-split: clamp(32px, 6vw, 96px);
+  --spacing-cards: clamp(20px, 3vw, 40px);
+  --spacing-pic: 78vh;
+  --spacing-para: 1.2em;
+  --spacing-p: 1em;
+  --container-text: 30em;
+  --container-form: 520px;
+  --container-main: 820px;
+
+  --lift-reveal: 18px;
+
+  --background-image-veil: linear-gradient(
+    90deg,
+    rgb(15 23 20 / 0.35) 0%,
+    rgb(15 23 20 / 0) 45%,
+    rgb(15 23 20 / 0.45) 100%
+  );
+
+  --default-transition-timing-function: ease;
+  --transition-property-page: background-color, color;
+  --transition-property-tone: background, color;
+
+  --grid-template-columns-one: 1fr;
+  --grid-template-columns-two: 1fr 1fr;
+  --grid-template-columns-three: repeat(3, 1fr);
+  --grid-template-columns-four: repeat(4, 1fr);
+  --grid-template-columns-menu: 5em 1fr;
+  --grid-template-columns-access: 6em 1fr;
+  --grid-template-columns-room: 200px 1fr auto;
+  --grid-template-columns-sum: 8em 1fr;
+
+  --animate-zoom: ryokan-zoom 14s ease-out both;
+  --animate-title: ryokan-up 1.6s ease 0.4s both;
+  --animate-sub: ryokan-up 1.4s ease 1.2s both;
+
+  @keyframes ryokan-zoom {
+    from {
+      transform: scale(1.04);
+    }
+    to {
+      transform: none;
+    }
+  }
+
+  @keyframes ryokan-up {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@import "../shared/credit.css";
+
+@custom-variant bad (&[aria-invalid="true"]);
+@custom-variant datetime (&::-webkit-datetime-edit);
+
+@utility tone-* {
+  --color-tone: --value(--color-*);
+}
+
+@utility night {
+  --color-fg: var(--color-light);
+  --color-fg-2: var(--color-light-2);
+  --color-line: var(--color-light-line);
+}
+
+@utility vertical {
+  writing-mode: vertical-rl;
+  font-feature-settings: "vpal" 1;
+}
+
+@utility lift-* {
+  transform: translateY(--value(--lift-*));
+}
+
+@utility reveal {
+  transition:
+    opacity 1.2s ease,
+    transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@utility credit-space {
+  --sample-gutter: var(--spacing-gut);
+  --sample-gutter-start: var(--spacing-indent);
+
+  @variant max-lg {
+    --sample-gutter-start: var(--spacing-gut);
+  }
+}
+
+@layer base {
+  html:has([data-smooth-scroll]) {
+    @apply motion-safe:scroll-smooth;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-shu);
+    outline-offset: 3px;
+  }
+}

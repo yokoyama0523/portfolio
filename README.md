@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://yokoyama-dev.com/">
-    <img src="web/public/favicon.svg" alt="Saku² logo" width="80" height="80">
+    <img src="public/favicon.svg" alt="Saku² logo" width="80" height="80">
   </a>
 
   <h1 align="center">Saku²</h1>
@@ -62,7 +62,7 @@ This repository holds [yokoyama-dev.com](https://yokoyama-dev.com/), the portfol
 - **Statically rendered:** every page, including each product page of the shop samples, is prerendered to HTML at build time and hydrated in the browser.
 - **Eleven sites in one app:** the portfolio and all ten samples share one React Router app. Stylesheets and fonts load per route, so no site leaks its look into another.
 - **Working flows:** reservation, quote and checkout forms validate input, show open slots and calculate totals. The fashion store runs its cart, accounts, orders, stock and admin panel entirely in the browser with `localStorage`.
-- **Design tokens:** colors, type, spacing and layout values live in Tailwind CSS v4 `@theme` tokens (CSS custom properties in the samples). Copy and paths live in data files, not in components.
+- **Design tokens:** colors, type, spacing and layout values live in Tailwind CSS v4 `@theme` tokens. The portfolio and each sample have their own theme. Copy and paths live in data files, not in components.
 - **Optimized images:** vite-imagetools resizes every image at build time and adds `srcset`, width and height.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -73,11 +73,11 @@ All companies, shops and people are fictional.
 
 | | |
 |---|---|
-| [<img src="web/app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI** — fashion store<br>Catalog, product pages, cart, checkout, account and admin panel | [<img src="web/app/samples/dental/media/thumb.jpg" alt="Madobe Dental" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**Madobe Dental** — dental clinic<br>Treatment guide, a booking form with open slots, news, and a staff dashboard for bookings and news posts |
-| [<img src="web/app/samples/corp/media/thumb.jpg" alt="Minato Seiki" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**Minato Seiki** — precision parts maker<br>Company site with a drawing-based quote request and factory tours | [<img src="web/app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY** — coffee bean store<br>Beans ordered by roast level and a subscription checkout |
-| [<img src="web/app/samples/ceramic/media/thumb.jpg" alt="Tsuchi to Hi" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**Tsuchi to Hi** — tableware shop<br>One-of-a-kind items and a checkout with gift wrapping | [<img src="web/app/samples/tax/media/thumb.jpg" alt="Asahi Tax Accountants" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**Asahi Tax Accountants** — tax office<br>Published fees and a first-consultation booking |
-| [<img src="web/app/samples/house/media/thumb.jpg" alt="Sugiura Komuten" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**Sugiura Komuten** — home builder<br>Project gallery and open-house reservations | [<img src="web/app/samples/ryokan/media/thumb.jpg" alt="Yuyado Yuragi" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**Yuyado Yuragi** — hot spring inn<br>A day that passes as you scroll, and a stay reservation |
-| [<img src="web/app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair** — hair salon<br>Menu and a booking form by stylist and time | [<img src="web/app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM** — creative studio<br>three.js 3D and scroll-driven motion |
+| [<img src="app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI** — fashion store<br>Catalog, product pages, cart, checkout, account and admin panel | [<img src="app/samples/dental/media/thumb.jpg" alt="Madobe Dental" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**Madobe Dental** — dental clinic<br>Treatment guide, a booking form with open slots, news, and a staff dashboard for bookings and news posts |
+| [<img src="app/samples/corp/media/thumb.jpg" alt="Minato Seiki" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**Minato Seiki** — precision parts maker<br>Company site with a drawing-based quote request and factory tours | [<img src="app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY** — coffee bean store<br>Beans ordered by roast level and a subscription checkout |
+| [<img src="app/samples/ceramic/media/thumb.jpg" alt="Tsuchi to Hi" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**Tsuchi to Hi** — tableware shop<br>One-of-a-kind items and a checkout with gift wrapping | [<img src="app/samples/tax/media/thumb.jpg" alt="Asahi Tax Accountants" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**Asahi Tax Accountants** — tax office<br>Published fees and a first-consultation booking |
+| [<img src="app/samples/house/media/thumb.jpg" alt="Sugiura Komuten" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**Sugiura Komuten** — home builder<br>Project gallery and open-house reservations | [<img src="app/samples/ryokan/media/thumb.jpg" alt="Yuyado Yuragi" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**Yuyado Yuragi** — hot spring inn<br>A day that passes as you scroll, and a stay reservation |
+| [<img src="app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair** — hair salon<br>Menu and a booking form by stylist and time | [<img src="app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM** — creative studio<br>three.js 3D and scroll-driven motion |
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -87,7 +87,7 @@ All companies, shops and people are fictional.
 |---|---|
 | Framework | [React](https://react.dev/) 19.1.10, [React Router](https://reactrouter.com/) 7.18.5 (framework mode, prerendering) |
 | Build | [Vite](https://vite.dev/) 7.3.7, [vite-imagetools](https://github.com/JonasKruckenberg/imagetools) 10.0.1 |
-| Styling | [Tailwind CSS](https://tailwindcss.com/) 4.3.3 (portfolio), plain CSS (samples), [Fontsource](https://fontsource.org/) |
+| Styling | [Tailwind CSS](https://tailwindcss.com/) 4.3.3, [Fontsource](https://fontsource.org/) |
 | Motion | [GSAP](https://gsap.com/) 3.15.0, [Lenis](https://lenis.darkroom.engineering/) 1.3.27, [three.js](https://threejs.org/) 0.187.0, Canvas 2D |
 | Quality | [TypeScript](https://www.typescriptlang.org/) 5.8.3 (strict), [Biome](https://biomejs.dev/) 2.5.1 |
 | Hosting | [Cloudflare Pages](https://pages.cloudflare.com/), [wrangler](https://developers.cloudflare.com/workers/wrangler/) 4.156.1, GitHub Actions |
@@ -98,14 +98,14 @@ All companies, shops and people are fictional.
 
 ### Prerequisites
 
-- Node.js 22.18 or later (the exact version is in [`web/.node-version`](web/.node-version))
+- Node.js 22.18 or later (the exact version is in [`.node-version`](.node-version))
 - npm
 
 ### Installation
 
 ```sh
 git clone https://github.com/yokoyama0523/portfolio.git
-cd portfolio/web
+cd portfolio
 npm ci
 npm run dev
 ```
@@ -115,8 +115,6 @@ Open the URL that `npm run dev` prints. The portfolio is at `/` and the samples 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ## Scripts
-
-Run these from `web/`.
 
 | Command | Description |
 |---|---|
@@ -132,7 +130,7 @@ Run these from `web/`.
 ## Project Structure
 
 ```
-web/
+portfolio/
 ├── app/
 │   ├── config.ts            Site-wide settings: name, URL, paths, icons
 │   ├── root.tsx             HTML shell and error boundary
@@ -143,8 +141,8 @@ web/
 │   │   ├── data/            Copy, paths and images
 │   │   └── routes/          Home, Works, Service, About
 │   ├── samples/
-│   │   ├── <id>/            One sample: case.json, content/, styles/, pages/, routes.ts, assets/, media/
-│   │   └── shared/          Components, form helpers and validation shared by samples
+│   │   ├── <id>/            One sample: case.json, app.css, content/, pages/, routes.ts, assets/, media/
+│   │   └── shared/          Components, form helpers, validation and the credit footer (credit.css) shared by samples
 │   └── shared/              Meta tags and analytics
 ├── scripts/                 Post-build steps: sitemap, _headers, _redirects
 └── public/                  Static files served as-is
@@ -154,7 +152,7 @@ web/
 
 ## Architecture
 
-- **Routing:** `app/routes.ts` combines the portfolio routes with each sample's `routes.ts`. Every sample has its own layout, fonts and stylesheets.
+- **Routing:** `app/routes.ts` combines the portfolio routes with each sample's `routes.ts`. Every sample has its own layout, fonts and Tailwind entry (`app.css`), which scans only its own folder and `samples/shared`. Links between the portfolio and a sample, or between two samples, are plain `<a>`, so each page load brings only its own stylesheet.
 - **Rendering:** `ssr: false` with prerendering. Where output depends on the query string, it is read after hydration so the prerendered HTML matches the first client render.
 - **State:** the shop samples keep their state in a React context backed by `localStorage`, each sample under its own keys.
 - **Content:** each sample's copy lives in `content/`, and the portfolio's copy lives in `site/data/`. `case.json` drives the works list, the footer, the page count, the sitemap and the legacy-URL redirects.
@@ -184,7 +182,10 @@ web/
 
 Conventions:
 
+- Style with Tailwind only. Tokens, custom variants and `@utility` definitions go in the site's or the sample's `app.css`; there are no other stylesheets.
 - Use design tokens. Don't use Tailwind arbitrary values (`[...]`); add a token or an `@utility` instead.
+- Give each token name to only one of `--spacing-*` and `--container-*` (`max-w-*` looks up spacing first), and don't reuse a Tailwind built-in name such as `prose`, `full` or `screen`.
+- Link to another site in the app (portfolio and samples) with a plain `<a>`, not `<Link>`.
 - Keep copy, paths and images in `data/`, `content/` or `config.ts`, not in components.
 - No code comments. Names carry the meaning.
 - Pin every dependency to an exact version that has been public for at least two weeks.
