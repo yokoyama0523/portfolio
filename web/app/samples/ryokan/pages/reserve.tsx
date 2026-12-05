@@ -7,10 +7,12 @@ import { GuestPane } from "../reserve/GuestPane";
 import { Header } from "../reserve/Header";
 import { RoomPane } from "../reserve/RoomPane";
 import { StayPane } from "../reserve/StayPane";
+import { step, steps } from "../reserve/ui";
 import { STEP, useStayForm } from "../reserve/useStayForm";
-import "../styles/reserve.css";
 
 export const meta = () => sampleMeta("ryokan", reserve.meta);
+
+export const handle = { root: "leading-loose" };
 
 const panes = {
   [STEP.stay]: StayPane,
@@ -26,20 +28,21 @@ export default function RyokanReserve() {
   return (
     <>
       <Header />
-      <main>
-        <h1>{reserve.title}</h1>
-        <p className="lead">{reserve.lead}</p>
+      <main className="mx-auto max-w-main px-gut pt-12 pb-30">
+        <h1 className="mb-2 font-min text-h1 font-normal tracking-24">{reserve.title}</h1>
+        <p className="mb-8.5 text-fg-2">{reserve.lead}</p>
         <StepIndicator
           labels={reserve.steps}
           step={form.step}
           format={reserve.stepLabel}
-          pastClass="done"
+          className={steps}
+          itemClassName={step}
         />
         <form noValidate onSubmit={form.submit}>
           <Pane form={form} />
         </form>
       </main>
-      <footer className="ft">{reserve.footer}</footer>
+      <footer className="px-gut pb-12 text-center text-11 text-fg-2">{reserve.footer}</footer>
     </>
   );
 }

@@ -1,6 +1,19 @@
 import { SelectField } from "~/samples/shared/form/SelectField";
 import { TextField } from "~/samples/shared/form/TextField";
 import { reserve } from "../content/reserve";
+import {
+  field,
+  fieldset,
+  ghost,
+  grid,
+  label,
+  legend,
+  nav,
+  primary,
+  selectField,
+  textarea,
+  wide,
+} from "./ui";
 import { STEP, type StayForm } from "./useStayForm";
 
 const text = reserve.guest;
@@ -15,10 +28,10 @@ const required = [
 export function GuestPane({ form }: { form: StayForm }) {
   const { fields } = form;
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="f">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className={`${grid} grid-cols-two`}>
           {required.map(({ id, type }) => (
             <TextField
               key={id}
@@ -30,6 +43,7 @@ export function GuestPane({ form }: { form: StayForm }) {
               inputRef={fields.register(id)}
               value={fields.values[id]}
               onChange={(value) => fields.update(id, value)}
+              classes={field}
             />
           ))}
           <SelectField
@@ -37,19 +51,22 @@ export function GuestPane({ form }: { form: StayForm }) {
             {...text.pref}
             value={fields.values.pref}
             onChange={(value) => fields.update("pref", value)}
+            classes={selectField}
           />
           <SelectField
             id="arrive"
             {...text.arrive}
             value={fields.values.arrive}
             onChange={(value) => fields.update("arrive", value)}
+            classes={selectField}
           />
-          <div className="w">
-            <label className="t" htmlFor="note">
+          <div className={wide}>
+            <label className={label} htmlFor="note">
               {text.note.label}
             </label>
             <textarea
               id="note"
+              className={textarea}
               name="note"
               placeholder={text.note.placeholder}
               value={fields.values.note}
@@ -58,11 +75,11 @@ export function GuestPane({ form }: { form: StayForm }) {
           </div>
         </div>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.room)}>
+      <div className={nav}>
+        <button type="button" className={ghost} onClick={() => form.go(STEP.room)}>
           {reserve.back}
         </button>
-        <button type="button" className="btn" onClick={form.leaveGuest}>
+        <button type="button" className={primary} onClick={form.leaveGuest}>
           {text.next}
         </button>
       </div>
