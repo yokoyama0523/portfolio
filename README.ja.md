@@ -2,7 +2,7 @@
 
 <div align="center">
   <a href="https://yokoyama-dev.com/">
-    <img src="web/public/favicon.svg" alt="Saku² のロゴ" width="80" height="80">
+    <img src="public/favicon.svg" alt="Saku² のロゴ" width="80" height="80">
   </a>
 
   <h1 align="center">Saku²</h1>
@@ -62,7 +62,7 @@ Web制作の屋号 Saku² のポートフォリオサイト [yokoyama-dev.com](h
 - **全ページを静的に出す：** 全ページ（ECサンプルの商品ページを含む）をビルド時にHTMLにしてから、ブラウザで動かしています。
 - **1つのアプリに11のサイト：** ポートフォリオと10のサンプルを、1つの React Router のアプリで持っています。CSSとフォントはルートごとに読み込むので、ほかのサイトの見た目が混ざりません。
 - **動くフォーム：** 予約・見積もり・注文手続きのフォームは、入力チェック、空き枠、合計金額の計算まで動きます。アパレル通販のサンプルは、カート・会員・注文・在庫・管理画面を、ブラウザの中（`localStorage`）だけで動かしています。
-- **デザイントークン：** 色・文字・余白・レイアウトの値は Tailwind CSS v4 の `@theme`（サンプルは CSS 変数）に、文言とパスはデータのファイルにまとめ、部品には書いていません。
+- **デザイントークン：** 色・文字・余白・レイアウトの値は Tailwind CSS v4 の `@theme` のトークンに置き、ポートフォリオと各サンプルがそれぞれ自分のテーマを持っています。文言とパスはデータのファイルにまとめ、部品には書いていません。
 - **画像の最適化：** vite-imagetools でビルド時に縮小し、`srcset` と幅・高さを付けています。
 
 <p align="right">(<a href="#readme-top">先頭へ</a>)</p>
@@ -73,11 +73,11 @@ Web制作の屋号 Saku² のポートフォリオサイト [yokoyama-dev.com](h
 
 | | |
 |---|---|
-| [<img src="web/app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI**（アパレル通販）<br>一覧・商品・カート・注文手続き・マイページ・管理画面 | [<img src="web/app/samples/dental/media/thumb.jpg" alt="まどべ歯科" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**まどべ歯科**（歯科医院）<br>診療案内と、空き枠から選ぶ予約フォーム、お知らせ、院内用の予約管理とお知らせの投稿 |
-| [<img src="web/app/samples/corp/media/thumb.jpg" alt="株式会社ミナト精機" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**株式会社ミナト精機**（部品メーカー）<br>会社案内と、図面を添える見積もり・工場見学の申し込み | [<img src="web/app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY**（コーヒー豆の通販）<br>焙煎度で並ぶ商品と、定期便の注文手続き |
-| [<img src="web/app/samples/ceramic/media/thumb.jpg" alt="土と火" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**土と火**（器の店）<br>一点ものの商品ページと、のし・包装を選べる注文手続き | [<img src="web/app/samples/tax/media/thumb.jpg" alt="税理士法人あさひ会計" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**税理士法人あさひ会計**（税理士事務所）<br>料金の目安と、初回相談の申し込み |
-| [<img src="web/app/samples/house/media/thumb.jpg" alt="杉浦工務店" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**杉浦工務店**（工務店）<br>施工事例と、見学会の予約 | [<img src="web/app/samples/ryokan/media/thumb.jpg" alt="湯宿 ゆらぎ" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**湯宿 ゆらぎ**（温泉旅館）<br>スクロールで時間が進むトップと、宿泊の予約 |
-| [<img src="web/app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair**（美容室）<br>メニューと、スタイリスト・日時を選ぶ予約 | [<img src="web/app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM**（Web制作会社）<br>three.js の3Dと、スクロールに合わせた動き |
+| [<img src="app/samples/ec/media/thumb.jpg" alt="ASAGI" width="400">](https://yokoyama-dev.com/portfolio/ec/)<br>**ASAGI**（アパレル通販）<br>一覧・商品・カート・注文手続き・マイページ・管理画面 | [<img src="app/samples/dental/media/thumb.jpg" alt="まどべ歯科" width="400">](https://yokoyama-dev.com/portfolio/dental/)<br>**まどべ歯科**（歯科医院）<br>診療案内と、空き枠から選ぶ予約フォーム、お知らせ、院内用の予約管理とお知らせの投稿 |
+| [<img src="app/samples/corp/media/thumb.jpg" alt="株式会社ミナト精機" width="400">](https://yokoyama-dev.com/portfolio/corp/)<br>**株式会社ミナト精機**（部品メーカー）<br>会社案内と、図面を添える見積もり・工場見学の申し込み | [<img src="app/samples/coffee/media/thumb.jpg" alt="KUMO ROASTERY" width="400">](https://yokoyama-dev.com/portfolio/coffee/)<br>**KUMO ROASTERY**（コーヒー豆の通販）<br>焙煎度で並ぶ商品と、定期便の注文手続き |
+| [<img src="app/samples/ceramic/media/thumb.jpg" alt="土と火" width="400">](https://yokoyama-dev.com/portfolio/ceramic/)<br>**土と火**（器の店）<br>一点ものの商品ページと、のし・包装を選べる注文手続き | [<img src="app/samples/tax/media/thumb.jpg" alt="税理士法人あさひ会計" width="400">](https://yokoyama-dev.com/portfolio/tax/)<br>**税理士法人あさひ会計**（税理士事務所）<br>料金の目安と、初回相談の申し込み |
+| [<img src="app/samples/house/media/thumb.jpg" alt="杉浦工務店" width="400">](https://yokoyama-dev.com/portfolio/house/)<br>**杉浦工務店**（工務店）<br>施工事例と、見学会の予約 | [<img src="app/samples/ryokan/media/thumb.jpg" alt="湯宿 ゆらぎ" width="400">](https://yokoyama-dev.com/portfolio/ryokan/)<br>**湯宿 ゆらぎ**（温泉旅館）<br>スクロールで時間が進むトップと、宿泊の予約 |
+| [<img src="app/samples/salon/media/thumb.jpg" alt="SOU.hair" width="400">](https://yokoyama-dev.com/portfolio/salon/)<br>**SOU.hair**（美容室）<br>メニューと、スタイリスト・日時を選ぶ予約 | [<img src="app/samples/motion/media/thumb.jpg" alt="VOID/FORM" width="400">](https://yokoyama-dev.com/portfolio/motion/)<br>**VOID/FORM**（Web制作会社）<br>three.js の3Dと、スクロールに合わせた動き |
 
 <p align="right">(<a href="#readme-top">先頭へ</a>)</p>
 
@@ -87,7 +87,7 @@ Web制作の屋号 Saku² のポートフォリオサイト [yokoyama-dev.com](h
 |---|---|
 | フレームワーク | [React](https://react.dev/) 19.1.10、[React Router](https://reactrouter.com/) 7.18.5（フレームワークモード・プリレンダー） |
 | ビルド | [Vite](https://vite.dev/) 7.3.7、[vite-imagetools](https://github.com/JonasKruckenberg/imagetools) 10.0.1 |
-| 見た目 | [Tailwind CSS](https://tailwindcss.com/) 4.3.3（ポートフォリオ）、CSS（サンプル）、[Fontsource](https://fontsource.org/) |
+| 見た目 | [Tailwind CSS](https://tailwindcss.com/) 4.3.3、[Fontsource](https://fontsource.org/) |
 | 動き | [GSAP](https://gsap.com/) 3.15.0、[Lenis](https://lenis.darkroom.engineering/) 1.3.27、[three.js](https://threejs.org/) 0.187.0、Canvas 2D |
 | 品質 | [TypeScript](https://www.typescriptlang.org/) 5.8.3（strict）、[Biome](https://biomejs.dev/) 2.5.1 |
 | 公開 | [Cloudflare Pages](https://pages.cloudflare.com/)、[wrangler](https://developers.cloudflare.com/workers/wrangler/) 4.156.1、GitHub Actions |
@@ -98,14 +98,14 @@ Web制作の屋号 Saku² のポートフォリオサイト [yokoyama-dev.com](h
 
 ### 必要なもの
 
-- Node.js 22.18 以上（版は [`web/.node-version`](web/.node-version) にあります）
+- Node.js 22.18 以上（版は [`.node-version`](.node-version) にあります）
 - npm
 
 ### インストール
 
 ```sh
 git clone https://github.com/yokoyama0523/portfolio.git
-cd portfolio/web
+cd portfolio
 npm ci
 npm run dev
 ```
@@ -115,8 +115,6 @@ npm run dev
 <p align="right">(<a href="#readme-top">先頭へ</a>)</p>
 
 ## コマンド
-
-`web/` で実行します。
 
 | コマンド | すること |
 |---|---|
@@ -132,7 +130,7 @@ npm run dev
 ## ディレクトリ構成
 
 ```
-web/
+portfolio/
 ├── app/
 │   ├── config.ts            サイト全体の設定（名前・URL・パス・アイコン）
 │   ├── root.tsx             HTMLの骨組みとエラー画面
@@ -143,8 +141,8 @@ web/
 │   │   ├── data/            文言・パス・画像
 │   │   └── routes/          トップ・制作事例・サービス・運営者情報
 │   ├── samples/
-│   │   ├── <id>/            サンプル1件：case.json・content/・styles/・pages/・routes.ts・assets/・media/
-│   │   └── shared/          サンプルどうしで使う部品・フォーム・入力チェック
+│   │   ├── <id>/            サンプル1件：case.json・app.css・content/・pages/・routes.ts・assets/・media/
+│   │   └── shared/          サンプルどうしで使う部品・フォーム・入力チェック・制作サンプルのフッター（credit.css）
 │   └── shared/              meta タグとアクセス解析
 ├── scripts/                 ビルドの後処理（サイトマップ・_headers・_redirects）
 └── public/                  そのまま配るファイル
@@ -154,7 +152,7 @@ web/
 
 ## しくみ
 
-- **ルート：** `app/routes.ts` で、ポートフォリオのルートと各サンプルの `routes.ts` をまとめています。サンプルごとに、レイアウト・フォント・CSSを持っています。
+- **ルート：** `app/routes.ts` で、ポートフォリオのルートと各サンプルの `routes.ts` をまとめています。サンプルごとに、レイアウト・フォント・Tailwind の入口（`app.css`）を持ち、`app.css` は自分のフォルダと `samples/shared` だけを読みます。ポートフォリオとサンプル、サンプルどうしのリンクはふつうの `<a>` なので、ページを開くたびにそのサイトのCSSだけが読み込まれます。
 - **描画：** `ssr: false` とプリレンダーです。URLのクエリで中身が変わるところは、ハイドレーションのあとに読むようにして、プリレンダーのHTMLと最初の描画を合わせています。
 - **状態：** 通販のサンプルは、`localStorage` に保存する React のコンテキストで状態を持ち、サンプルごとに別のキーを使っています。
 - **文言：** サンプルの文言は `content/`、ポートフォリオの文言は `site/data/` にあります。`case.json` から、制作事例の一覧・フッター・ページ数・サイトマップ・旧URLの転送が作られます。
@@ -184,7 +182,10 @@ web/
 
 決まり：
 
+- 見た目は Tailwind だけで書く。トークン・独自のバリアント・`@utility` はポートフォリオかサンプルの `app.css` に置き、ほかのCSSファイルは作らない
 - デザイントークンを使い、Tailwind の任意値（`[...]`）は使わない。足りないときはトークンか `@utility` を足す
+- 同じ名前を `--spacing-*` と `--container-*` の両方に置かない（`max-w-*` は余白のトークンを先に探す）。`prose`・`full`・`screen` など Tailwind にもとからある名前も使わない
+- アプリの中の別のサイト（ポートフォリオとサンプル）へのリンクは、`<Link>` ではなく `<a>` で書く
 - 文言・パス・画像は、部品ではなく `data/`・`content/`・`config.ts` に置く
 - コードにコメントを書かない。名前で意味が分かるようにする
 - パッケージの版は完全に固定し、公開から2週間以上たったものを使う
