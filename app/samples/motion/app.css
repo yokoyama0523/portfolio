@@ -1,0 +1,135 @@
+@import "tailwindcss" source(none);
+@source "./";
+@source "../shared";
+
+@theme {
+  --breakpoint-*: initial;
+  --breakpoint-md: 901px;
+
+  --color-*: initial;
+  --color-paper: #fff;
+  --color-ink: #101010;
+  --color-ink-2: #5f5f5c;
+  --color-blue: #1b2bff;
+  --color-line: rgb(16 16 16 / 0.14);
+  --color-fog: rgb(233 233 230 / 0.6);
+  --color-fog-line: rgb(233 233 230 / 0.18);
+  --color-fog-text: rgb(233 233 230 / 0.65);
+  --color-card: #d8d8d4;
+  --color-white: #fff;
+  --color-white-soft: rgb(255 255 255 / 0.12);
+
+  --font-*: initial;
+  --font-grot: "Schibsted Grotesk Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "Instrument Serif", "Times New Roman", serif;
+  --font-jp: "Noto Sans JP Variable", "Hiragino Kaku Gothic ProN", sans-serif;
+
+  --text-*: initial;
+  --text-11: 11px;
+  --text-place: 11.5px;
+  --text-12: 12px;
+  --text-13: 13px;
+  --text-14: 14px;
+  --text-15: 15px;
+  --text-16: 16px;
+  --text-18: 18px;
+  --text-20: 20px;
+  --text-22: 22px;
+  --text-count: clamp(60px, 14vw, 180px);
+  --text-title: clamp(28px, 4.2vw, 56px);
+  --text-mark: clamp(90px, 21.5vw, 300px);
+  --text-mani: clamp(28px, 4.6vw, 66px);
+  --text-num: clamp(56px, 9vw, 130px);
+  --text-works: clamp(24px, 3vw, 40px);
+  --text-section: clamp(28px, 4vw, 56px);
+  --text-big: clamp(56px, 13vw, 200px);
+
+  --leading-*: initial;
+  --leading-mark: 0.78;
+  --leading-display: 0.85;
+  --leading-num: 0.9;
+  --leading-none: 1;
+  --leading-title: 1.05;
+  --leading-mani: 1.15;
+  --leading-body: 1.6;
+  --leading-place: 1.7;
+  --leading-side: 1.8;
+  --leading-cap: 1.9;
+  --leading-loose: 2;
+
+  --tracking-*: initial;
+  --tracking-n5: -0.05em;
+  --tracking-n4: -0.04em;
+  --tracking-n3: -0.03em;
+  --tracking-n2: -0.02em;
+  --tracking-n1: -0.01em;
+  --tracking-none: 0;
+  --tracking-2: 0.02em;
+  --tracking-4: 0.04em;
+  --tracking-14: 0.14em;
+  --tracking-20: 0.2em;
+
+  --radius-*: initial;
+  --radius-circle: 50%;
+
+  --spacing-gut: clamp(20px, 4vw, 56px);
+  --spacing-band: 20vh;
+  --spacing-band-md: 14vh;
+  --spacing-section: 18vh;
+  --spacing-tail: 10vh;
+  --spacing-runway: 220vh;
+  --spacing-card: min(62vw, 720px);
+  --spacing-card-md: 84vw;
+  --spacing-end: 40vw;
+  --spacing-bleed: 0.04em;
+  --container-title: 12em;
+  --container-lead: 22em;
+  --container-mani: 16em;
+  --container-cap: 34em;
+
+  --lift-word: 110%;
+  --lift-mark: 22%;
+  --lift-item: 20px;
+
+  --grid-template-columns-nums: repeat(3, 1fr);
+  --grid-template-columns-caps: 1fr 1.4fr;
+  --grid-template-columns-cap: 3em 1fr;
+  --grid-template-columns-one: 1fr;
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --default-transition-timing-function: ease;
+  --transition-property-ring: scale, opacity, background;
+  --transition-property-right: right;
+}
+
+@import "../shared/credit.css";
+
+@utility lift-* {
+  transform: translateY(--value(--lift-*));
+}
+
+@utility credit-space {
+  --sample-gutter: var(--spacing-gut);
+}
+
+@layer base {
+  html,
+  body {
+    @apply bg-paper text-ink;
+  }
+
+  body {
+    @apply overflow-x-hidden font-grot text-14 leading-body antialiased;
+  }
+
+  body.has-cursor,
+  body.has-cursor a,
+  body.has-cursor button {
+    cursor: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 3px;
+  }
+}
