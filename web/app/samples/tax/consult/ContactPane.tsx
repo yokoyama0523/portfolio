@@ -1,5 +1,18 @@
 import { consult } from "../content/consult";
 import type { RequiredField } from "./booking";
+import {
+  control,
+  error,
+  fieldset,
+  ghostButton,
+  grid,
+  label,
+  legend,
+  nav,
+  primary,
+  required,
+  wide,
+} from "./ui";
 import { type ConsultForm, STEP } from "./useConsultForm";
 
 const text = consult.contact;
@@ -15,18 +28,19 @@ export function ContactPane({ form }: { form: ConsultForm }) {
     if (form.checkContact()) form.go(STEP.confirm);
   };
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="f">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className={`${grid} grid-cols-two`}>
           <div>
-            <label className="t" htmlFor="company">
+            <label className={label} htmlFor="company">
               {text.company.label}
             </label>
             <input
               type="text"
               id="company"
               name="company"
+              className={control}
               placeholder={text.company.placeholder}
               value={form.values.company}
               onChange={(event) => form.update("company", event.target.value)}
@@ -36,9 +50,9 @@ export function ContactPane({ form }: { form: ConsultForm }) {
             const bad = form.invalid.includes(id);
             return (
               <div key={id}>
-                <label className="t" htmlFor={id}>
+                <label className={label} htmlFor={id}>
                   {text[id].label}
-                  <em>{consult.required}</em>
+                  <em className={required}>{consult.required}</em>
                 </label>
                 <input
                   ref={(element) => {
@@ -50,24 +64,25 @@ export function ContactPane({ form }: { form: ConsultForm }) {
                   required
                   aria-invalid={bad}
                   aria-describedby={`${id}-error`}
-                  className={bad ? "bad" : undefined}
+                  className={`${control} peer bad:border-err`}
                   placeholder={text[id].placeholder}
                   value={form.values[id]}
                   onChange={(event) => form.update(id, event.target.value)}
                 />
-                <div className="errmsg" id={`${id}-error`}>
+                <div className={error} id={`${id}-error`}>
                   {text[id].error}
                 </div>
               </div>
             );
           })}
-          <div className="w">
-            <label className="t" htmlFor="note">
+          <div className={wide}>
+            <label className={label} htmlFor="note">
               {text.note.label}
             </label>
             <textarea
               id="note"
               name="note"
+              className={`${control} min-h-25 resize-y`}
               placeholder={text.note.placeholder}
               value={form.values.note}
               onChange={(event) => form.update("note", event.target.value)}
@@ -75,11 +90,11 @@ export function ContactPane({ form }: { form: ConsultForm }) {
           </div>
         </div>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.schedule)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.schedule)}>
           {consult.back}
         </button>
-        <button type="button" className="btn" onClick={next}>
+        <button type="button" className={primary} onClick={next}>
           {text.next}
         </button>
       </div>

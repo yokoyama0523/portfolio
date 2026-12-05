@@ -34,6 +34,7 @@ export const home = {
       { term: "粗利", value: "1,930,000", note: "粗利率 40.0%" },
       { term: "現金残高", value: "12,400,000", note: "前月比 −1,150,000", trend: "dn" },
     ],
+    sayLabel: "担当から",
     say: (
       <>
         売上は増えましたが、現金は減っています。<mark>仕入れの支払いが前倒しになったため</mark>

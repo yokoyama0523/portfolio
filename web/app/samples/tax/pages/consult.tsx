@@ -6,11 +6,13 @@ import { DonePane } from "../consult/DonePane";
 import { Header } from "../consult/Header";
 import { SchedulePane } from "../consult/SchedulePane";
 import { TopicPane } from "../consult/TopicPane";
+import { step, steps } from "../consult/ui";
 import { STEP, useConsultForm } from "../consult/useConsultForm";
 import { consult } from "../content/consult";
-import "../styles/consult.css";
 
 export const meta = () => sampleMeta("tax", consult.meta);
+
+export const handle = { root: "text-14 leading-body" };
 
 const panes = {
   [STEP.topic]: TopicPane,
@@ -26,15 +28,20 @@ export default function TaxConsult() {
   return (
     <>
       <Header />
-      <main>
-        <h1>{consult.title}</h1>
-        <p className="lead">{consult.lead}</p>
-        <StepIndicator labels={consult.steps} step={form.step} />
+      <main className="mx-auto max-w-main px-gut pt-11 pb-30">
+        <h1 className="mb-1.5 font-jp text-h1 font-black tracking-n1">{consult.title}</h1>
+        <p className="mb-7.5 text-mute">{consult.lead}</p>
+        <StepIndicator
+          labels={consult.steps}
+          step={form.step}
+          className={steps}
+          itemClassName={step}
+        />
         <form noValidate onSubmit={form.submit}>
           <Pane form={form} />
         </form>
       </main>
-      <footer className="ft">{consult.footer}</footer>
+      <footer className="px-gut pb-12 text-center text-11 text-mute">{consult.footer}</footer>
     </>
   );
 }

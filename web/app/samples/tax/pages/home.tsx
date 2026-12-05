@@ -10,15 +10,16 @@ import { Price } from "../components/home/Price";
 import { Services } from "../components/home/Services";
 import { Why } from "../components/home/Why";
 import { home } from "../content/home";
-import "../styles/home.css";
 
 export const meta = () => sampleMeta("tax", home.meta);
+
+export const handle = { root: "palt-tnum text-13 leading-loose" };
 
 export default function TaxHome() {
   return (
     <>
       <Header />
-      <main>
+      <main data-smooth-scroll>
         <Hero />
         <Why />
         <Services />
