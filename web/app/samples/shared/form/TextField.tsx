@@ -1,5 +1,7 @@
 import type { HTMLInputTypeAttribute } from "react";
 
+export type FieldClasses = { label: string; required: string; input: string; error: string };
+
 type Props = {
   id: string;
   label: string;
@@ -12,6 +14,7 @@ type Props = {
   invalid?: boolean;
   inputRef?: (element: HTMLInputElement | null) => void;
   className?: string;
+  classes?: FieldClasses;
 };
 
 export function TextField({
@@ -26,12 +29,14 @@ export function TextField({
   invalid = false,
   inputRef,
   className,
+  classes,
 }: Props) {
+  const inputClass = classes ? classes.input : invalid ? "bad" : undefined;
   return (
     <div className={className}>
-      <label className="t" htmlFor={id}>
+      <label className={classes?.label ?? "t"} htmlFor={id}>
         {label}
-        {required && <em>{required}</em>}
+        {required && <em className={classes?.required}>{required}</em>}
       </label>
       <input
         ref={inputRef}
@@ -41,13 +46,13 @@ export function TextField({
         required={Boolean(required)}
         aria-invalid={invalid}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={invalid ? "bad" : undefined}
+        className={inputClass}
         placeholder={placeholder}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />
       {error && (
-        <div className="errmsg" id={`${id}-error`}>
+        <div className={classes?.error ?? "errmsg"} id={`${id}-error`}>
           {error}
         </div>
       )}

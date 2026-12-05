@@ -2,18 +2,29 @@ import { Fragment } from "react";
 
 export type SummaryRow = { label: string; value: string; step: number };
 
-type Props = { rows: SummaryRow[]; editLabel: string; onEdit: (step: number) => void };
+type Classes = { root?: string; list: string; term: string; detail: string; edit: string };
 
-export function Summary({ rows, editLabel, onEdit }: Props) {
+type Props = {
+  rows: SummaryRow[];
+  editLabel: string;
+  onEdit: (step: number) => void;
+  classes?: Classes;
+};
+
+export function Summary({ rows, editLabel, onEdit, classes }: Props) {
   return (
-    <div className="sum">
-      <dl>
+    <div className={classes ? classes.root : "sum"}>
+      <dl className={classes?.list}>
         {rows.map((row) => (
           <Fragment key={row.label}>
-            <dt>{row.label}</dt>
-            <dd>
+            <dt className={classes?.term}>{row.label}</dt>
+            <dd className={classes?.detail}>
               {row.value}
-              <button type="button" className="edit" onClick={() => onEdit(row.step)}>
+              <button
+                type="button"
+                className={classes?.edit ?? "edit"}
+                onClick={() => onEdit(row.step)}
+              >
                 {editLabel}
               </button>
             </dd>

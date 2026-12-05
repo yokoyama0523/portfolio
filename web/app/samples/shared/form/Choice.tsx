@@ -8,6 +8,7 @@ type Props = {
   disabled?: boolean;
   onChange: () => void;
   className?: string;
+  inputClassName?: string;
   children: ReactNode;
 };
 
@@ -19,6 +20,7 @@ export function Choice({
   disabled,
   onChange,
   className = "opt",
+  inputClassName,
   children,
 }: Props) {
   return (
@@ -30,6 +32,7 @@ export function Choice({
         checked={checked}
         disabled={disabled}
         onChange={onChange}
+        className={inputClassName}
       />
       {children}
     </label>

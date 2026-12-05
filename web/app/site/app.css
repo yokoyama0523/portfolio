@@ -1,4 +1,5 @@
-@import "tailwindcss";
+@import "tailwindcss" source(none);
+@source "./";
 
 @custom-variant mv-dark ([data-mv="dark"] &);
 @custom-variant in-current-page (:where(.group)[aria-current="page"] &);

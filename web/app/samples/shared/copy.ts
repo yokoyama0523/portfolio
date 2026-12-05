@@ -7,9 +7,9 @@ export const sampleCopy = {
   disclaimer: (maker: string, kind: string) =>
     `${maker}が制作した${kind}のWebサイトのサンプルで、名前や所在地は架空です。`,
   credit: {
-    notice: (maker: string) =>
-      `このサイトは、${maker}が制作したWebサイトのサンプルです。会社・店舗・人物は架空です。`,
-    back: "制作事例の一覧へ",
-    analytics: "アクセス解析に Google アナリティクスを使っています。",
+    label: "制作サンプルについて",
+    home: (brand: string) => `${brand} トップ`,
+    notice: "Webサイト制作のサンプルです。登場する会社・店舗・人物はすべて架空です。",
+    analytics: "アクセス解析に Google アナリティクスを使用しています。",
   },
 };

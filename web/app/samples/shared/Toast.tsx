@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 
 const SHOWN_MS = 1800;
 
-type Props = { message: string; stamp: number; className?: string };
+type Props = { message: string; stamp: number; className: string };
 
-export function Toast({ message, stamp, className = "toast" }: Props) {
+export function Toast({ message, stamp, className }: Props) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     if (!stamp) return;
@@ -13,7 +13,7 @@ export function Toast({ message, stamp, className = "toast" }: Props) {
     return () => window.clearTimeout(timer);
   }, [stamp]);
   return (
-    <div className={visible ? `${className} on` : className} role="status">
+    <div className={className} data-on={visible || undefined} role="status">
       {message}
     </div>
   );
