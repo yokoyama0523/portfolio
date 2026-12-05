@@ -1,8 +1,16 @@
 import { Summary } from "~/samples/shared/form/Summary";
 import { openhouse } from "../content/openhouse";
+import { fieldset, ghost, hint, legend, nav, primary } from "./ui";
 import { type OpenhouseForm, STEP } from "./useOpenhouseForm";
 
 const text = openhouse.confirm;
+const cell = "border-b border-line py-3";
+const summary = {
+  list: "grid grid-cols-sum border-t border-line",
+  term: `${cell} text-11 tracking-16 text-mute`,
+  detail: cell,
+  edit: "ml-2.5 cursor-pointer border-b border-line px-1.5 py-px text-10.5 tracking-14 text-mute",
+};
 const { labels } = text;
 
 export function ConfirmPane({ form }: { form: OpenhouseForm }) {
@@ -24,17 +32,17 @@ export function ConfirmPane({ form }: { form: OpenhouseForm }) {
     { label: labels.note, value: or(values.note), step: STEP.contact },
   ];
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} />
-        <p className="hint confirm-hint">{text.hint}</p>
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
+        <p className={`${hint} mt-3`}>{text.hint}</p>
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.contact)}>
+      <div className={nav}>
+        <button type="button" className={ghost} onClick={() => form.go(STEP.contact)}>
           {openhouse.back}
         </button>
-        <button type="submit" className="btn">
+        <button type="submit" className={primary}>
           {text.submit}
         </button>
       </div>
