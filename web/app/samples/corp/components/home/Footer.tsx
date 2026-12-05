@@ -3,12 +3,12 @@ import { Logo } from "./Logo";
 
 export function Footer() {
   return (
-    <footer className="ft">
-      <div className="row">
-        <div className="logo">
-          <Logo />
+    <footer className="px-gut pt-8 pb-11 text-11 text-mute">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4">
+        <div>
+          <Logo className="text-15 text-ink" />
         </div>
-        <nav aria-label={home.footer.navLabel}>
+        <nav aria-label={home.footer.navLabel} className="flex flex-wrap gap-4.5">
           {home.footer.nav.map((item) => (
             <a key={item.href} href={item.href}>
               {item.label}
@@ -16,7 +16,7 @@ export function Footer() {
           ))}
         </nav>
       </div>
-      <div className="copy">{home.footer.copy}</div>
+      <div className="mt-5">{home.footer.copy}</div>
     </footer>
   );
 }

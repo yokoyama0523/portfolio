@@ -1,8 +1,24 @@
 import { type DragEvent, useState } from "react";
+import { cx } from "~/samples/shared/cx";
 import { quote } from "../content/quote";
+import {
+  cellControl,
+  control,
+  fieldset,
+  hidden,
+  hint,
+  legend,
+  option,
+  options,
+  plainButton,
+} from "./ui";
 import type { QuoteForm } from "./useQuoteForm";
 
 const text = quote.parts;
+
+const th = "bg-steel px-2.5 py-2 text-left text-10.5 font-normal tracking-14 text-mute";
+const td = "border-t border-line px-2 py-1.5";
+const hide = "max-sm:hidden";
 
 function Drawings({ form }: { form: QuoteForm }) {
   const [over, setOver] = useState(false);
@@ -15,11 +31,14 @@ function Drawings({ form }: { form: QuoteForm }) {
     setOver(false);
   };
   return (
-    <fieldset>
-      <legend>{quote.drawings.legend}</legend>
-      <p className="hint">{quote.drawings.hint}</p>
+    <fieldset className={fieldset}>
+      <legend className={legend}>{quote.drawings.legend}</legend>
+      <p className={hint}>{quote.drawings.hint}</p>
       <label
-        className={over ? "drop over" : "drop"}
+        className={cx(
+          "relative block cursor-pointer border border-ink px-5 py-8 text-center transition-bg duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue",
+          over ? "border-solid bg-drop" : "border-dashed bg-white",
+        )}
         onDragEnter={hold}
         onDragOver={hold}
         onDragLeave={release}
@@ -29,6 +48,7 @@ function Drawings({ form }: { form: QuoteForm }) {
         }}
       >
         <input
+          className={hidden}
           type="file"
           multiple
           accept={quote.drawings.accept}
@@ -37,17 +57,26 @@ function Drawings({ form }: { form: QuoteForm }) {
             event.target.value = "";
           }}
         />
-        <b>{quote.drawings.drop}</b>
-        <small>{quote.drawings.multiple}</small>
+        <b className="block text-15 font-medium">{quote.drawings.drop}</b>
+        <small className="text-12 text-mute">{quote.drawings.multiple}</small>
       </label>
-      <ul className="files">
+      <ul className="mt-3 grid gap-1.5">
         {form.drawings.map((drawing) => (
-          <li key={drawing.id}>
+          <li
+            key={drawing.id}
+            className="flex items-center justify-between border border-line bg-white px-3 py-2 text-12.5"
+          >
             <span>
               {drawing.name}
-              <small>{(drawing.size / 1024).toFixed(0)} KB</small>
+              <small className="ml-2.5 text-smaller text-mute">
+                {(drawing.size / 1024).toFixed(0)} KB
+              </small>
             </span>
-            <button type="button" onClick={() => form.removeDrawing(drawing.id)}>
+            <button
+              type="button"
+              className={`${plainButton} text-12 text-mute`}
+              onClick={() => form.removeDrawing(drawing.id)}
+            >
               {quote.drawings.remove}
             </button>
           </li>
@@ -59,27 +88,28 @@ function Drawings({ form }: { form: QuoteForm }) {
 
 function Parts({ form }: { form: QuoteForm }) {
   return (
-    <fieldset>
-      <legend>{text.legend}</legend>
-      <p className="hint">{text.hint}</p>
-      <div className="parts">
-        <table>
+    <fieldset className={fieldset}>
+      <legend className={legend}>{text.legend}</legend>
+      <p className={hint}>{text.hint}</p>
+      <div className="border border-ink bg-white">
+        <table className="w-full text-12.5">
           <thead>
             <tr>
-              <th>{text.columns.name}</th>
-              <th>{text.columns.material}</th>
-              <th>{text.columns.quantity}</th>
-              <th className="hide">{text.columns.finish}</th>
-              <th>
-                <span className="sr">{text.removeLabel}</span>
+              <th className={th}>{text.columns.name}</th>
+              <th className={th}>{text.columns.material}</th>
+              <th className={th}>{text.columns.quantity}</th>
+              <th className={cx(th, hide)}>{text.columns.finish}</th>
+              <th className={th}>
+                <span className="sr-only">{text.removeLabel}</span>
               </th>
             </tr>
           </thead>
           <tbody>
             {form.parts.map((part) => (
               <tr key={part.id}>
-                <td>
+                <td className={td}>
                   <input
+                    className={cellControl}
                     type="text"
                     aria-label={text.columns.name}
                     placeholder={text.namePlaceholder}
@@ -87,8 +117,9 @@ function Parts({ form }: { form: QuoteForm }) {
                     onChange={(event) => form.updatePart(part.id, "name", event.target.value)}
                   />
                 </td>
-                <td>
+                <td className={td}>
                   <select
+                    className={cellControl}
                     aria-label={text.columns.material}
                     value={part.material}
                     onChange={(event) => form.updatePart(part.id, "material", event.target.value)}
@@ -98,8 +129,9 @@ function Parts({ form }: { form: QuoteForm }) {
                     ))}
                   </select>
                 </td>
-                <td className="qty">
+                <td className={`${td} w-22.5`}>
                   <input
+                    className={cellControl}
                     type="text"
                     inputMode="numeric"
                     aria-label={text.columns.quantity}
@@ -108,8 +140,9 @@ function Parts({ form }: { form: QuoteForm }) {
                     onChange={(event) => form.updatePart(part.id, "quantity", event.target.value)}
                   />
                 </td>
-                <td className="hide">
+                <td className={cx(td, hide)}>
                   <select
+                    className={cellControl}
                     aria-label={text.columns.finish}
                     value={part.finish}
                     onChange={(event) => form.updatePart(part.id, "finish", event.target.value)}
@@ -119,9 +152,10 @@ function Parts({ form }: { form: QuoteForm }) {
                     ))}
                   </select>
                 </td>
-                <td className="del">
+                <td className={`${td} w-10`}>
                   <button
                     type="button"
+                    className={`${plainButton} text-mute`}
                     aria-label={text.removeLabel}
                     onClick={() => form.removePart(part.id)}
                   >
@@ -132,7 +166,11 @@ function Parts({ form }: { form: QuoteForm }) {
             ))}
           </tbody>
         </table>
-        <button type="button" className="add" onClick={form.addPart}>
+        <button
+          type="button"
+          className="cursor-pointer p-2.5 text-12 text-blue"
+          onClick={form.addPart}
+        >
           {text.add}
         </button>
       </div>
@@ -142,29 +180,31 @@ function Parts({ form }: { form: QuoteForm }) {
 
 export function QuoteFields({ form }: { form: QuoteForm }) {
   return (
-    <div className="mode">
+    <div>
       <Drawings form={form} />
       <Parts form={form} />
-      <fieldset>
-        <legend>{quote.due.legend}</legend>
-        <div className="opts">
-          {quote.due.options.map((option) => (
-            <label key={option} className="opt">
+      <fieldset className={fieldset}>
+        <legend className={legend}>{quote.due.legend}</legend>
+        <div className={options}>
+          {quote.due.options.map((due) => (
+            <label key={due} className={option}>
               <input
+                className={hidden}
                 type="radio"
                 name="due"
-                value={option}
-                checked={form.due === option}
-                onChange={() => form.setDue(option)}
+                value={due}
+                checked={form.due === due}
+                onChange={() => form.setDue(due)}
               />
-              {option}
+              {due}
             </label>
           ))}
         </div>
       </fieldset>
-      <fieldset>
-        <legend>{quote.note.legend}</legend>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{quote.note.legend}</legend>
         <textarea
+          className={`${control} min-h-22.5 resize-y`}
           aria-label={quote.note.legend}
           placeholder={quote.note.placeholder}
           value={form.note}
