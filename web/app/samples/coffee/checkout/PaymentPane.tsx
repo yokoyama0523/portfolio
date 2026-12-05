@@ -1,5 +1,19 @@
 import { TextField } from "~/samples/shared/form/TextField";
 import { checkout } from "../content/checkout";
+import {
+  field as fieldClasses,
+  fieldset,
+  ghostButton,
+  grid,
+  hint,
+  legend,
+  nav,
+  option,
+  options,
+  primary,
+  radio,
+  wide,
+} from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 const text = checkout.payment;
@@ -11,6 +25,7 @@ export function PaymentPane({ form }: { form: Checkout }) {
       id={id}
       {...text[id]}
       className={className}
+      classes={fieldClasses}
       required={checkout.required}
       invalid={card.isInvalid(id)}
       inputRef={card.register(id)}
@@ -19,13 +34,14 @@ export function PaymentPane({ form }: { form: Checkout }) {
     />
   );
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="opts">
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className={options}>
           {text.methods.map((method) => (
-            <label key={method.value} className="opt">
+            <label key={method.value} className={option}>
               <input
+                className={radio}
                 type="radio"
                 name="pay"
                 value={method.value}
@@ -33,29 +49,29 @@ export function PaymentPane({ form }: { form: Checkout }) {
                 onChange={() => form.setMethod(method.value)}
               />
               <span>
-                <b>{method.value}</b>
-                <small>{method.note}</small>
+                <b className="block font-medium">{method.value}</b>
+                <small className="text-11.5 text-fg-2">{method.note}</small>
               </span>
               <span />
             </label>
           ))}
         </div>
         {form.paysByCard && (
-          <div className="card">
-            <div className="f">
-              {field("cno", "w")}
+          <div className="mt-3">
+            <div className={grid}>
+              {field("cno", wide)}
               {field("exp")}
               {field("cvc")}
             </div>
-            <p className="hint card-hint">{text.cardHint}</p>
+            <p className={`${hint} mt-2`}>{text.cardHint}</p>
           </div>
         )}
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.delivery)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.delivery)}>
           {checkout.back}
         </button>
-        <button type="button" className="btn" onClick={form.leavePayment}>
+        <button type="button" className={primary} onClick={form.leavePayment}>
           {text.next}
         </button>
       </div>

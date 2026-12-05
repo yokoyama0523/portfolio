@@ -4,6 +4,23 @@ import { TextField } from "~/samples/shared/form/TextField";
 import { checkout } from "../content/checkout";
 import { perMonth, plans } from "../content/plans";
 import { store } from "../content/store";
+import {
+  control,
+  field as fieldClasses,
+  fieldset,
+  ghost,
+  grid,
+  hint,
+  label,
+  legend,
+  nav,
+  option,
+  options,
+  primary,
+  radio,
+  selectField,
+  wide,
+} from "./ui";
 import type { Checkout } from "./useCheckout";
 
 const text = checkout.delivery;
@@ -20,6 +37,7 @@ export function DeliveryPane({ form }: { form: Checkout }) {
       type={type}
       {...text[id]}
       className={className}
+      classes={fieldClasses}
       required={checkout.required}
       invalid={address.isInvalid(id)}
       inputRef={address.register(id)}
@@ -28,14 +46,15 @@ export function DeliveryPane({ form }: { form: Checkout }) {
     />
   );
   return (
-    <section className="pane">
+    <section>
       {form.subscribing && (
-        <fieldset>
-          <legend>{checkout.subscription.legend}</legend>
-          <div className="opts">
+        <fieldset className={fieldset}>
+          <legend className={legend}>{checkout.subscription.legend}</legend>
+          <div className={options}>
             {plans.map((plan) => (
-              <label key={plan.name} className="opt">
+              <label key={plan.name} className={option}>
                 <input
+                  className={radio}
                   type="radio"
                   name="plan"
                   value={plan.name}
@@ -43,33 +62,33 @@ export function DeliveryPane({ form }: { form: Checkout }) {
                   onChange={() => form.setPlanName(plan.name)}
                 />
                 <span>
-                  <b>{plan.name}</b>
-                  <small>{plan.checkoutNote}</small>
+                  <b className="block font-medium">{plan.name}</b>
+                  <small className="text-11.5 text-fg-2">{plan.checkoutNote}</small>
                 </span>
-                <span className="pr">{perMonth(plan.price)}</span>
+                <span className="font-en text-16">{perMonth(plan.price)}</span>
               </label>
             ))}
           </div>
-          <p className="hint plan-hint">{checkout.subscription.hint}</p>
+          <p className={`${hint} mt-2.5`}>{checkout.subscription.hint}</p>
         </fieldset>
       )}
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <div className="f">
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <div className={grid}>
           {field("name")}
           {field("tel", "tel")}
           {field("zip")}
           <div>
-            <label className="t" htmlFor="pref">
+            <label className={label} htmlFor="pref">
               {text.pref.label}
-              <em>{checkout.required}</em>
+              <em className={fieldClasses.required}>{checkout.required}</em>
             </label>
             <select
               id="pref"
               name="pref"
               required
               aria-invalid={address.isInvalid("pref")}
-              className={address.isInvalid("pref") ? "bad" : undefined}
+              className={control}
               value={address.values.pref}
               onChange={(event) => address.update("pref", event.target.value)}
             >
@@ -79,29 +98,31 @@ export function DeliveryPane({ form }: { form: Checkout }) {
               ))}
             </select>
           </div>
-          {field("addr", "text", "w")}
-          {field("email", "email", "w")}
+          {field("addr", "text", wide)}
+          {field("email", "email", wide)}
           <SelectField
             id="when"
             {...text.when}
+            classes={selectField}
             value={address.values.when}
             onChange={(value) => address.update("when", value)}
           />
           <SelectField
             id="grind"
             {...text.grind}
+            classes={selectField}
             value={address.values.grind}
             onChange={(value) => address.update("grind", value)}
           />
         </div>
       </fieldset>
-      <div className="nav">
-        <Link className="btn g" to={store.paths.home}>
+      <div className={nav}>
+        <Link className={ghost} to={store.paths.home}>
           {checkout.backToShop}
         </Link>
         <button
           type="button"
-          className="btn"
+          className={primary}
           disabled={!form.canLeaveDelivery}
           onClick={form.leaveDelivery}
         >

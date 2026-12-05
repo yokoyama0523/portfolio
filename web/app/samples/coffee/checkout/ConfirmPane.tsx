@@ -1,10 +1,19 @@
 import { Summary } from "~/samples/shared/form/Summary";
 import { checkout } from "../content/checkout";
 import { yen } from "../content/store";
+import { fieldset, ghostButton, legend, nav, plainButton, primary } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 const text = checkout.confirm;
 const { labels } = text;
+
+const cell = "border-b border-line py-2.5";
+const summary = {
+  list: "grid grid-cols-sum border-t border-line",
+  term: `${cell} text-11 tracking-14 text-fg-2`,
+  detail: `${cell} whitespace-pre-line`,
+  edit: `${plainButton} ml-2.5 border-b border-line text-11 text-fg-2`,
+};
 
 export function ConfirmPane({ form }: { form: Checkout }) {
   const { values } = form.address;
@@ -38,16 +47,16 @@ export function ConfirmPane({ form }: { form: Checkout }) {
     },
   ];
   return (
-    <section className="pane">
-      <fieldset>
-        <legend>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} />
+    <section>
+      <fieldset className={fieldset}>
+        <legend className={legend}>{text.legend}</legend>
+        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
       </fieldset>
-      <div className="nav">
-        <button type="button" className="btn g" onClick={() => form.go(STEP.payment)}>
+      <div className={nav}>
+        <button type="button" className={ghostButton} onClick={() => form.go(STEP.payment)}>
           {checkout.back}
         </button>
-        <button type="submit" className="btn">
+        <button type="submit" className={primary}>
           {form.subscribing ? checkout.subscription.submit : checkout.order.submit}
         </button>
       </div>
