@@ -8,7 +8,7 @@ export function KpiCard({ label, value, note }: Props) {
     <Card className="gap-2 py-4 shadow-xs">
       <CardHeader className="gap-1.5 px-5">
         <CardDescription>{label}</CardDescription>
-        <CardTitle className="font-en text-24 font-semibold tracking-tight tabular-nums">
+        <CardTitle className="font-en text-24 font-semibold tracking-tight tabular-nums max-sm:text-xl">
           {value}
         </CardTitle>
       </CardHeader>

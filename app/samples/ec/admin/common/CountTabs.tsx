@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { Badge } from "../../components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "../../components/ui/tabs";
+import { cn } from "../../lib/utils";
 
 export type TabItem = { id: string; label: string; count?: number };
 
@@ -10,6 +11,7 @@ type Props = {
   label: string;
   onChange?: (id: string) => void;
   hrefOf?: (id: string) => string;
+  fill?: boolean;
 };
 
 function Count({ value }: { value: number }) {
@@ -20,15 +22,23 @@ function Count({ value }: { value: number }) {
   );
 }
 
-export function CountTabs({ items, value, label, onChange, hrefOf }: Props) {
+export function CountTabs({ items, value, label, onChange, hrefOf, fill = false }: Props) {
   return (
-    <Tabs value={value} onValueChange={onChange} activationMode={hrefOf ? "manual" : "automatic"}>
-      <TabsList aria-label={label} className="max-w-full justify-start overflow-x-auto">
+    <Tabs
+      className="min-w-0 max-w-full"
+      value={value}
+      onValueChange={onChange}
+      activationMode={hrefOf ? "manual" : "automatic"}
+    >
+      <TabsList
+        aria-label={label}
+        className={cn("max-w-full justify-start overflow-x-auto scrollbar-none", fill && "w-full")}
+      >
         {items.map((item) => (
           <TabsTrigger
             key={item.id}
             value={item.id}
-            className="flex-none gap-1.5 px-3"
+            className={cn("flex-none gap-1.5 px-3", fill && "flex-1 px-2")}
             asChild={Boolean(hrefOf)}
           >
             {hrefOf ? (
