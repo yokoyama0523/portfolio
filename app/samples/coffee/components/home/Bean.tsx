@@ -1,9 +1,10 @@
 import type { Ref } from "react";
 import { home } from "../../content/home";
 import { products, store, yen } from "../../content/store";
-import { cx } from "../../lib/cx";
+import { cn } from "../../lib/utils";
 import { Lines } from "../Lines";
-import { block, btn, tall } from "./ui";
+import { Panel } from "./Panel";
+import { PillButton } from "./PillButton";
 
 type Props = {
   bean: (typeof home.beans)[number];
@@ -16,11 +17,7 @@ const steps = Array.from({ length: home.roastSteps }, (_, i) => i + 1);
 
 export function Bean({ bean, index, sectionRef, onAdd }: Props) {
   return (
-    <section
-      ref={sectionRef}
-      id={index === 0 ? home.beansId : undefined}
-      className={`${block} ${tall}`}
-    >
+    <Panel id={index === 0 ? home.beansId : undefined} sectionRef={sectionRef} size="tall">
       <div>
         <div className="font-en text-13 text-fg-2">
           {index + 1}
@@ -35,7 +32,7 @@ export function Bean({ bean, index, sectionRef, onAdd }: Props) {
             {steps.map((n) => (
               <i
                 key={n}
-                className={cx(
+                className={cn(
                   "size-2.5 rounded-circle border",
                   n <= bean.roast ? "border-roast bg-roast" : "border-fg",
                 )}
@@ -60,12 +57,12 @@ export function Bean({ bean, index, sectionRef, onAdd }: Props) {
             {yen(products[bean.id].price)}
             <small className="ml-2 font-jp text-11 font-normal text-fg-2">{store.bagSize}</small>
           </div>
-          <button type="button" className={`${btn} cursor-pointer`} onClick={onAdd}>
+          <PillButton type="button" onClick={onAdd}>
             {home.addLabel}
-          </button>
+          </PillButton>
           <span className="text-11.5 text-fg-2">{bean.stock}</span>
         </div>
       </div>
-    </section>
+    </Panel>
   );
 }
