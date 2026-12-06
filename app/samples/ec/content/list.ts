@@ -2,6 +2,7 @@ import { shop } from "./catalog";
 
 export const listPage = {
   meta: { title: `商品一覧｜${shop.name}`, slug: "list/" },
+  pageTitle: (title: string, page: number) => (page > 1 ? `${title}（${page}ページ目）` : title),
   titles: {
     search: (q: string) => `Results for “${q}”`,
     isNew: "New Arrivals",
@@ -42,8 +43,8 @@ export const listPage = {
     size: (s: string) => `サイズ ${s}`,
     inStock: "在庫あり",
     search: (q: string) => `検索: ${q}`,
+    remove: (label: string) => `${label} の絞り込みを外す`,
   },
   empty: ["条件に合う商品がありません。", "絞り込みを減らしてみてください。"],
   pagesLabel: "ページ",
-  desktopQuery: "(min-width: 901px)",
 };

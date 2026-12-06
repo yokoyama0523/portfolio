@@ -51,6 +51,8 @@ export const accountPage = {
     detail: "詳細",
     cancel: "キャンセル",
     cancelConfirm: "この注文をキャンセルしますか？",
+    cancelAction: "キャンセルする",
+    keep: "やめる",
     cancelled: "注文をキャンセルしました",
     cancellable: orderStatus.received as string,
     returnable: [orderStatus.shipped, orderStatus.done] as string[],
@@ -72,6 +74,8 @@ export const accountPage = {
     edit: "変更",
     remove: "削除",
     removeConfirm: "このお届け先を削除しますか？",
+    removeAction: "削除する",
+    keep: "やめる",
     addTitle: "お届け先を追加",
     editTitle: "お届け先を変更",
     fields: {

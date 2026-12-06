@@ -102,6 +102,7 @@ const specifiersOf = (text: string, globs: boolean) =>
 const shadcnPart = /^app\/samples\/[^/]+\/components\/ui\//;
 const appCode = /^app\//;
 const sampleRoot = /^(app\/samples\/[^/]+)\//;
+const legacyRedirect = /^app\/samples\/[^/]+\/legacy\//;
 
 const relOf = (root: string, file: string) => toPosix(path.relative(root, file));
 
@@ -124,7 +125,9 @@ const architecture = (root: string, file: string, rel: string, text: string) => 
       const local = target?.startsWith(`${layer.home}/content/`);
       const assets = target === `${layer.home}/assets`;
       if (!local && !assets) {
-        found.push(`content/ は content/ と assets のほかを読まない（型は import type）: ${specifier}`);
+        found.push(
+          `content/ は content/ と assets のほかを読まない（型は import type）: ${specifier}`,
+        );
       }
     }
   }
@@ -133,7 +136,9 @@ const architecture = (root: string, file: string, rel: string, text: string) => 
     for (const specifier of specifiersOf(text, false)) {
       const target = targetOf(root, file, specifier);
       if (target?.startsWith(`${layer.home}/pages/`)) {
-        found.push(`components/ から pages/ を読まない（依存は pages → components の向きだけ）: ${specifier}`);
+        found.push(
+          `components/ から pages/ を読まない（依存は pages → components の向きだけ）: ${specifier}`,
+        );
       }
     }
   }
@@ -190,7 +195,7 @@ export const violations = (root: string, file: string, text: string) => {
     }
   }
 
-  if (appCode.test(rel) && codeFile.test(rel)) {
+  if (appCode.test(rel) && codeFile.test(rel) && !legacyRedirect.test(rel)) {
     const key =
       (searchParamUse.test(text) &&
         (text.match(paramAccess)?.[1] ?? text.match(paramObject)?.[1])) ||

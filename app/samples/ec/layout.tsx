@@ -3,9 +3,10 @@ import "@fontsource-variable/inter";
 import "@fontsource-variable/noto-sans-jp";
 import { Outlet } from "react-router";
 import { DemoSwitch } from "./components/DemoSwitch";
+import { ShopToaster } from "./components/ShopToaster";
+import { TooltipProvider } from "./components/ui/tooltip";
 import { OfficeProvider } from "./store/office/OfficeContext";
 import { ShopProvider } from "./store/ShopContext";
-import { ToastProvider } from "./ui/ToastContext";
 import "./app.css";
 import { Credit } from "./components/Credit";
 
@@ -17,11 +18,12 @@ export default function EcLayout() {
     >
       <ShopProvider>
         <OfficeProvider>
-          <ToastProvider>
+          <TooltipProvider>
             <Outlet />
             <Credit />
             <DemoSwitch />
-          </ToastProvider>
+            <ShopToaster />
+          </TooltipProvider>
         </OfficeProvider>
       </ShopProvider>
     </div>

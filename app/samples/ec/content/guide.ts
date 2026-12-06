@@ -162,6 +162,7 @@ export const guidePage = {
   faq: {
     id: "faq",
     title: "FAQ",
+    mark: "Q. ",
     items: [
       {
         q: "注文のあとにサイズを変えられますか",

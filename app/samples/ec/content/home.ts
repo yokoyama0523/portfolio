@@ -39,7 +39,7 @@ export const home = {
       eyebrow: "Shoes",
       title: "Cap-Toe Slingbacks",
       link: "Discover",
-      to: paths.list("cat=shoes"),
+      to: paths.list("shoes"),
     },
   ],
   newTitle: "New Arrivals",

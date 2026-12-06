@@ -1,9 +1,13 @@
 import { type FormEvent, useState } from "react";
+import { FieldGrid } from "../components/form/FieldGrid";
+import { FormField } from "../components/form/FormField";
+import { ShopInput } from "../components/form/ShopInput";
 import { TextField } from "../components/form/TextField";
+import { Note } from "../components/Note";
+import { ShopButton } from "../components/ShopButton";
 import { accountPage } from "../content/account";
 import { useShop } from "../store/ShopContext";
 import type { User } from "../store/types";
-import { btn, control, field, fields, label, note, wide } from "../ui";
 
 const text = accountPage.profile;
 
@@ -33,56 +37,43 @@ export function ProfileForm({ user }: { user: User & { email: string } }) {
 
   return (
     <>
-      <form className={`${fields} max-w-panel`} noValidate onSubmit={submit}>
-        <TextField
-          id="pn"
-          label={text.name}
-          value={values.name}
-          onChange={update("name")}
-          classes={field}
-        />
-        <TextField
-          id="pk"
-          label={text.kana}
-          value={values.kana}
-          onChange={update("kana")}
-          classes={field}
-        />
-        <div>
-          <label className={label} htmlFor="pe">
-            {text.email}
-          </label>
-          <input className={control} type="email" id="pe" value={user.email} disabled readOnly />
-        </div>
-        <TextField
-          id="pt"
-          type="tel"
-          label={text.tel}
-          classes={field}
-          value={values.tel}
-          onChange={update("tel")}
-        />
-        <TextField
-          id="ppw"
-          type="password"
-          label={text.password}
-          className={wide}
-          classes={field}
-          value={values.password}
-          onChange={update("password")}
-        />
-        <div className={wide}>
-          <button type="submit" className={btn("ink", "sm")}>
-            {text.save}
-          </button>{" "}
-          <span className={note}>{message}</span>
-        </div>
+      <form noValidate onSubmit={submit}>
+        <FieldGrid className="max-w-panel">
+          <TextField id="pn" label={text.name} value={values.name} onChange={update("name")} />
+          <TextField id="pk" label={text.kana} value={values.kana} onChange={update("kana")} />
+          <FormField id="pe" label={text.email}>
+            <ShopInput type="email" id="pe" value={user.email} disabled readOnly />
+          </FormField>
+          <TextField
+            id="pt"
+            type="tel"
+            label={text.tel}
+            value={values.tel}
+            onChange={update("tel")}
+          />
+          <TextField
+            id="ppw"
+            type="password"
+            label={text.password}
+            wide
+            value={values.password}
+            onChange={update("password")}
+          />
+          <div className="col-span-full flex items-center gap-3">
+            <ShopButton type="submit" size="sm">
+              {text.save}
+            </ShopButton>
+            <span className="text-12 text-mute" role="status">
+              {message}
+            </span>
+          </div>
+        </FieldGrid>
       </form>
-      <p className={`${note} mt-6`}>
+      <Note className="mt-6">
         {text.since}
         {user.since}
         {text.restock}
-      </p>
+      </Note>
     </>
   );
 }

@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 import { image } from "../assets";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { Header } from "../components/Header";
 import { Img } from "../components/Img";
+import { ItemDetails } from "../components/item/ItemDetails";
 import { type Added, MiniCart } from "../components/item/MiniCart";
 import { Purchase } from "../components/item/Purchase";
 import { SizeGuide } from "../components/item/SizeGuide";
-import { Measurements } from "../components/Measurements";
+import { PageTitle } from "../components/PageTitle";
 import { ProductCard } from "../components/ProductCard";
+import { ProductGrid } from "../components/ProductGrid";
+import { Section } from "../components/Section";
+import { UnderlineLink } from "../components/UnderlineLink";
 import { WishButton } from "../components/WishButton";
+import { Wrap } from "../components/Wrap";
 import { type Product, products } from "../content/catalog";
 import { itemPage as text } from "../content/item";
 import { paths } from "../content/paths";
@@ -18,7 +23,6 @@ import { useHydrated } from "../lib/useHydrated";
 import { categoryName } from "../store/filter";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
-import { grid, lineLink, sec, secHead, secTitle, title, wrap } from "../ui";
 import type { Route } from "./+types/item";
 
 export const meta = ({ params }: Route.MetaArgs) => {
@@ -28,27 +32,10 @@ export const meta = ({ params }: Route.MetaArgs) => {
     : pageMeta({ title: text.notFound.title, noindex: true });
 };
 
-const wishClasses = {
-  root: "mt-2 flex h-12 w-full items-center justify-center gap-2 border border-line text-12 tracking-8 transition-line duration-300 hover:border-ink",
-  icon: "size-4.5",
-  on: "fill-ink",
-};
-const summary = "flex cursor-pointer list-none justify-between py-4 text-12.5 tracking-8";
-const panel = "pb-5 text-12.5 leading-cozy text-body-soft";
-
-function Toggle() {
-  return (
-    <>
-      <span className="font-normal text-mute group-open:hidden">+</span>
-      <span className="hidden font-normal text-mute group-open:inline">−</span>
-    </>
-  );
-}
-
 function ItemView({ product }: { product: Product }) {
   const [params, setParams] = useSearchParams();
   const hydrated = useHydrated();
-  const askedColor = hydrated ? params.get("c") : null;
+  const askedColor = hydrated ? params.get("color") : null;
   const initialColor = Math.max(
     0,
     product.variants.findIndex((variant) => variant.color === askedColor),
@@ -72,16 +59,6 @@ function ItemView({ product }: { product: Product }) {
     viewed(product.id);
   }, [loaded, product.id, viewed]);
 
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      setGuide(false);
-      setMiniOpen(false);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
-
   const variant = product.variants[colorIndex];
   const related = products.filter(
     (other) => other.category === product.category && other.id !== product.id,
@@ -91,7 +68,10 @@ function ItemView({ product }: { product: Product }) {
     setColorIndex(index);
     setSize(product.sizes.length === 1 ? product.sizes[0] : null);
     setSoldOutNotice(false);
-    setParams({ c: product.variants[index].color }, { replace: true, preventScrollReset: true });
+    setParams(
+      { color: product.variants[index].color },
+      { replace: true, preventScrollReset: true },
+    );
   };
   const add = () => {
     if (!size) return;
@@ -126,7 +106,7 @@ function ItemView({ product }: { product: Product }) {
                 items={[
                   {
                     label: categoryName(product.category),
-                    to: paths.list(`cat=${product.category}`),
+                    to: paths.list(product.category),
                   },
                   { label: product.name },
                 ]}
@@ -155,7 +135,7 @@ function ItemView({ product }: { product: Product }) {
                 onAdd={add}
                 onGuide={() => setGuide(true)}
               />
-              <WishButton id={product.id} classes={wishClasses}>
+              <WishButton id={product.id} place="item">
                 <span>{wish.has(product.id) ? text.wishAdded : text.wishAdd}</span>
               </WishButton>
               <ul className="mt-6 grid gap-1.5 text-11.5 leading-relaxed text-mute">
@@ -163,89 +143,31 @@ function ItemView({ product }: { product: Product }) {
                   <li key={line}>{line}</li>
                 ))}
               </ul>
-              <div className="mt-8 border-t border-line">
-                <details className="group border-b border-line" open>
-                  <summary className={summary}>
-                    {text.sections.description}
-                    <Toggle />
-                  </summary>
-                  <div className={panel}>{product.description}</div>
-                </details>
-                <details className="group border-b border-line">
-                  <summary className={summary}>
-                    {text.sections.material}
-                    <Toggle />
-                  </summary>
-                  <div className={panel}>
-                    {text
-                      .materialLines(product.material, product.madeIn, product.care)
-                      .map((line, i) => (
-                        <span key={line}>
-                          {i > 0 && <br />}
-                          {line}
-                        </span>
-                      ))}
-                  </div>
-                </details>
-                <details className="group border-b border-line">
-                  <summary className={summary}>
-                    {text.sections.measurements}
-                    <Toggle />
-                  </summary>
-                  <div className={panel}>
-                    <Measurements product={product} />
-                  </div>
-                </details>
-                <details className="group border-b border-line">
-                  <summary className={summary}>
-                    {text.sections.delivery}
-                    <Toggle />
-                  </summary>
-                  <div className={panel}>
-                    {text.delivery[0]}
-                    <br />
-                    {text.delivery[1]}
-                    <Link className={lineLink} to={text.deliveryLink.to}>
-                      {text.deliveryLink.label}
-                    </Link>
-                  </div>
-                </details>
-              </div>
+              <ItemDetails product={product} />
             </div>
           </div>
         </div>
-        <div className={wrap}>
-          <section className={sec}>
-            <div className={secHead}>
-              <h2 className={secTitle}>{text.relatedTitle}</h2>
-            </div>
-            <div className={grid}>
+        <Wrap>
+          <Section title={text.relatedTitle}>
+            <ProductGrid>
               {related.slice(0, text.relatedCount).map((other) => (
                 <ProductCard key={other.id} product={other} />
               ))}
-            </div>
-          </section>
+            </ProductGrid>
+          </Section>
           {recentIds.length > 0 && (
-            <section className={sec}>
-              <div className={secHead}>
-                <h2 className={secTitle}>{text.recentTitle}</h2>
-              </div>
-              <div className={grid}>
+            <Section title={text.recentTitle}>
+              <ProductGrid>
                 {recentIds.slice(0, text.recentCount).map((id) => (
                   <ProductCard key={id} product={productById[id]} />
                 ))}
-              </div>
-            </section>
+              </ProductGrid>
+            </Section>
           )}
-        </div>
+        </Wrap>
       </main>
-      <SizeGuide product={product} open={guide} onClose={() => setGuide(false)} />
-      <MiniCart
-        product={product}
-        added={added}
-        open={miniOpen}
-        onClose={() => setMiniOpen(false)}
-      />
+      <SizeGuide product={product} open={guide} onOpenChange={setGuide} />
+      <MiniCart product={product} added={added} open={miniOpen} onOpenChange={setMiniOpen} />
     </>
   );
 }
@@ -256,9 +178,11 @@ export default function EcItem({ params }: Route.ComponentProps) {
     return (
       <>
         <Header />
-        <main className={`${wrap} pb-foot`}>
-          <h1 className={title}>{text.notFound.text}</h1>
-          <Link to={paths.list()}>{text.notFound.back}</Link>
+        <main className="pb-foot">
+          <Wrap>
+            <PageTitle>{text.notFound.text}</PageTitle>
+            <UnderlineLink to={paths.list()}>{text.notFound.back}</UnderlineLink>
+          </Wrap>
         </main>
       </>
     );

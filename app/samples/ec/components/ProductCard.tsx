@@ -4,6 +4,7 @@ import { image } from "../assets";
 import { type Product, swatchOf } from "../content/catalog";
 import { paths } from "../content/paths";
 import { shell } from "../content/shell";
+import { cn } from "../lib/utils";
 import { yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import { productStock } from "../store/stock";
@@ -13,14 +14,6 @@ import { WishButton } from "./WishButton";
 const text = shell.card;
 
 const photo = "size-full object-cover motion-reduce:transition-none";
-const front = `${photo} transition-zoom duration-1600 ease-out-lux group-hover:scale-103`;
-const back = `${photo} absolute inset-0 opacity-0 back-fade`;
-const backOn = `${back} group-hover:opacity-100`;
-const wish = {
-  root: "absolute top-1.5 right-1.5 grid size-9 place-items-center text-ink",
-  icon: "size-4.25 stroke-wish transition-fill duration-300",
-  on: "fill-ink motion-safe:animate-wish",
-};
 
 export function ProductCard({ product }: { product: Product }) {
   const { stockOverrides } = useShop();
@@ -37,19 +30,23 @@ export function ProductCard({ product }: { product: Product }) {
         onPointerEnter={() => setSecond((s) => (s === "off" ? "load" : s))}
       >
         <Img
-          className={front}
+          className={cn(photo, "transition-zoom duration-1600 ease-out-lux group-hover:scale-103")}
           image={image(variant.images[0])}
           alt={`${product.name} ${variant.color}`}
         />
         {backImage && second !== "off" && (
           <Img
             image={image(backImage)}
-            className={second === "on" ? backOn : back}
+            className={cn(
+              photo,
+              "absolute inset-0 opacity-0 back-fade",
+              second === "on" && "group-hover:opacity-100",
+            )}
             onLoad={() => setSecond("on")}
           />
         )}
       </Link>
-      <WishButton id={product.id} classes={wish} />
+      <WishButton id={product.id} place="card" />
       <div className="mt-4 grid justify-items-center gap-1.5 px-2 text-center">
         <span className="h-3 font-en text-9.5 leading-none tracking-20 text-mute">{label}</span>
         <Link
@@ -67,7 +64,10 @@ export function ProductCard({ product }: { product: Product }) {
             {product.variants.map((item) => (
               <i
                 key={item.color}
-                className={`size-2 rounded-circle border border-swatch-edge ${swatchOf(item.color)}`}
+                className={cn(
+                  "size-2 rounded-circle border border-swatch-edge",
+                  swatchOf(item.color),
+                )}
                 title={item.color}
               />
             ))}

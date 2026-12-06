@@ -1,9 +1,9 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { useFields } from "../components/form/useFields";
 import { useStepper } from "../components/form/useStepper";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
+import { useFields } from "../hooks/useFields";
 import { addDays, ymd } from "../lib/dates";
 import { isCvc, isEmail, isFilled, isPhone, isZip } from "../lib/validation";
 import { type CouponProblem, checkCoupon } from "../store/coupons";

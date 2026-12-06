@@ -1,18 +1,13 @@
 import { type Product, swatchOf } from "../../content/catalog";
 import { itemPage as text } from "../../content/item";
+import { cn } from "../../lib/utils";
 import { useShop } from "../../store/ShopContext";
-import { btn } from "../../ui";
+import { PlainButton } from "../PlainButton";
+import { ShopButton } from "../ShopButton";
+import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
 
 const label = "mt-6 mb-2.5 text-11.5 tracking-8 text-mute";
 const picked = "ml-1.5 font-medium text-ink";
-const swatch = "relative size-9.5 rounded-circle bg-clip-content p-0.75";
-const sizeButton = "relative h-11 border text-12.5 tracking-4";
-const sizeState = {
-  on: "border-ink bg-ink text-w",
-  out: "border-line text-size-out sold-out",
-  free: "border-line bg-w",
-};
-const stockState = { alert: "text-sale", none: "text-mute" };
 
 type Props = {
   product: Product;
@@ -32,72 +27,94 @@ export function Purchase(props: Props) {
   const color = product.variants[colorIndex].color;
   const left = size ? stock(product.id, color, size) : null;
   const status = props.soldOutNotice
-    ? { tone: stockState.alert, text: text.soldOutSize }
-    : left === null
-      ? { tone: stockState.none, text: text.pickSize }
-      : { tone: stockState.none, text: text.inStock };
+    ? { tone: "text-sale", text: text.soldOutSize }
+    : { tone: "text-mute", text: left === null ? text.pickSize : text.inStock };
   return (
     <>
       <div className={label}>
         {text.colorLabel}
         <b className={picked}>{color}</b>
       </div>
-      <fieldset className="flex flex-wrap gap-2" aria-label={text.colorLabel}>
+      <ToggleGroup
+        type="single"
+        value={String(colorIndex)}
+        onValueChange={(value) => value && props.onColor(Number(value))}
+        className="flex flex-wrap justify-start gap-2"
+        aria-label={text.colorLabel}
+      >
         {product.variants.map((variant, i) => (
-          <button
+          <ToggleGroupItem
             key={variant.color}
-            type="button"
-            aria-pressed={i === colorIndex}
+            value={String(i)}
             aria-label={variant.color}
-            className={`${swatch} ${swatchOf(variant.color)} ${i === colorIndex ? "border-thick border-ink" : "border border-swatch-edge"}`}
             title={variant.color}
-            onClick={() => props.onColor(i)}
+            className={cn(
+              "relative size-9.5 min-w-0 flex-none rounded-circle bg-clip-content p-0.75 shadow-none first:rounded-circle last:rounded-circle hover:bg-clip-content",
+              swatchOf(variant.color),
+              i === colorIndex ? "border-thick border-ink" : "border border-swatch-edge",
+            )}
           />
         ))}
-      </fieldset>
+      </ToggleGroup>
       {product.sizes.length > 1 && (
         <>
           <div className={label}>
             {text.sizeLabel}
             <b className={picked}>{size ?? ""}</b>
           </div>
-          <fieldset className="grid grid-cols-sizes gap-1.5" aria-label={text.sizeLabel}>
+          <ToggleGroup
+            type="single"
+            value={size ?? ""}
+            onValueChange={(option) => {
+              if (!option) return;
+              if (stock(product.id, color, option) === 0) props.onSoldOut();
+              else props.onSize(option);
+            }}
+            className="grid grid-cols-sizes gap-1.5"
+            aria-label={text.sizeLabel}
+          >
             {product.sizes.map((option) => {
-              const n = stock(product.id, color, option);
-              const on = option === size;
-              const state = on ? sizeState.on : n === 0 ? sizeState.out : sizeState.free;
+              const out = stock(product.id, color, option) === 0;
               return (
-                <button
+                <ToggleGroupItem
                   key={option}
-                  type="button"
-                  aria-pressed={option === size}
-                  aria-disabled={n === 0 || undefined}
-                  className={`${sizeButton} ${state}`}
-                  onClick={() => (n === 0 ? props.onSoldOut() : props.onSize(option))}
+                  value={option}
+                  aria-disabled={out || undefined}
+                  className={cn(
+                    "relative h-11 min-w-0 rounded-none border text-12.5 font-normal tracking-4 shadow-none first:rounded-none last:rounded-none hover:bg-transparent hover:text-current",
+                    option === size
+                      ? "border-ink bg-ink text-w hover:bg-ink hover:text-w"
+                      : out
+                        ? "border-line text-size-out sold-out"
+                        : "border-line bg-w",
+                  )}
                 >
                   {option}
-                </button>
+                </ToggleGroupItem>
               );
             })}
-          </fieldset>
-          <button
+          </ToggleGroup>
+          <PlainButton
             type="button"
-            className="mt-3 inline-block border-b border-current pb-0.5 text-11.5 tracking-4"
+            className="mt-3 border-b border-current pb-0.5 text-11.5 tracking-4"
             onClick={props.onGuide}
           >
             {text.sizeGuide}
-          </button>
+          </PlainButton>
         </>
       )}
-      <div className={`mt-4 min-h-stk text-11.5 ${status.tone}`}>{status.text}</div>
-      <button
+      <div className={`mt-4 min-h-stk text-11.5 ${status.tone}`} role="status">
+        {status.text}
+      </div>
+      <ShopButton
         type="button"
-        className={`${btn()} mt-3 w-full`}
+        block
+        className="mt-3"
         disabled={!(size && left)}
         onClick={props.onAdd}
       >
         {size && left === 0 ? text.soldOut : text.add}
-      </button>
+      </ShopButton>
     </>
   );
 }

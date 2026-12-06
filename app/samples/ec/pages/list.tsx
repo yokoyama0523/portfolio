@@ -1,294 +1,159 @@
-import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useState } from "react";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 import { Breadcrumb } from "../components/Breadcrumb";
+import { EmptyState } from "../components/EmptyState";
+import { ShopSelect } from "../components/form/ShopSelect";
 import { Header } from "../components/Header";
 import { Lines } from "../components/Lines";
+import { FilterChips } from "../components/list/FilterChips";
+import { FilterPanel } from "../components/list/FilterPanel";
+import { ListPagination } from "../components/list/ListPagination";
+import { Note } from "../components/Note";
+import { PageTitle } from "../components/PageTitle";
 import { ProductCard } from "../components/ProductCard";
-import { categories, shop, swatchOf } from "../content/catalog";
+import { ProductGrid } from "../components/ProductGrid";
+import { ShopButton } from "../components/ShopButton";
+import { NativeSelectOption } from "../components/ui/native-select";
+import { Sheet, SheetContent, SheetTitle } from "../components/ui/sheet";
+import { Wrap } from "../components/Wrap";
+import { shop } from "../content/catalog";
 import { listPage as text } from "../content/list";
 import { paths } from "../content/paths";
 import { pageMeta } from "../lib/meta";
 import { useHydrated } from "../lib/useHydrated";
 import {
-  allColors,
-  allSizes,
   applyFilters,
   categoryName,
   type Filters,
+  isCategory,
+  isNewArrivals,
+  type ListRoute,
+  listPages,
+  listUrl,
   PER_PAGE,
   readFilters,
-  writeFilters,
 } from "../store/filter";
 import { useShop } from "../store/ShopContext";
-import { btn, empty, grid, note, title as titleClass, wrap } from "../ui";
 import type { Route } from "./+types/list";
+
+const noParams = new URLSearchParams();
 
 const titleOf = (filters: Filters) =>
   filters.q
     ? text.titles.search(filters.q)
-    : filters.isNew
+    : isNewArrivals(filters.cat)
       ? text.titles.isNew
       : filters.cat
         ? categoryName(filters.cat)
         : text.titles.all;
 
-export const meta = ({ location }: Route.MetaArgs) => {
-  const filters = readFilters(new URLSearchParams(location.search));
-  const filtered = Boolean(filters.q || filters.isNew || filters.cat);
-  return pageMeta(
-    filtered ? { ...text.meta, title: `${titleOf(filters)}｜${shop.name}` } : text.meta,
-  );
+export const meta = ({ params }: Route.MetaArgs) => {
+  const route: ListRoute = params;
+  const filters = readFilters(route, noParams);
+  if (!isCategory(filters.cat)) return pageMeta({ ...text.meta, noindex: true });
+  const title = text.pageTitle(titleOf(filters), filters.page);
+  return pageMeta({
+    title: `${title}｜${shop.name}`,
+    slug: listUrl(filters).slice(paths.home.length),
+  });
 };
 
-const toggle = (list: string[], value: string) =>
-  list.includes(value) ? list.filter((item) => item !== value) : [...list, value];
-
-const noParams = new URLSearchParams();
-
-const heading =
-  "mb-2.5 border-t border-line pt-5 font-en text-10.5 font-normal tracking-20 uppercase";
-const check = "flex cursor-pointer items-center gap-2 py-1 text-12.5";
-const box = "m-0 size-3.5 accent-ink";
-const sizeOption =
-  "flex cursor-pointer items-center gap-0 border border-line px-2.5 py-1 text-12.5 has-checked:border-ink has-checked:bg-ink has-checked:text-w";
-const pageBox = "grid h-9 min-w-9 place-items-center border text-12.5";
-
 export default function EcList() {
-  const [searchParams, setParams] = useSearchParams();
+  const route: ListRoute = useParams();
+  const [searchParams] = useSearchParams();
   const params = useHydrated() ? searchParams : noParams;
-  const applied = readFilters(params);
-  const [draft, setDraft] = useState(applied);
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const { stockOverrides } = useShop();
-  const paramKey = params.toString();
+  const applied = readFilters(route, params);
 
-  useEffect(() => {
-    setDraft(readFilters(new URLSearchParams(paramKey)));
-  }, [paramKey]);
-
-  const go = (next: Filters) => {
-    setParams(writeFilters(next));
-    setOpen(false);
-  };
-  const change = (patch: Partial<Filters>) => {
-    const next = { ...draft, ...patch, page: 1 };
-    setDraft(next);
-    if (window.matchMedia(text.desktopQuery).matches) go(next);
-  };
+  const change = (patch: Partial<Filters>) =>
+    navigate(listUrl({ ...applied, ...patch, page: 1 }), { preventScrollReset: true });
 
   const title = titleOf(applied);
   const found = applyFilters(applied, stockOverrides);
-  const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+  const pages = listPages(found.length);
   const page = Math.min(applied.page, pages);
   const shown = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const lead = applied.isNew ? text.leads.isNew : "";
-  const chips = [
-    ...applied.colors.map((color) => ({
-      label: color,
-      patch: { colors: applied.colors.filter((c) => c !== color) },
-    })),
-    ...applied.sizes.map((size) => ({
-      label: text.chips.size(size),
-      patch: { sizes: applied.sizes.filter((s) => s !== size) },
-    })),
-    ...(applied.price
-      ? [
-          {
-            label: text.prices.find((p) => p.value === applied.price)?.label ?? "",
-            patch: { price: "" },
-          },
-        ]
-      : []),
-    ...(applied.inStock ? [{ label: text.chips.inStock, patch: { inStock: false } }] : []),
-    ...(applied.q ? [{ label: text.chips.search(applied.q), patch: { q: "" } }] : []),
-  ];
 
   return (
     <>
       <Header />
-      <main className={`group/list ${wrap} pb-foot`} data-open={open || undefined}>
-        <Breadcrumb items={[{ label: title }]} />
-        <h1 className={titleClass}>{title}</h1>
-        <p className={note}>{lead}</p>
-        <div className="grid grid-cols-list items-start gap-lay-list max-md:grid-cols-one">
-          <aside
-            className="sticky top-20 max-md:fixed max-md:inset-0 max-md:z-50 max-md:hidden max-md:overflow-auto max-md:bg-w max-md:px-gut max-md:pt-5 max-md:pb-25 max-md:group-data-open/list:block"
-            aria-label={text.filterLabel}
-          >
-            <button
-              type="button"
-              className="ml-auto block border border-line px-3 py-1.5 text-12.5 md:hidden"
-              onClick={() => setOpen(false)}
-            >
-              {text.close}
-            </button>
-            <h3 className={heading}>{text.headings.category}</h3>
+      <main className="pb-foot">
+        <Wrap>
+          <Breadcrumb items={[{ label: title }]} />
+          <PageTitle>{text.pageTitle(title, page)}</PageTitle>
+          <Note>{isNewArrivals(applied.cat) ? text.leads.isNew : ""}</Note>
+          <div className="grid grid-cols-list items-start gap-lay-list max-md:grid-cols-one">
+            <aside className="sticky top-20 max-md:hidden" aria-label={text.filterLabel}>
+              <FilterPanel filters={applied} onChange={change} />
+            </aside>
             <div>
-              {[{ id: "", name: text.allCategories }, ...categories].map((category) => (
-                <label key={category.id} className={check}>
-                  <input
-                    className={box}
-                    type="radio"
-                    name="cat"
-                    value={category.id}
-                    checked={draft.cat === category.id}
-                    onChange={() => change({ cat: category.id })}
-                  />
-                  {category.name}
-                </label>
-              ))}
-            </div>
-            <h3 className={heading}>{text.headings.color}</h3>
-            <div>
-              {allColors.map((color) => (
-                <label key={color} className={check}>
-                  <input
-                    className={box}
-                    type="checkbox"
-                    name="color"
-                    value={color}
-                    checked={draft.colors.includes(color)}
-                    onChange={() => change({ colors: toggle(draft.colors, color) })}
-                  />
-                  <i
-                    className={`inline-block size-3 rounded-circle border border-swatch-edge ${swatchOf(color)}`}
-                  />
-                  {color}
-                </label>
-              ))}
-            </div>
-            <h3 className={heading}>{text.headings.size}</h3>
-            <div className="flex flex-wrap gap-1.5">
-              {allSizes.map((option) => (
-                <label key={option} className={sizeOption}>
-                  <input
-                    className="absolute m-0 size-0 opacity-0"
-                    type="checkbox"
-                    name="size"
-                    value={option}
-                    checked={draft.sizes.includes(option)}
-                    onChange={() => change({ sizes: toggle(draft.sizes, option) })}
-                  />
-                  {option}
-                </label>
-              ))}
-            </div>
-            <h3 className={heading}>{text.headings.price}</h3>
-            <div>
-              {text.prices.map((price) => (
-                <label key={price.value} className={check}>
-                  <input
-                    className={box}
-                    type="radio"
-                    name="price"
-                    value={price.value}
-                    checked={draft.price === price.value}
-                    onChange={() => change({ price: price.value })}
-                  />
-                  {price.label}
-                </label>
-              ))}
-            </div>
-            <h3 className={heading}>{text.headings.stock}</h3>
-            <label className={check}>
-              <input
-                className={box}
-                type="checkbox"
-                checked={draft.inStock}
-                onChange={() => change({ inStock: !draft.inStock })}
-              />
-              {text.inStock}
-            </label>
-            <Link
-              className="mt-4.5 inline-block border-b border-line text-11.5 text-mute"
-              to={paths.list()}
-            >
-              {text.clear}
-            </Link>
-            <button
-              type="button"
-              className={`${btn()} w-full max-md:fixed max-md:inset-x-gut max-md:bottom-4 max-md:w-auto md:hidden`}
-              onClick={() => go(draft)}
-            >
-              {text.apply}
-            </button>
-          </aside>
-          <div>
-            <div className="mt-3.5 mb-5.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="font-en text-10.5 tracking-16 text-mute uppercase">
-                <b className="mr-1.5 font-normal text-ink">{found.length}</b>
-                {text.count}
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {chips.map((chip) => (
-                  <button
-                    key={chip.label}
+              <div className="mt-3.5 mb-5.5 flex flex-wrap items-center justify-between gap-3">
+                <div className="font-en text-10.5 tracking-16 text-mute uppercase">
+                  <b className="mr-1.5 font-normal text-ink">{found.length}</b>
+                  {text.count}
+                </div>
+                <FilterChips filters={applied} onChange={change} />
+                <div className="flex items-center gap-2">
+                  <ShopButton
                     type="button"
-                    className="rounded-pill border border-line px-2.5 py-0.75 text-11.5"
-                    onClick={() => go({ ...applied, ...chip.patch, page: 1 })}
+                    tone="g"
+                    size="sm"
+                    className="md:hidden"
+                    onClick={() => setOpen(true)}
                   >
-                    {chip.label}
-                    <span className="text-mute">{" ×"}</span>
-                  </button>
+                    {text.open}
+                  </ShopButton>
+                  <ShopSelect
+                    className="w-auto py-1.75 pr-8 text-12.5"
+                    aria-label={text.sortLabel}
+                    value={applied.sort}
+                    onChange={(event) => change({ sort: event.target.value })}
+                  >
+                    {text.sorts.map((sort) => (
+                      <NativeSelectOption key={sort.value} value={sort.value}>
+                        {sort.label}
+                      </NativeSelectOption>
+                    ))}
+                  </ShopSelect>
+                </div>
+              </div>
+              <ProductGrid>
+                {shown.map((product) => (
+                  <ProductCard key={product.id} product={product} />
                 ))}
-              </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  className={btn("g", "sm", "hidden max-md:inline-flex")}
-                  onClick={() => setOpen(true)}
-                >
-                  {text.open}
-                </button>
-                <select
-                  className="m-0 w-auto appearance-none border border-line py-1.75 pr-7 pl-2.5 text-12.5 select-arrow"
-                  aria-label={text.sortLabel}
-                  value={applied.sort}
-                  onChange={(event) => go({ ...applied, sort: event.target.value, page: 1 })}
-                >
-                  {text.sorts.map((sort) => (
-                    <option key={sort.value} value={sort.value}>
-                      {sort.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              </ProductGrid>
+              {found.length === 0 && (
+                <EmptyState>
+                  <Lines lines={text.empty} />
+                </EmptyState>
+              )}
+              <ListPagination
+                label={text.pagesLabel}
+                page={page}
+                pages={pages}
+                hrefOf={(n) => listUrl({ ...applied, page: n })}
+              />
             </div>
-            <div className={grid}>
-              {shown.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
-            {found.length === 0 && (
-              <div className={empty}>
-                <Lines lines={text.empty} />
-              </div>
-            )}
-            <nav className="mt-10 flex justify-center gap-1.5" aria-label={text.pagesLabel}>
-              {pages > 1 &&
-                Array.from({ length: pages }, (_, i) => i + 1).map((n) =>
-                  n === page ? (
-                    <span
-                      key={n}
-                      className={`${pageBox} border-ink bg-ink text-w`}
-                      aria-current="page"
-                    >
-                      {n}
-                    </span>
-                  ) : (
-                    <Link
-                      key={n}
-                      className={`${pageBox} border-line`}
-                      to={paths.list(writeFilters({ ...applied, page: n }).toString())}
-                    >
-                      {n}
-                    </Link>
-                  ),
-                )}
-            </nav>
           </div>
-        </div>
+        </Wrap>
       </main>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent side="left" className="w-full gap-0 overflow-y-auto bg-w px-gut pt-5 pb-25">
+          <SheetTitle className="font-en text-12 font-normal tracking-20 uppercase">
+            {text.filterLabel}
+          </SheetTitle>
+          <FilterPanel filters={applied} onChange={change} />
+          <ShopButton
+            type="button"
+            className="fixed inset-x-gut bottom-4"
+            onClick={() => setOpen(false)}
+          >
+            {text.apply}
+          </ShopButton>
+        </SheetContent>
+      </Sheet>
     </>
   );
 }

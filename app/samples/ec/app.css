@@ -405,6 +405,28 @@
   animation-range: entry var(--lag, 0%) entry calc(var(--lag, 0%) + 70%);
 }
 
+@utility reveal {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      animation: ec-in linear both;
+      animation-timeline: view();
+      animation-range: entry var(--lag, 0%) entry calc(var(--lag, 0%) + 70%);
+    }
+  }
+}
+
+@utility reveal-children {
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      & > * {
+        animation: ec-in linear both;
+        animation-timeline: view();
+        animation-range: entry var(--lag, 0%) entry calc(var(--lag, 0%) + 70%);
+      }
+    }
+  }
+}
+
 @utility stagger-4 {
   & > :nth-child(4n + 2) {
     --lag: 8%;

@@ -1,45 +1,37 @@
-import { Link } from "react-router";
+import { AgreeCheck } from "../components/form/AgreeCheck";
+import { ChoiceGroup } from "../components/form/ChoiceGroup";
+import { ChoiceTile } from "../components/form/ChoiceTile";
+import { FieldGrid } from "../components/form/FieldGrid";
+import { FormField } from "../components/form/FormField";
+import { ShopInput } from "../components/form/ShopInput";
 import { TextField } from "../components/form/TextField";
+import { Note } from "../components/Note";
 import { PrefectureField } from "../components/PrefectureField";
+import { UnderlineLink } from "../components/UnderlineLink";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
-import {
-  control,
-  field as fieldClasses,
-  fields as fieldGrid,
-  label,
-  lineLink,
-  note,
-  option,
-  optionInput,
-  optionNote,
-  options,
-  optionTitle,
-  wide,
-} from "../ui";
-import { agree, agreeInput, back, fieldset, legend, nav, next } from "./ui";
+import { CheckoutSection } from "./CheckoutSection";
+import { StepNav } from "./StepNav";
 import type { Checkout } from "./useCheckout";
 
-const fields = [
-  { id: "name", type: "text" },
-  { id: "kana", type: "text" },
-  { id: "zip", type: "text" },
-] as const;
+type FieldId = "name" | "kana" | "zip" | "addr1" | "tel" | "email";
+
+const fields: { id: FieldId; type: string; autoComplete: string }[] = [
+  { id: "name", type: "text", autoComplete: "name" },
+  { id: "kana", type: "text", autoComplete: "off" },
+  { id: "zip", type: "text", autoComplete: "postal-code" },
+];
 
 export function AddressPane({ form }: { form: Checkout }) {
   const { address, user } = form;
-  const field = (
-    id: "name" | "kana" | "zip" | "addr1" | "tel" | "email",
-    type = "text",
-    className?: string,
-  ) => (
+  const field = (id: FieldId, type = "text", autoComplete = "on", wide = false) => (
     <TextField
       key={id}
       id={id}
       type={type}
+      autoComplete={autoComplete}
       {...text.address[id]}
-      className={className}
-      classes={fieldClasses}
+      wide={wide}
       required={text.required}
       invalid={address.isInvalid(id)}
       inputRef={address.register(id)}
@@ -49,7 +41,7 @@ export function AddressPane({ form }: { form: Checkout }) {
   );
   return (
     <section>
-      <div className={`${note} mb-4`}>
+      <Note className="mb-4">
         {user ? (
           <>
             <b className="font-medium">{user.name}</b>
@@ -58,58 +50,42 @@ export function AddressPane({ form }: { form: Checkout }) {
         ) : (
           <>
             {text.guest.before}
-            <Link className={lineLink} to={text.loginNext}>
-              {text.guest.link}
-            </Link>
+            <UnderlineLink to={text.loginNext}>{text.guest.link}</UnderlineLink>
             {text.guest.after}
           </>
         )}
-      </div>
+      </Note>
       {user && user.addresses.length > 0 && (
-        <fieldset className={fieldset}>
-          <legend className={legend}>{text.saved.legend}</legend>
-          <div className={options}>
+        <CheckoutSection legend={text.saved.legend}>
+          <ChoiceGroup value={form.savedChoice} onValueChange={form.setSavedChoice}>
             {user.addresses.map((item, i) => (
-              <label key={`${item.zip}${item.addr1}`} className={option}>
-                <input
-                  className={optionInput}
-                  type="radio"
-                  name="addr"
-                  value={i}
-                  checked={form.savedChoice === String(i)}
-                  onChange={() => form.setSavedChoice(String(i))}
-                />
-                <b className={optionTitle}>
-                  {item.name}
-                  {item.main && text.saved.main}
-                </b>
-                <small className={optionNote}>
-                  〒{item.zip} {item.pref}
-                  {item.addr1} {item.addr2}
-                  <br />
-                  {item.tel}
-                </small>
-              </label>
-            ))}
-            <label className={option}>
-              <input
-                className={optionInput}
-                type="radio"
-                name="addr"
-                value="new"
-                checked={form.savedChoice === "new"}
-                onChange={() => form.setSavedChoice("new")}
+              <ChoiceTile
+                key={`${item.zip}${item.addr1}`}
+                value={String(i)}
+                title={
+                  <>
+                    {item.name}
+                    {item.main && text.saved.main}
+                  </>
+                }
+                note={
+                  <>
+                    〒{item.zip} {item.pref}
+                    {item.addr1} {item.addr2}
+                    <br />
+                    {item.tel}
+                  </>
+                }
               />
-              <b className={optionTitle}>{text.saved.newAddress}</b>
-            </label>
-          </div>
-        </fieldset>
+            ))}
+            <ChoiceTile value="new" title={text.saved.newAddress} />
+          </ChoiceGroup>
+        </CheckoutSection>
       )}
       {!form.savedAddress && (
-        <fieldset className={fieldset}>
-          <legend className={legend}>{text.address.legend}</legend>
-          <div className={fieldGrid}>
-            {fields.map(({ id, type }) => field(id, type))}
+        <CheckoutSection legend={text.address.legend}>
+          <FieldGrid>
+            {fields.map(({ id, type, autoComplete }) => field(id, type, autoComplete))}
             <PrefectureField
               id="pref"
               {...text.address.pref}
@@ -118,44 +94,32 @@ export function AddressPane({ form }: { form: Checkout }) {
               value={address.values.pref}
               onChange={(value) => address.update("pref", value)}
             />
-            {field("addr1", "text", wide)}
-            <div className={wide}>
-              <label className={label} htmlFor="addr2">
-                {text.address.addr2.label}
-              </label>
-              <input
-                className={control}
+            {field("addr1", "text", "address-line1", true)}
+            <FormField id="addr2" label={text.address.addr2.label} wide>
+              <ShopInput
                 type="text"
                 id="addr2"
+                autoComplete="address-line2"
                 placeholder={text.address.addr2.placeholder}
                 value={address.values.addr2}
                 onChange={(event) => address.update("addr2", event.target.value)}
               />
-            </div>
-            {field("tel", "tel")}
-            {field("email", "email")}
-          </div>
+            </FormField>
+            {field("tel", "tel", "tel")}
+            {field("email", "email", "email")}
+          </FieldGrid>
           {user && (
-            <label className={agree}>
-              <input
-                className={agreeInput}
-                type="checkbox"
-                checked={form.saveAddress}
-                onChange={(event) => form.setSaveAddress(event.target.checked)}
-              />
+            <AgreeCheck id="save-address" checked={form.saveAddress} onChange={form.setSaveAddress}>
               {text.address.save}
-            </label>
+            </AgreeCheck>
           )}
-        </fieldset>
+        </CheckoutSection>
       )}
-      <div className={nav}>
-        <Link className={back} to={paths.cart}>
-          {text.address.backToCart}
-        </Link>
-        <button type="button" className={next} onClick={form.next}>
-          {text.address.next}
-        </button>
-      </div>
+      <StepNav
+        back={{ label: text.address.backToCart, to: paths.cart }}
+        next={text.address.next}
+        onNext={form.next}
+      />
     </section>
   );
 }

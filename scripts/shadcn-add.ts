@@ -30,9 +30,29 @@ config.aliases = {
   hooks: `${alias}/hooks`,
 };
 
+const pinDependencies = () => {
+  const manifestPath = resolve(root, "package.json");
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  let changed = false;
+  for (const group of ["dependencies", "devDependencies"]) {
+    for (const [name, range] of Object.entries<string>(manifest[group] ?? {})) {
+      if (!/^[\^~]/.test(range)) continue;
+      const installed = JSON.parse(
+        readFileSync(resolve(root, "node_modules", name, "package.json"), "utf8"),
+      ).version;
+      manifest[group][name] = installed;
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+  execFileSync("npm", ["install"], { cwd: root, stdio: "inherit" });
+};
+
 writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
 try {
   execFileSync("npx", ["shadcn@4.24.1", "add", "--yes", ...parts], { cwd: root, stdio: "inherit" });
 } finally {
   writeFileSync(configPath, original);
 }
+pinDependencies();

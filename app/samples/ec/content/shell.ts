@@ -1,11 +1,11 @@
 import { categories } from "./catalog";
-import { paths } from "./paths";
+import { newArrivals, paths } from "./paths";
 
 export const shell = {
   nav: [
-    { to: paths.list("new=1"), label: "New Arrivals" },
+    { to: paths.list(newArrivals), label: "New Arrivals" },
     ...categories.map((category) => ({
-      to: paths.list(`cat=${category.id}`),
+      to: paths.list(category.id),
       label: category.name,
     })),
     { to: paths.looks, label: "Lookbook" },

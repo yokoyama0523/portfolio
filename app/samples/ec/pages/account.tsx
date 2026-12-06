@@ -3,16 +3,18 @@ import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react
 import { AddressBook } from "../account/AddressBook";
 import { AuthForms } from "../account/AuthForms";
 import { OrderHistory } from "../account/OrderHistory";
+import { PanelHeading } from "../account/PanelHeading";
 import { ProfileForm } from "../account/ProfileForm";
-import { heading } from "../account/ui";
 import { WishList } from "../account/WishList";
 import { Breadcrumb } from "../components/Breadcrumb";
 import { Header } from "../components/Header";
+import { PageTitle } from "../components/PageTitle";
+import { PlainButton } from "../components/PlainButton";
+import { Wrap } from "../components/Wrap";
 import { accountPage as text } from "../content/account";
 import { paths } from "../content/paths";
 import { pageMeta } from "../lib/meta";
 import { useShop } from "../store/ShopContext";
-import { title as titleClass, wrap } from "../ui";
 import type { Route } from "./+types/account";
 
 const tabLink =
@@ -58,52 +60,54 @@ export default function EcAccount({ params }: Route.ComponentProps) {
   return (
     <>
       <Header />
-      <main className={`${wrap} pb-foot`}>
-        <Breadcrumb items={[{ label: user ? text.memberCrumb : text.guestCrumb }]} />
-        <h1 className={titleClass}>{loaded ? title : text.guestTitle}</h1>
-        {loaded && !user && (
-          <AuthForms
-            onDone={afterLogin}
-            emailRef={(element) => {
-              registerEmail.current = element;
-            }}
-          />
-        )}
-        {user && (
-          <div className="mt-3 grid grid-cols-side items-start gap-lay-wide max-md:grid-cols-one">
-            <nav
-              className="max-md:flex max-md:flex-wrap max-md:gap-1.5"
-              aria-label={text.menuLabel}
-            >
-              {text.tabs.map((item) => (
-                <Link
-                  key={item.id}
-                  className={tabLink}
-                  to={tabPath(item.id)}
-                  aria-current={item.id === tab ? "page" : undefined}
-                >
-                  {item.label}
-                </Link>
-              ))}
-              <button
-                type="button"
-                className="mt-4 block py-2.5 text-12 text-mute max-md:mt-0 max-md:px-3 max-md:py-1.5"
-                onClick={logout}
+      <main className="pb-foot">
+        <Wrap>
+          <Breadcrumb items={[{ label: user ? text.memberCrumb : text.guestCrumb }]} />
+          <PageTitle>{loaded ? title : text.guestTitle}</PageTitle>
+          {loaded && !user && (
+            <AuthForms
+              onDone={afterLogin}
+              emailRef={(element) => {
+                registerEmail.current = element;
+              }}
+            />
+          )}
+          {user && (
+            <div className="mt-3 grid grid-cols-side items-start gap-lay-wide max-md:grid-cols-one">
+              <nav
+                className="max-md:flex max-md:flex-wrap max-md:gap-1.5"
+                aria-label={text.menuLabel}
               >
-                {text.logout}
-              </button>
-            </nav>
-            <div>
-              <section>
-                <h2 className={heading}>{current.label}</h2>
-                {tab === "orders" && <OrderHistory email={user.email} />}
-                {tab === "addr" && <AddressBook user={user} />}
-                {tab === "wish" && <WishList />}
-                {tab === "profile" && <ProfileForm key={user.email} user={user} />}
-              </section>
+                {text.tabs.map((item) => (
+                  <Link
+                    key={item.id}
+                    className={tabLink}
+                    to={tabPath(item.id)}
+                    aria-current={item.id === tab ? "page" : undefined}
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <PlainButton
+                  type="button"
+                  className="mt-4 flex py-2.5 text-12 text-mute max-md:mt-0 max-md:px-3 max-md:py-1.5"
+                  onClick={logout}
+                >
+                  {text.logout}
+                </PlainButton>
+              </nav>
+              <div>
+                <section>
+                  <PanelHeading>{current.label}</PanelHeading>
+                  {tab === "orders" && <OrderHistory email={user.email} />}
+                  {tab === "addr" && <AddressBook user={user} />}
+                  {tab === "wish" && <WishList />}
+                  {tab === "profile" && <ProfileForm key={user.email} user={user} />}
+                </section>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </Wrap>
       </main>
     </>
   );
