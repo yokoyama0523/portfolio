@@ -1,7 +1,7 @@
 import { clinic } from "../content/clinic";
 import { type NewsPost, seedNews } from "../content/posts";
 import { startOfToday, ymd } from "../lib/dates";
-import { useClinic } from "./store";
+import { useClinic } from "./clinic";
 
 export type NewsState = "live" | "scheduled" | "draft";
 

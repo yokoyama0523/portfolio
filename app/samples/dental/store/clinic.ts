@@ -45,6 +45,8 @@ type State = {
   signedIn: boolean;
 };
 
+export type ClinicData = Pick<State, "reservations" | "settings">;
+
 const PREFIX = "madobe_v2_";
 
 const am = { open: true, start: "9:30", end: "13:00" };

@@ -1,4 +1,4 @@
-import { defaultSettings, type Part, type Session, type Settings, useClinic } from "./store";
+import { defaultSettings, type Part, type Session, type Settings, useClinic } from "./clinic";
 
 export type Mark = "open" | "other" | "closed";
 
