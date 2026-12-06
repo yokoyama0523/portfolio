@@ -141,7 +141,6 @@
   }
 }
 
-@custom-variant bad (&[aria-invalid="true"]);
 @custom-variant dark (&:is(.dark *));
 @custom-variant on (&[data-state="on"]);
 @custom-variant legend (&[data-variant="legend"]);

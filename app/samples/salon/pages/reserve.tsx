@@ -9,7 +9,6 @@ import { DonePane } from "../reserve/DonePane";
 import { Header } from "../reserve/Header";
 import { MenuPane } from "../reserve/MenuPane";
 import { StylistPane } from "../reserve/StylistPane";
-import { step, steps } from "../reserve/ui";
 import { STEP, useReserveForm } from "../reserve/useReserveForm";
 
 export const meta = () => pageMeta(reserve.meta);
@@ -36,13 +35,7 @@ export default function SalonReserve() {
           {reserve.title}
         </h1>
         <p className="mb-7.5 text-mute">{reserve.lead}</p>
-        <StepIndicator
-          labels={reserve.steps}
-          step={form.step}
-          format={reserve.stepLabel}
-          className={steps}
-          itemClassName={step}
-        />
+        <StepIndicator labels={reserve.steps} step={form.step} format={reserve.stepLabel} />
         <form noValidate onSubmit={form.submit}>
           <Pane form={form} />
         </form>

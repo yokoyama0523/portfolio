@@ -1,34 +1,25 @@
-export type StepState = "on" | "past" | undefined;
+import { cn } from "../../lib/utils";
 
 type Props = {
   labels: readonly string[];
   step: number;
-  format?: (n: number, label: string) => string;
-  pastClass?: string;
-  className?: string;
-  itemClassName?: (state: StepState) => string | undefined;
+  format: (n: number, label: string) => string;
 };
 
-const numbered = (n: number, label: string) => `${n}　${label}`;
-
-export function StepIndicator({
-  labels,
-  step,
-  format = numbered,
-  pastClass = "past",
-  className = "steps",
-  itemClassName = (state) => (state === "past" ? pastClass : state),
-}: Props) {
+export function StepIndicator({ labels, step, format }: Props) {
   return (
-    <ol className={className}>
+    <ol className="mb-9 flex gap-4.5 font-en text-16 text-mute max-sm:gap-3 max-sm:text-14">
       {labels.map((label, i) => {
         const n = i + 1;
-        const state: StepState = n === step ? "on" : n < step ? "past" : undefined;
         return (
           <li
             key={label}
-            className={itemClassName(state)}
             aria-current={n === step ? "step" : undefined}
+            className={cn(
+              "border-b border-transparent pb-1.5",
+              n <= step && "text-ink",
+              n === step && "border-ink",
+            )}
           >
             {format(n, label)}
           </li>
