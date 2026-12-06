@@ -1,14 +1,17 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
-import { addDays, ymd } from "~/samples/shared/dates";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
-import { isCvc, isEmail, isFilled, isPhone, isZip } from "~/samples/shared/validation";
+import { useStepper } from "../components/form/useStepper";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
+import { useFields } from "../hooks/useFields";
+import { addDays, ymd } from "../lib/dates";
+import { isCvc, isEmail, isFilled, isPhone, isZip } from "../lib/validation";
+import { type CouponProblem, checkCoupon } from "../store/coupons";
+import { useOffice } from "../store/office/OfficeContext";
 import { priceOf, productById } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
-import type { Address, Order, Payment } from "../store/types";
+import { earliestArrival } from "../store/shipping";
+import type { Address, Coupon, Order, Payment } from "../store/types";
 
 export const STEP = { address: 1, delivery: 2, payment: 3, confirm: 4, done: 5 } as const;
 
@@ -16,13 +19,9 @@ const isCardDigits = (value: string) => /^\d{14,16}$/.test(value.replace(/[\s-]/
 const isHolder = (value: string) => value.trim().length > 1;
 const isMonthYear = (value: string) => /^(0[1-9]|1[0-2])\/\d{2}$/.test(value.trim());
 
-const fastestDate = (now: Date) => {
-  const { beforeCutoff, afterCutoff } = text.delivery.leadDays;
-  return addDays(now, now.getHours() < text.delivery.cutoffHour ? beforeCutoff : afterCutoff);
-};
-
 export function useCheckout() {
   const shop = useShop();
+  const office = useOffice();
   const navigate = useNavigate();
   const { step, go } = useStepper();
   const user = shop.auth.user;
@@ -30,12 +29,17 @@ export function useCheckout() {
   const [saveAddress, setSaveAddress] = useState(true);
   const [dateMode, setDateMode] = useState<"none" | "pick">("none");
   const [pickedDate, setPickedDate] = useState("");
-  const [time, setTime] = useState(text.delivery.times[0]);
+  const [time, setTime] = useState(text.delivery.none);
   const [gift, setGift] = useState(false);
   const [pay, setPay] = useState<Payment>("card");
   const [agree, setAgree] = useState(false);
-  const [fastest, setFastest] = useState<Date | null>(null);
+  const [now, setNow] = useState<Date | null>(null);
   const [placed, setPlaced] = useState<Order | null>(null);
+  const [couponCode, setCouponCode] = useState("");
+  const [couponProblem, setCouponProblem] = useState<{
+    problem: CouponProblem;
+    coupon: Coupon | null;
+  } | null>(null);
   const address = useFields(
     { name: "", kana: "", zip: "", pref: "", addr1: "", addr2: "", tel: "", email: "" },
     {
@@ -53,11 +57,7 @@ export function useCheckout() {
     { cno: isCardDigits, cname: isHolder, cexp: isMonthYear, ccvc: isCvc },
   );
 
-  useEffect(() => {
-    const date = fastestDate(new Date());
-    setFastest(date);
-    setPickedDate(ymd(addDays(date, 1)));
-  }, []);
+  useEffect(() => setNow(new Date()), []);
 
   useEffect(() => {
     if (shop.loaded && !placed && shop.cart.lines.length === 0)
@@ -82,9 +82,51 @@ export function useCheckout() {
 
   const savedAddress =
     savedChoice === "new" || !user ? null : (user.addresses[Number(savedChoice)] ?? null);
-  const options = { pay, gift };
-  const totals = shop.cart.totals(options);
+  const dest = savedAddress ?? { pref: address.values.pref, zip: address.values.zip };
   const email = user ? user.email : address.values.email.trim();
+  const couponCheck = (code: string) =>
+    checkCoupon(code, {
+      coupons: office.data?.coupons ?? [],
+      orders: shop.orders.all,
+      email,
+      member: user !== null,
+      lines: shop.cart.lines,
+      now: now ?? new Date(),
+    });
+  const couponState = couponCode ? couponCheck(couponCode) : null;
+  const coupon = couponState && couponState.problem === null ? couponState.coupon : null;
+  const applyCoupon = (code: string) => {
+    const result = couponCheck(code);
+    if (result.problem === null) {
+      setCouponCode(result.coupon.code);
+      setCouponProblem(null);
+    } else {
+      setCouponCode("");
+      setCouponProblem({ problem: result.problem, coupon: result.coupon });
+    }
+  };
+  const removeCoupon = () => {
+    setCouponCode("");
+    setCouponProblem(null);
+  };
+  const totals = shop.cart.totals({ pay, gift, dest, coupon });
+  const quote = totals.quote;
+  const settings = shop.settings;
+  const fastest = now && quote ? earliestArrival(settings, now, quote) : null;
+  const dates = fastest
+    ? Array.from({ length: settings.pickDays }, (_, i) => ymd(addDays(fastest, i)))
+    : [];
+  const canPick = quote !== null && quote.island === null;
+  const date = dates.includes(pickedDate) ? pickedDate : (dates[0] ?? "");
+  const times = [text.delivery.none, ...settings.slots];
+  const methods = text.payment.methods.filter((method) =>
+    settings.methods.includes(method.value as Payment),
+  );
+  const payable = settings.methods.includes(pay) && (pay === "card" || !totals.overLimit);
+
+  useEffect(() => {
+    if (!payable) setPay("card");
+  }, [payable]);
 
   const currentAddress = (): Address => {
     if (savedAddress) return { ...savedAddress };
@@ -102,13 +144,14 @@ export function useCheckout() {
 
   const next = () => {
     if (step === STEP.address && !savedAddress && !address.validate()) return;
+    if (step === STEP.payment && !payable) return;
     if (step === STEP.payment && pay === "card" && !card.validate()) return;
     go(step + 1);
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (!agree) return;
+    if (!agree || !payable) return;
     const chosen = currentAddress();
     const { kana: _kana, main: _main, ...addr } = chosen;
     const order = shop.orders.place({
@@ -117,14 +160,18 @@ export function useCheckout() {
       items: shop.cart.lines.map((line) => ({ ...line, price: priceOf(productById[line.id]) })),
       sub: totals.sub,
       discount: totals.discount,
-      coupon: totals.code,
+      coupon: coupon?.code ?? "",
       ship: totals.ship,
       cod: totals.cod,
       gift: totals.gift,
+      giftWrap: gift,
       total: totals.total,
       pay,
       addr,
-      delivery: { date: dateMode === "pick" ? pickedDate : text.delivery.none, time },
+      delivery: {
+        date: canPick && dateMode === "pick" ? date : text.delivery.none,
+        time: canPick ? time : text.delivery.none,
+      },
       tracking: "",
     });
     if (user && !savedAddress && saveAddress) {
@@ -149,8 +196,11 @@ export function useCheckout() {
     address,
     dateMode,
     setDateMode,
-    pickedDate,
+    pickedDate: date,
     setPickedDate,
+    dates,
+    canPick,
+    times,
     time,
     setTime,
     gift,
@@ -161,7 +211,15 @@ export function useCheckout() {
     agree,
     setAgree,
     fastest,
+    quote,
+    payable,
+    settings,
+    methods,
     totals,
+    coupon,
+    couponProblem: couponState?.problem ? couponState : couponProblem,
+    applyCoupon,
+    removeCoupon,
     email,
     currentAddress,
     placed,

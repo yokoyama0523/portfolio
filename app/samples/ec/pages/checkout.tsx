@@ -1,19 +1,18 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
 import { AddressPane } from "../checkout/AddressPane";
 import { ConfirmPane } from "../checkout/ConfirmPane";
 import { DeliveryPane } from "../checkout/DeliveryPane";
 import { DonePane } from "../checkout/DonePane";
 import { PaymentPane } from "../checkout/PaymentPane";
 import { Summary } from "../checkout/Summary";
-import { step as stepItem, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
-import { Footer } from "../components/Footer";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { Header } from "../components/Header";
+import { PageTitle } from "../components/PageTitle";
+import { Wrap } from "../components/Wrap";
 import { checkoutPage as text } from "../content/checkout";
-import { title, wrap } from "../ui";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("ec", text.meta);
+export const meta = () => pageMeta(text.meta);
 
 const panes = {
   [STEP.address]: AddressPane,
@@ -28,31 +27,26 @@ export default function EcCheckout() {
   return (
     <>
       <Header minimal />
-      <main className={wrap}>
-        {form.placed ? (
-          <DonePane order={form.placed} form={form} />
-        ) : (
-          <>
-            <h1 className={title}>{text.title}</h1>
-            <div className="mt-3 grid grid-cols-checkout items-start gap-lay max-md:grid-cols-one">
-              <div>
-                <StepIndicator
-                  labels={text.steps}
-                  step={form.step}
-                  format={text.stepLabel}
-                  className={steps}
-                  itemClassName={stepItem}
-                />
-                <form onSubmit={form.submit} noValidate>
-                  <Pane form={form} />
-                </form>
+      <main className="pb-foot">
+        <Wrap>
+          {form.placed ? (
+            <DonePane order={form.placed} form={form} />
+          ) : (
+            <>
+              <PageTitle>{text.title}</PageTitle>
+              <div className="mt-3 grid grid-cols-checkout items-start gap-lay max-md:grid-cols-one">
+                <div>
+                  <StepIndicator labels={text.steps} step={form.step} format={text.stepLabel} />
+                  <form onSubmit={form.submit} noValidate>
+                    <Pane form={form} />
+                  </form>
+                </div>
+                <Summary form={form} />
               </div>
-              <Summary form={form} />
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </Wrap>
       </main>
-      <Footer />
     </>
   );
 }

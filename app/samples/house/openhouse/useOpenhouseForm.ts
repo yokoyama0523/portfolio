@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { receiptSerial } from "~/samples/shared/dates";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
-import { isEmail, isFilled, isKana, isPhone } from "~/samples/shared/validation";
+import { useFields } from "../components/form/useFields";
+import { useStepper } from "../components/form/useStepper";
 import { openhouse } from "../content/openhouse";
+import { receiptSerial } from "../lib/dates";
+import { isEmail, isFilled, isKana, isPhone } from "../lib/validation";
 
 export const STEP = { schedule: 1, family: 2, contact: 3, confirm: 4, done: 5 } as const;
 
@@ -41,11 +41,6 @@ export function useOpenhouseForm() {
   );
   const [receipt, setReceipt] = useState("");
 
-  const toggleInterest = (value: string) =>
-    setInterests((current) =>
-      current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
-    );
-
   const leaveContact = () => {
     if (fields.validate()) go(STEP.confirm);
   };
@@ -69,7 +64,7 @@ export function useOpenhouseForm() {
     stage,
     setStage,
     interests,
-    toggleInterest,
+    setInterests,
     access,
     setAccess,
     fields,

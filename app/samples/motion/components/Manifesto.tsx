@@ -1,9 +1,8 @@
 import { useGSAP } from "@gsap/react";
 import { useRef, useState } from "react";
-import { cx } from "~/samples/shared/cx";
 import { ScrollTrigger } from "../animation";
 import { studio } from "../content/studio";
-import { serif } from "../ui";
+import { cx } from "../lib/cx";
 
 const words = studio.manifesto;
 const LEAD = 1.15;
@@ -43,7 +42,11 @@ export function Manifesto({ animate }: { animate: boolean }) {
                   i < lit ? "opacity-100" : "opacity-12",
                 )}
               >
-                {word.italic ? <i className={serif}>{word.text}</i> : word.text}
+                {word.italic ? (
+                  <i className="font-serif font-normal italic">{word.text}</i>
+                ) : (
+                  word.text
+                )}
               </span>
             </span>
           ))}

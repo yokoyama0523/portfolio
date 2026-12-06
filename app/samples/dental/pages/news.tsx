@@ -1,49 +1,54 @@
 import { useRef } from "react";
-import { Link, useSearchParams } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useHydrated } from "~/samples/shared/useHydrated";
-import { dotDate, newsPath, usePublicNews } from "../admin/news";
+import { Link, useParams } from "react-router";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { MobileBar } from "../components/MobileBar";
+import { NewsPager } from "../components/NewsPager";
 import { NewsTag } from "../components/NewsTag";
 import { PageHead } from "../components/PageHead";
-import { pageList } from "../components/pageList";
 import { ReserveTab } from "../components/ReserveTab";
-import { stamp } from "../components/ui";
-import { clinic } from "../content/clinic";
+import { Stamp } from "../components/Stamp";
+import { clinic, newsSlug } from "../content/clinic";
 import { newsPage as page } from "../content/news";
 import { type NewsCategory, newsCategories, newsCategorySlugs } from "../content/posts";
+import { pageMeta } from "../lib/meta";
+import { cn } from "../lib/utils";
+import { dotDate, newsPath, usePublicNews } from "../store/news";
 
-export const meta = () => sampleMeta("dental", page.meta);
+type Params = { cat?: string; page?: string };
 
-const pagerItem =
-  "inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-4 text-14 tabular-nums";
-const pagerLink = (active: boolean) =>
-  cx(pagerItem, active ? "border-ink bg-ink text-white" : "border-line bg-paper hover:border-sky");
-const pagerOff = `${pagerItem} border-line bg-paper opacity-40`;
+const categoryOf = (slug?: string) =>
+  newsCategories.find((item) => newsCategorySlugs[item] === slug) ?? null;
 
-const search = (category: NewsCategory | null, n: number) => {
-  const query = new URLSearchParams();
-  if (category) query.set("c", newsCategorySlugs[category]);
-  if (n > 1) query.set("page", String(n));
-  const value = query.toString();
-  return { pathname: clinic.paths.news, search: value ? `?${value}` : "" };
+const pageOf = (value?: string) => {
+  const n = Number(value ?? "1");
+  return Number.isInteger(n) && n >= 1 ? n : 1;
 };
+
+export const meta = ({ params }: { params: Params }) => {
+  const category = categoryOf(params.cat);
+  const n = pageOf(params.page);
+  if (!category && n === 1) return pageMeta(page.meta);
+  return pageMeta({
+    ...page.meta,
+    title: `${page.pageTitle(category ?? "", n)}｜${clinic.name}`,
+    slug: newsSlug(params.cat && category ? params.cat : "", n),
+  });
+};
+
+const listPath = (category: NewsCategory | null, n: number) =>
+  clinic.paths.newsList(category ? newsCategorySlugs[category] : "", n);
 
 export default function DentalNews() {
   const { posts } = usePublicNews();
-  const hydrated = useHydrated();
-  const [params] = useSearchParams();
+  const params = useParams<Params>();
   const listRef = useRef<HTMLDivElement>(null);
 
-  const slug = hydrated ? params.get("c") : null;
-  const category = newsCategories.find((c) => newsCategorySlugs[c] === slug) ?? null;
+  const category = categoryOf(params.cat);
   const filtered = category ? posts.filter((post) => post.category === category) : posts;
   const last = Math.max(1, Math.ceil(filtered.length / page.pageSize));
-  const asked = hydrated ? Number(params.get("page") ?? "1") : 1;
-  const current = Number.isInteger(asked) && asked >= 1 && asked <= last ? asked : 1;
+  const asked = pageOf(params.page);
+  const current = asked <= last ? asked : 1;
   const shown = filtered.slice((current - 1) * page.pageSize, current * page.pageSize);
 
   const move = () => {
@@ -73,11 +78,11 @@ export default function DentalNews() {
               return (
                 <Link
                   key={tab.label}
-                  to={search(tab.value, 1)}
+                  to={listPath(tab.value, 1)}
                   preventScrollReset
                   onClick={move}
                   aria-current={active ? "page" : undefined}
-                  className={cx(
+                  className={cn(
                     "inline-flex min-h-10 items-center rounded-pill border px-5 text-14 tracking-8 max-md:min-h-9.5 max-md:shrink-0 max-md:grow max-md:basis-auto max-md:justify-center max-md:px-2.5 max-md:text-13 max-md:tracking-4",
                     active
                       ? "border-ink bg-ink text-white"
@@ -99,9 +104,7 @@ export default function DentalNews() {
                     className="group grid grid-cols-news-list items-center gap-5 py-6 pr-1.5 text-15 leading-note after:size-2 after:rotate-45 after:border-t-hair after:border-r-hair after:border-ink-2 after:transition-transform hover:after:translate-x-0.75 hover:after:border-ink max-md:grid-cols-news-list-md max-md:gap-x-3.5 max-md:gap-y-2 max-md:py-5 max-md:pr-1 max-md:after:col-start-3 max-md:after:row-span-2 max-md:after:row-start-1"
                     to={newsPath(post.id)}
                   >
-                    <time className={stamp} dateTime={post.date}>
-                      {dotDate(post.date)}
-                    </time>
+                    <Stamp dateTime={post.date}>{dotDate(post.date)}</Stamp>
                     <NewsTag
                       category={post.category}
                       className="max-md:col-start-2 max-md:row-start-1 max-md:justify-self-start"
@@ -114,60 +117,13 @@ export default function DentalNews() {
               ))}
             </ul>
           )}
-          {last > 1 && (
-            <nav
-              className="mt-10 flex flex-wrap items-center justify-center gap-2"
-              aria-label={page.pager.label}
-            >
-              {current > 1 ? (
-                <Link
-                  className={pagerLink(false)}
-                  to={search(category, current - 1)}
-                  preventScrollReset
-                  onClick={move}
-                >
-                  {page.pager.prev}
-                </Link>
-              ) : (
-                <span className={pagerOff} aria-disabled="true">
-                  {page.pager.prev}
-                </span>
-              )}
-              {pageList(current, last).map((n, i) =>
-                n === "gap" ? (
-                  <span key={`gap-${i < 2 ? "a" : "b"}`} className="text-ink-2" aria-hidden="true">
-                    …
-                  </span>
-                ) : (
-                  <Link
-                    key={n}
-                    to={search(category, n)}
-                    preventScrollReset
-                    onClick={move}
-                    className={pagerLink(n === current)}
-                    aria-label={page.pager.page(n)}
-                    aria-current={n === current ? "page" : undefined}
-                  >
-                    {n}
-                  </Link>
-                ),
-              )}
-              {current < last ? (
-                <Link
-                  className={pagerLink(false)}
-                  to={search(category, current + 1)}
-                  preventScrollReset
-                  onClick={move}
-                >
-                  {page.pager.next}
-                </Link>
-              ) : (
-                <span className={pagerOff} aria-disabled="true">
-                  {page.pager.next}
-                </span>
-              )}
-            </nav>
-          )}
+          <NewsPager
+            text={page.pager}
+            current={current}
+            last={last}
+            hrefOf={(n) => listPath(category, n)}
+            onMove={move}
+          />
         </div>
       </main>
       <Footer onHome={false} />

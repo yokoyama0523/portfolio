@@ -92,6 +92,7 @@ export const openhouse = {
     legend: "この内容で申し込みます",
     hint: `場所の地図と駐車場の案内を、確認のメールでお送りします。当日の連絡先は ${builder.tel}（担当：杉浦）。`,
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     submit: "申し込む",
     labels: {
       slot: "日時",

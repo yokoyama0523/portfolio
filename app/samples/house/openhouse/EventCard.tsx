@@ -1,4 +1,4 @@
-import { Img } from "~/samples/shared/Img";
+import { Img } from "../components/Img";
 import { openhouse } from "../content/openhouse";
 
 const { event } = openhouse;

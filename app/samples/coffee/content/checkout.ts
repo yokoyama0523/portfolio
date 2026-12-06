@@ -12,6 +12,16 @@ export const checkout = {
       "次の火曜（焙煎日）から3日以内に発送します。発送したら、追跡番号をメールでお送りします。豆は焙煎から2週間がいちばんおいしい時期です。",
   },
   subscription: {
+    meta: (plan: string) => ({
+      title: `定期便のお申し込み｜${store.name}`,
+      slug: `checkout/subscription/${plan}/`,
+      noindex: true,
+    }),
+    notFound: {
+      title: `定期便が見つかりません｜${store.name}`,
+      text: "この定期便は見つかりませんでした。定期便の種類から選び直してください。",
+      back: "定期便を選ぶ",
+    },
     title: "Subscription",
     lead: "定期便の種類と、お届け先を入力してください。初回は次の火曜に焙煎して、翌日に発送します。",
     submit: "定期便を始める",
@@ -20,7 +30,6 @@ export const checkout = {
       "初回は次の火曜に焙煎し、翌日に発送します。2回目以降は毎月同じ週に。お休みと解約は、メールのリンクからいつでも。",
     legend: "定期便",
     hint: "送料込み。お休み・解約はいつでも、マイページから。",
-    initial: "おまかせの便",
     sideNote: "毎月1回・2種（200g×2）",
     summarySuffix: "（毎月）",
   },
@@ -38,6 +47,7 @@ export const checkout = {
     pref: {
       label: "都道府県",
       placeholder: "選んでください",
+      error: "都道府県を選んでください",
       options: ["北海道", "東京都", "神奈川県", "長野県", "愛知県", "大阪府", "福岡県", "その他"],
     },
     addr: {
@@ -86,6 +96,7 @@ export const checkout = {
   confirm: {
     legend: "この内容で注文します",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     labels: {
       items: "商品",
       address: "お届け先",
@@ -107,6 +118,8 @@ export const checkout = {
     free: "無料",
     fee: "手数料",
     total: "合計",
+    decrease: "減らす",
+    increase: "増やす",
   },
   done: {
     title: "Thank you.",

@@ -1,9 +1,9 @@
-import { samplePath } from "~/samples/catalog";
-import type { ImageAsset } from "~/samples/shared/images";
 import { image } from "../assets";
+import type { ImageAsset } from "../lib/images";
 import { type ItemId, itemData, itemIds } from "./items";
+import { site } from "./site";
 
-const home = samplePath("ceramic");
+const home = site.home;
 
 export const store = {
   name: "土と火",

@@ -1,8 +1,5 @@
-import { useCallback, useState } from "react";
-import { cx } from "~/samples/shared/cx";
-import { sampleMeta } from "~/samples/shared/meta";
-import { Toast } from "~/samples/shared/Toast";
-import { useActiveSection } from "~/samples/shared/useActiveSection";
+import { useState } from "react";
+import { toast } from "sonner";
 import { useCart } from "../cart/CartContext";
 import { Bean } from "../components/home/Bean";
 import { Brew } from "../components/home/Brew";
@@ -14,10 +11,14 @@ import { Subscription } from "../components/home/Subscription";
 import { Visual } from "../components/home/Visual";
 import { home, type Scene, type Tone } from "../content/home";
 import { type ProductId, products } from "../content/store";
+import type { ChromeHandle } from "../lib/chrome";
+import { pageMeta } from "../lib/meta";
+import { useActiveSection } from "../lib/useActiveSection";
+import { cn } from "../lib/utils";
 
-export const meta = () => sampleMeta("coffee", home.meta);
+export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "palt font-jp text-13 leading-loose" };
+export const handle: ChromeHandle = { text: "home" };
 
 const roasts: Record<Tone, string> = {
   r1: "roast-r1",
@@ -42,19 +43,17 @@ export default function CoffeeHome() {
   const { active, refs } = useActiveSection<Scene>(scenes, home.hero.scene, observe);
   const { change } = useCart();
   const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState({ message: "", stamp: 0 });
-  const close = useCallback(() => setOpen(false), []);
 
   const add = (id: ProductId) => {
     change(id, 1);
-    setToast({ message: home.added(products[id].name), stamp: Date.now() });
+    toast(home.added(products[id].name));
   };
 
   return (
     <>
       <Header onOpenCart={() => setOpen(true)} />
       <div
-        className={cx(
+        className={cn(
           "grid min-h-screen grid-cols-page max-md:grid-cols-one max-md:pt-13.5",
           roasts[active.tone],
         )}
@@ -76,12 +75,7 @@ export default function CoffeeHome() {
           <Shop sectionRef={refs[home.shop.id]} />
         </main>
       </div>
-      <Drawer open={open} onClose={close} />
-      <Toast
-        message={toast.message}
-        stamp={toast.stamp}
-        className="pointer-events-none fixed bottom-7 left-1/2 z-42 -translate-x-1/2 translate-y-5 rounded-pill bg-fg px-4.5 py-2.5 text-12 text-white opacity-0 transition-all duration-400 data-on:translate-y-0 data-on:opacity-100 motion-reduce:transition-none"
-      />
+      <Drawer open={open} onOpenChange={setOpen} />
     </>
   );
 }

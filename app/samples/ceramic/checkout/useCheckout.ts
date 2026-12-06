@@ -1,6 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
+import { useCart } from "../cart/CartContext";
+import { useFields } from "../components/form/useFields";
+import { useStepper } from "../components/form/useStepper";
+import { checkout } from "../content/checkout";
+import { store } from "../content/store";
 import {
   isCardNumber,
   isCvc,
@@ -9,10 +12,7 @@ import {
   isFilled,
   isPhone,
   isZip,
-} from "~/samples/shared/validation";
-import { useCart } from "../cart/CartContext";
-import { checkout } from "../content/checkout";
-import { store } from "../content/store";
+} from "../lib/validation";
 
 export const STEP = { delivery: 1, extras: 2, confirm: 3, done: 4 } as const;
 

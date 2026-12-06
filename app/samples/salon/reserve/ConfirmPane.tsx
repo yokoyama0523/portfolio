@@ -1,18 +1,40 @@
-import { jpDate } from "~/samples/shared/dates";
-import { Summary } from "~/samples/shared/form/Summary";
+import { Fragment } from "react";
+import { TextButton } from "../components/TextButton";
 import { reserve } from "../content/reserve";
-import { fieldset, ghost, hint, legend, nav, primary, uaButton } from "./ui";
+import { jpDate } from "../lib/dates";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.confirm;
-const cell = "border-b border-soft-line py-3";
-const summary = {
-  list: "grid grid-cols-sum border-t border-soft-line",
-  term: `${cell} text-11 tracking-16 text-mute`,
-  detail: cell,
-  edit: `${uaButton} ml-2.5 border-b border-soft-line text-10.5 tracking-14 text-mute`,
-};
 const { labels } = text;
+
+type Row = { label: string; value: string; step: number };
+
+function SummaryList({ rows, onEdit }: { rows: Row[]; onEdit: (step: number) => void }) {
+  return (
+    <dl className="grid grid-cols-sum border-t border-soft-line">
+      {rows.map((row) => (
+        <Fragment key={row.label}>
+          <dt className="border-b border-soft-line py-3 text-11 tracking-16 text-mute">
+            {row.label}
+          </dt>
+          <dd className="border-b border-soft-line py-3">
+            {row.value}
+            <TextButton
+              type="button"
+              className="ml-2.5 border-b border-soft-line text-10.5 tracking-14"
+              aria-label={text.editLabel(row.label)}
+              onClick={() => onEdit(row.step)}
+            >
+              {text.edit}
+            </TextButton>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
 export function ConfirmPane({ form }: { form: ReserveForm }) {
   const { values } = form.fields;
@@ -38,19 +60,15 @@ export function ConfirmPane({ form }: { form: ReserveForm }) {
   ];
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
-        <p className={`${hint} mt-3`}>{text.hint}</p>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghost} onClick={() => form.go(STEP.contact)}>
-          {reserve.back}
-        </button>
-        <button type="submit" className={primary}>
-          {text.submit}
-        </button>
-      </div>
+      <ReserveFieldset legend={text.legend}>
+        <SummaryList rows={rows} onEdit={form.go} />
+        <p className="mt-3 mb-3 text-12 text-mute">{text.hint}</p>
+      </ReserveFieldset>
+      <StepNav
+        back={{ label: reserve.back, onClick: () => form.go(STEP.contact) }}
+        next={{ label: text.submit }}
+        submit
+      />
     </section>
   );
 }

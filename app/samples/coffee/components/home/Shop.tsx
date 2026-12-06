@@ -1,16 +1,16 @@
 import { Fragment, type Ref } from "react";
 import { home } from "../../content/home";
 import { store } from "../../content/store";
-import { lead, short, title } from "./ui";
+import { Panel } from "./Panel";
+import { PanelHead } from "./PanelHead";
 
 const { shop } = home;
 
 export function Shop({ sectionRef }: { sectionRef: Ref<HTMLElement> }) {
   return (
-    <section ref={sectionRef} id={shop.id} className={short}>
+    <Panel id={shop.id} sectionRef={sectionRef} size="short">
       <div>
-        <h3 className={title}>{shop.title}</h3>
-        <div className={lead}>{shop.lead}</div>
+        <PanelHead title={shop.title} lead={shop.lead} />
         <dl className="grid max-w-info grid-cols-info gap-x-4 gap-y-0.5 text-12.5">
           {shop.rows.map((row) => (
             <Fragment key={row.term}>
@@ -24,6 +24,6 @@ export function Shop({ sectionRef }: { sectionRef: Ref<HTMLElement> }) {
         <div className="font-en text-15 font-bold text-fg">{store.name}</div>
         <div>{shop.copy}</div>
       </footer>
-    </section>
+    </Panel>
   );
 }

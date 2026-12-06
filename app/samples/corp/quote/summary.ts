@@ -1,6 +1,8 @@
 import { quote } from "../content/quote";
 import { type QuoteForm, STEP } from "./useQuoteForm";
 
+export type SummaryRow = { label: string; value: string; step: number };
+
 const { labels } = quote.confirm;
 const or = (value: string) => value || quote.empty;
 
@@ -21,7 +23,7 @@ const partsSummary = (form: QuoteForm) => {
   return lines.join("\n") || text.asDrawn;
 };
 
-export const summaryRows = (form: QuoteForm) => {
+export const summaryRows = (form: QuoteForm): SummaryRow[] => {
   const { contact } = form;
   const content =
     form.mode === "quote"

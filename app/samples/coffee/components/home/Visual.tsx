@@ -1,8 +1,16 @@
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import { home, type Scene } from "../../content/home";
+import { home, type Level, type Scene } from "../../content/home";
+import { cn } from "../../lib/utils";
+import { Img } from "../Img";
 
-const photoBase = "absolute inset-0 transition-opacity duration-1200 motion-reduce:transition-none";
+const fill: Record<Level, string> = {
+  10: "h-1/10",
+  18: "h-9/50",
+  30: "h-3/10",
+  48: "h-12/25",
+  64: "h-16/25",
+  82: "h-41/50",
+  100: "h-full",
+};
 
 export function Visual({ scene }: { scene: Scene }) {
   return (
@@ -13,7 +21,10 @@ export function Visual({ scene }: { scene: Scene }) {
       {home.photos.map((photo, i) => (
         <div
           key={photo.key}
-          className={cx(photoBase, photo.key === scene.photo ? "opacity-100" : "opacity-0")}
+          className={cn(
+            "absolute inset-0 transition-opacity duration-1200 motion-reduce:transition-none",
+            photo.key === scene.photo ? "opacity-100" : "opacity-0",
+          )}
         >
           <Img image={photo.image} priority={i === 0} className="size-full object-cover" />
         </div>
@@ -21,8 +32,10 @@ export function Visual({ scene }: { scene: Scene }) {
       <div className="absolute bottom-9 left-gut z-2 flex items-end gap-4 text-white">
         <div className="relative h-gauge w-1.5 overflow-hidden bg-track">
           <i
-            className="absolute inset-x-0 bottom-0 bg-roast transition-level duration-900"
-            style={{ height: `${scene.level}%` }}
+            className={cn(
+              "absolute inset-x-0 bottom-0 bg-roast transition-level duration-900",
+              fill[scene.level],
+            )}
           />
         </div>
         <div className="font-en text-11 leading-normal tracking-14">

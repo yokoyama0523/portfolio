@@ -1,15 +1,15 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { PageTitle } from "../components/PageTitle";
+import { Wrap } from "../components/Wrap";
 import { products } from "../content/catalog";
 import { itemPage } from "../content/item";
 import { paths } from "../content/paths";
+import { pageMeta } from "../lib/meta";
 import { productById } from "../store/pricing";
-import { title, wrap } from "../ui";
 
-export const meta = () => sampleMeta("ec", { ...itemPage.legacy, noindex: true });
+export const meta = () => pageMeta({ ...itemPage.legacy, noindex: true });
 
 export default function EcItemIndex() {
   const [params] = useSearchParams();
@@ -24,17 +24,18 @@ export default function EcItemIndex() {
   return (
     <>
       <Header />
-      <main className={wrap}>
-        <h1 className={title}>{itemPage.legacy.lead}</h1>
-        <ul className="mt-3 grid gap-1.5">
-          {products.map((product) => (
-            <li key={product.id}>
-              <Link to={paths.item(product.id)}>{product.name}</Link>
-            </li>
-          ))}
-        </ul>
+      <main className="pb-foot">
+        <Wrap>
+          <PageTitle>{itemPage.legacy.lead}</PageTitle>
+          <ul className="mt-3 grid gap-1.5">
+            {products.map((product) => (
+              <li key={product.id}>
+                <Link to={paths.item(product.id)}>{product.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </Wrap>
       </main>
-      <Footer />
     </>
   );
 }

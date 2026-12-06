@@ -2,10 +2,12 @@ import { Link } from "react-router";
 import { footer } from "../content/chrome";
 import { clinic, reserveLabel } from "../content/clinic";
 import { Address } from "./Address";
-import { HoursNotes, HoursTable } from "./HoursTable";
+import { HoursNotes } from "./HoursNotes";
+import { HoursTable } from "./HoursTable";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
-import { btn, telNote, telNumber } from "./ui";
+import { PillButton } from "./PillButton";
+import { TelLink } from "./TelLink";
 
 const aboutText = "mt-5 text-13 leading-body";
 
@@ -21,14 +23,11 @@ export function Footer({ onHome }: { onHome: boolean }) {
             {clinic.station}
           </p>
           <p className={`${aboutText} text-ink`}>
-            <small className={telNote}>{footer.telLabel}</small>
-            <a className={`${telNumber} text-22`} href={clinic.telHref}>
-              {clinic.tel}
-            </a>
+            <TelLink label={footer.telLabel} className="text-22" />
           </p>
-          <Link className={`${btn()} mt-5.5`} to={clinic.paths.reserve}>
-            {reserveLabel}
-          </Link>
+          <PillButton asChild className="mt-5.5">
+            <Link to={clinic.paths.reserve}>{reserveLabel}</Link>
+          </PillButton>
         </div>
         <div>
           <HoursTable caption={footer.hoursTitle} className="text-13" />

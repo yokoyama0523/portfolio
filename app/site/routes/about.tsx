@@ -4,10 +4,12 @@ import { site } from "~/config";
 import { absoluteUrl } from "~/shared/meta";
 import { Breadcrumb } from "~/site/components/Breadcrumb";
 import { CtaPanels } from "~/site/components/CtaPanels";
+import { FadeUp } from "~/site/components/FadeUp";
 import { Lines } from "~/site/components/Lines";
-import { fadeUpClass, RiseText, ScrubLetters } from "~/site/components/MotionText";
 import { PillButton } from "~/site/components/PillButton";
+import { RiseText } from "~/site/components/RiseText";
 import { SakuraPetals } from "~/site/components/SakuraMark";
+import { ScrubLetters } from "~/site/components/ScrubLetters";
 import { aboutPageCopy as text } from "~/site/data/aboutPage";
 import { cases } from "~/site/data/cases";
 import { about, links } from "~/site/data/copy";
@@ -17,7 +19,7 @@ import { breadcrumb, ids, pageMeta } from "~/site/seo";
 const PHOTO = { width: 1600, height: 1067 };
 const ACTIVE_BAND = "-40% 0px -55% 0px";
 const sectionNumber = (index: number) => String(index).padStart(2, "0");
-const TITLE_DELAY_S = 0.15;
+const TITLE_DELAY_MS = 150;
 
 const box =
   "scroll-mt-24 ml-6 -mr-5 px-6 md:ml-12 md:-mr-12 md:px-14 lg:ml-0 lg:-mr-bleed lg:pr-bleed-inset";
@@ -163,11 +165,11 @@ export default function About() {
       <section className="relative px-5 pt-36 pb-16 md:px-12 md:pb-24 lg:pt-50 lg:pb-25">
         <div className="mx-auto max-w-content">
           <h1>
-            <span className={`block text-base font-medium tracking-12 text-ink ${fadeUpClass}`}>
+            <FadeUp as="span" className="block text-base font-medium tracking-12 text-ink">
               {text.title.jp}
-            </span>
+            </FadeUp>
             <span className="mt-4 block font-latin text-display-about font-light leading-none -tracking-2 text-ink md:mt-6">
-              <RiseText text={text.title.en} delay={TITLE_DELAY_S} />
+              <RiseText text={text.title.en} delay={TITLE_DELAY_MS} />
             </span>
           </h1>
         </div>
@@ -177,7 +179,7 @@ export default function About() {
           className="pointer-events-none absolute right-13.75 -bottom-8.75 z-10 w-16 text-charcoal md:right-28 md:-bottom-9.5 md:w-24 lg:top-55.75 lg:right-auto lg:bottom-auto lg:left-sakura-x lg:w-50"
           aria-hidden="true"
         >
-          <g className="origin-center animate-bloom [transform-box:fill-box] motion-reduce:animate-none">
+          <g className="origin-center animate-bloom transform-fill motion-reduce:animate-none">
             <g transform="scale(9)">
               <SakuraPetals centerClassName="fill-white" />
             </g>

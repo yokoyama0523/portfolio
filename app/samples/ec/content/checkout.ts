@@ -1,10 +1,9 @@
 import { shop } from "./catalog";
-import { amount } from "./format";
 import { paths } from "./paths";
 
 export const checkoutPage = {
   meta: { title: `ご注文手続き｜${shop.name}`, slug: "checkout/", noindex: true },
-  title: "ご注文手続き",
+  title: "Checkout",
   steps: ["お届け先", "配送", "お支払い", "確認"],
   stepLabel: (n: number, label: string) => `${n}. ${label}`,
   back: "戻る",
@@ -40,7 +39,7 @@ export const checkoutPage = {
       error: "メールアドレスを確認してください",
     },
     save: "このお届け先を登録する",
-    backToCart: "カートに戻る",
+    backToCart: "ショッピングバッグに戻る",
     next: "配送方法へ",
   },
   delivery: {
@@ -49,32 +48,35 @@ export const checkoutPage = {
     fastestNote: (month: number, day: number) => `${month}月${day}日ごろお届け`,
     pick: "日にちを指定",
     pickLabel: "お届け日",
-    pickDays: 7,
-    cutoffHour: 15,
-    leadDays: { beforeCutoff: 1, afterCutoff: 2 },
+    zone: (zone: string, island: string | null, fee: string) =>
+      `${island ?? zone}へのお届け　送料 ${fee}`,
+    island: (name: string) =>
+      `${name}へのお届けは、日にちと時間帯を指定できません。船便のため、到着まで通常より日数がかかります。`,
     timeLegend: "お届け時間帯",
-    times: ["指定なし", "午前中", "14〜16時", "16〜18時", "18〜20時", "19〜21時"],
-    giftLegend: "ギフト包装",
-    gift: `ギフト包装する（＋${amount(shop.giftFee)}）`,
-    giftNote: "ASAGIの包装紙とリボンで包みます。金額のわかるものは入れません。",
+    giftLegend: "ギフトパッケージ",
+    gift: (fee: string) => `ギフトパッケージでお包みする（${fee}）`,
+    giftNote:
+      "黒のボックスにアイボリーのリボンをかけてお届けします。金額のわかるものは同封しません。",
     next: "お支払いへ",
     none: "指定なし",
+    when: (date: string | null, time: string | null) =>
+      date || time ? `${date ?? "日付指定なし"}　${time ?? "時間帯指定なし"}` : "日時指定なし",
   },
   payment: {
     legend: "お支払い方法",
     methods: [
-      { value: "card", title: "クレジットカード", note: "VISA / Master / JCB / AMEX　一括払い" },
-      {
-        value: "cvs",
-        title: "コンビニ払い",
-        note: "注文後にお支払い番号をメールします。3日以内にお支払いください",
-      },
-      {
-        value: "cod",
-        title: "代金引換",
-        note: `手数料 ${amount(shop.codFee)}。配達時に現金でお支払い`,
-      },
+      { value: "card", title: "クレジットカード" },
+      { value: "cvs", title: "コンビニ払い" },
+      { value: "cod", title: "代金引換" },
     ],
+    notes: {
+      card: (brands: string[]) => `${brands.join("・")}　一括払い`,
+      cvs: (days: number) =>
+        `注文後にお支払い番号をメールします。${days}日以内にお支払いください。入金を確認してから発送します`,
+      cod: () => "配達時に現金でお支払いください",
+    },
+    codNote: (fee: string) => `代引手数料 ${fee}（税込）。配達時に現金でお支払いください`,
+    overLimit: (limit: string) => `お支払い合計が${limit}を超えるため、ご利用いただけません`,
     cardLegend: "カード情報",
     cno: {
       label: "カード番号",
@@ -94,7 +96,7 @@ export const checkoutPage = {
     payment: "お支払い",
     total: "合計",
     edit: "変更",
-    giftLine: "ギフト包装あり",
+    giftLine: "ギフトパッケージあり",
     payNames: {
       card: (last4: string) => `クレジットカード（下4桁 ${last4}）`,
       cvs: "コンビニ払い",
@@ -107,12 +109,32 @@ export const checkoutPage = {
   summary: {
     title: (count: number) => `ご注文内容（${count}点）`,
     subtotal: "小計",
-    coupon: (code: string) => `クーポン ${code}`,
     shipping: "送料",
+    shipTo: (zone: string, island: string | null) =>
+      island ? `${island}へ（離島中継料を含む）` : `${zone}へ`,
+    shipLater: "お届け先の入力後に表示",
     free: "無料",
     cod: "代引手数料",
-    gift: "ギフト包装",
+    gift: "ギフトパッケージ",
+    discount: (code: string) => `割引（${code}）`,
     total: "合計（税込）",
+  },
+  coupon: {
+    label: "クーポンコード",
+    placeholder: "コードを入力",
+    apply: "使う",
+    remove: "取り消す",
+    applied: (name: string) => `「${name}」を使っています。`,
+    problems: {
+      unknown: "このコードは見つかりませんでした。入力したコードをご確認ください。",
+      period: "このコードは使える期間ではありません。",
+      usedUp: "このコードは配布数の上限に達したため、使えなくなりました。",
+      once: "このコードは、おひとりさま1回までです。すでに使われています。",
+      members: "このコードは会員の方だけが使えます。ログインしてからお使いください。",
+      minimum: (amount: string) => `このコードは、商品の合計が${amount}以上のときに使えます。`,
+      target: (category: string) =>
+        `このコードは${category}の商品に使えます。対象の商品がカートにありません。`,
+    },
   },
   done: {
     title: "ご注文ありがとうございます",
@@ -122,7 +144,8 @@ export const checkoutPage = {
     payment: "お支払い",
     payMessages: {
       card: () => "クレジットカード（決済済み）",
-      cvs: () => "コンビニ払い：お支払い番号をメールしました。3日以内にお支払いください。",
+      cvs: (_total: string, days: number) =>
+        `コンビニ払い：お支払い番号をメールしました。${days}日以内にお支払いください。`,
       cod: (total: string) => `代金引換：配達時に ${total} を現金でお支払いください。`,
     },
     shipped: "発送のお知らせ",

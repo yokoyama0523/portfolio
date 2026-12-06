@@ -1,13 +1,14 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
-import { h2, sec } from "./ui";
+import { Img } from "../Img";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { people } = home;
 
 export function People() {
   return (
-    <section className={sec} id={people.id}>
-      <h2 className={h2}>{people.title}</h2>
+    <Section id={people.id}>
+      <SectionTitle>{people.title}</SectionTitle>
       <div className="mt-10 grid grid-cols-two gap-people max-lg:grid-cols-one">
         {people.items.map((person) => (
           <figure key={person.name} className="group">
@@ -30,6 +31,6 @@ export function People() {
           </figure>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,7 +1,6 @@
 import { type PointerEvent, useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
-import { serif } from "../ui";
 
 const { contact } = studio;
 const PULL = 0.35;
@@ -28,7 +27,8 @@ export function Contact({ magnetic }: { magnetic: boolean }) {
       id={contact.id}
     >
       <div className="text-big leading-display font-black tracking-n5">
-        {contact.big.before} <i className={`${serif} tracking-n2`}>{contact.big.italic}</i>
+        {contact.big.before}{" "}
+        <i className={`font-serif font-normal italic tracking-n2`}>{contact.big.italic}</i>
       </div>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="font-jp text-13 leading-loose text-ink-2">

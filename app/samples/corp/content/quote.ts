@@ -3,10 +3,11 @@ import { company } from "./company";
 export type Mode = "quote" | "visit";
 
 export const quote = {
-  meta: { title: `図面で見積もる｜${company.legalName}`, slug: "quote/" },
   telLabel: `お電話は${company.hours}`,
   modes: {
     quote: {
+      meta: { title: `図面で見積もる｜${company.legalName}`, slug: "quote/" },
+      path: company.paths.quote,
       tab: "図面で見積もり",
       title: "図面で見積もる",
       lead: "図面と、材質・数量・納期を送ってください。3営業日以内に、担当からお見積もりを返します。",
@@ -17,6 +18,8 @@ export const quote = {
       doneTitle: "見積もりの依頼を受け付けました",
     },
     visit: {
+      meta: { title: `工場見学の申し込み｜${company.legalName}`, slug: "quote/visit/" },
+      path: company.paths.visit,
       tab: "工場見学の申し込み",
       title: "工場見学の申し込み",
       lead: "横浜工場をご案内します。加工の現場と測定室を、技術の担当が90分で。",
@@ -27,6 +30,7 @@ export const quote = {
     },
   },
   steps: ["内容", "会社と連絡先", "確認"],
+  stepLabel: (n: number, label: string) => `${n}　${label}`,
   back: "戻る",
   required: "必須",
   empty: "—",
@@ -38,8 +42,15 @@ export const quote = {
     drop: "ここに図面をドロップ、またはクリックして選ぶ",
     multiple: "複数ファイル可",
     remove: "削除",
+    removeLabel: (name: string) => `${name} を削除`,
+    size: (bytes: number) => `${(bytes / 1024).toFixed(0)} KB`,
     tooLarge: (name: string) => `${name} は50MBを超えています`,
-    missing: "図面が選ばれていません。図面なしで進みますか？",
+    skip: {
+      title: "図面が選ばれていません",
+      text: "図面なしで、会社と連絡先の入力へ進みますか？",
+      confirm: "図面なしで進む",
+      cancel: "図面を選ぶ",
+    },
   },
   parts: {
     legend: "部品の内容",
@@ -125,6 +136,7 @@ export const quote = {
   confirm: {
     legend: "この内容で送ります",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     labels: {
       drawings: "図面",
       parts: "部品",
@@ -159,5 +171,6 @@ export const quote = {
     },
     back: "会社のページへ戻る",
   },
+  modesLabel: "申し込みの種類",
   footer: "このページはポートフォリオ用です。図面や申し込みは実際には送信されません。",
 };

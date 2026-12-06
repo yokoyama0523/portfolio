@@ -1,0 +1,42 @@
+import { createCn } from "cn/config";
+
+export const cn = createCn({
+  extend: {
+    theme: {
+      text: [
+        "xs",
+        "sm",
+        "10",
+        "11",
+        "11.5",
+        "12",
+        "12.5",
+        "13",
+        "13.5",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "20",
+        "22",
+        "24",
+        "26",
+        "28",
+        "36",
+        "40",
+        "smaller",
+        "hero",
+        "fact",
+        "bean",
+        "sub",
+        "h3",
+      ],
+      leading: ["tightest", "tight", "snug", "cozy", "normal", "hero", "body", "loose"],
+      tracking: ["normal", "n3", "n2", "n1", "2", "3", "4", "14", "18", "20"],
+      radius: ["input", "card", "box", "panel", "pill", "circle"],
+      shadow: ["picked"],
+      font: ["en", "jp", "maru"],
+    },
+  },
+});

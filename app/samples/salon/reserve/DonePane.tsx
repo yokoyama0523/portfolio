@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { jpDate } from "~/samples/shared/dates";
 import { reserve } from "../content/reserve";
 import { salon } from "../content/salon";
-import { ghost } from "./ui";
+import { jpDate } from "../lib/dates";
+import { ReserveButton } from "./ReserveButton";
 import type { ReserveForm } from "./useReserveForm";
 
 const text = reserve.done;
@@ -31,9 +31,9 @@ export function DonePane({ form }: { form: ReserveForm }) {
         </div>
       ))}
       <p className="mt-7 mb-p">
-        <Link className={ghost} to={salon.paths.home}>
-          {text.back}
-        </Link>
+        <ReserveButton asChild tone="ghost">
+          <Link to={salon.paths.home}>{text.back}</Link>
+        </ReserveButton>
       </p>
     </section>
   );

@@ -1,6 +1,3 @@
-import { cx } from "~/samples/shared/cx";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useActiveSection } from "~/samples/shared/useActiveSection";
 import { Book } from "../components/home/Book";
 import { Clock, type ClockFace } from "../components/home/Clock";
 import { Header } from "../components/home/Header";
@@ -8,10 +5,14 @@ import { Hero } from "../components/home/Hero";
 import { Hour } from "../components/home/Hour";
 import { Rooms } from "../components/home/Rooms";
 import { darkTones, home, type Tone } from "../content/home";
+import type { ChromeHandle } from "../lib/chrome";
+import { pageMeta } from "../lib/meta";
+import { useActiveSection } from "../lib/useActiveSection";
+import { cn } from "../lib/utils";
 
-export const meta = () => sampleMeta("ryokan", home.meta);
+export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "leading-airy" };
+export const handle: ChromeHandle = { text: "home" };
 
 const tones: Record<Tone, string> = {
   t15: "tone-t15",
@@ -45,7 +46,7 @@ export default function RyokanHome() {
   );
   return (
     <div
-      className={cx(
+      className={cn(
         "bg-tone text-fg transition-page duration-1400 motion-reduce:transition-none",
         tones[active.tone],
         darkTones.includes(active.tone) && "night",

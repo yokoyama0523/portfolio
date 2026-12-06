@@ -1,10 +1,71 @@
-look-10.jpg	ぱくたそ	https://www.pakutaso.com/20220750209post-40193.html
-look-15.jpg	ぱくたそ	https://www.pakutaso.com/20221040277post-43021.html
-look-2.jpg	ぱくたそ	https://www.pakutaso.com/20220300073post-39370.html
-look-23.jpg	ぱくたそ	https://www.pakutaso.com/20170117027post-10187.html
-look-24.jpg	ぱくたそ	https://www.pakutaso.com/20260424107post-57084.html
-look-25.jpg	ぱくたそ	https://www.pakutaso.com/
-look-26.jpg	ぱくたそ	https://www.pakutaso.com/20200445108post-26735.html
-look-3.jpg	ぱくたそ	https://www.pakutaso.com/20220318089post-39364.html
-look-8.jpg	ぱくたそ	https://www.pakutaso.com/20220159013post-38263.html
-wide-white.jpg	Pexels	https://images.pexels.com/photos/9634510/pexels-photo-9634510.jpeg
+hero.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+band.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+ed-bag.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+ed-shoes.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+gift.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+ballet-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+ballet-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+ballet-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+blouse-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+blouse-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+blouse-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+card-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+card-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+card-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-black-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-black-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-black-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-ecru-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-ecru-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cardigan-ecru-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+earring-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+earring-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+earring-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-black-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-black-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-black-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-ecru-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-ecru-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+flap-ecru-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+glasses-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+glasses-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+glasses-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+jacket-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+jacket-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+jacket-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+lbd-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+lbd-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+lbd-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+loafer-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+loafer-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+loafer-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+necklace-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+necklace-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+necklace-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+pants-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+pants-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+pants-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+qjacket-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+qjacket-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+qjacket-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+sling-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+sling-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+sling-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-black-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-black-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-black-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-bordeaux-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-bordeaux-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+soft-bordeaux-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tdress-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tdress-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tdress-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tote-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tote-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tote-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tskirt-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tskirt-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tskirt-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tweed-coat-1.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tweed-coat-2.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+tweed-coat-3.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
