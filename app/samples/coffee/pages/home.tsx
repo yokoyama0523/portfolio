@@ -11,13 +11,14 @@ import { Subscription } from "../components/home/Subscription";
 import { Visual } from "../components/home/Visual";
 import { home, type Scene, type Tone } from "../content/home";
 import { type ProductId, products } from "../content/store";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { useActiveSection } from "../lib/useActiveSection";
 import { cn } from "../lib/utils";
 
 export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "palt font-jp text-13 leading-loose" };
+export const handle: ChromeHandle = { text: "home" };
 
 const roasts: Record<Tone, string> = {
   r1: "roast-r1",
