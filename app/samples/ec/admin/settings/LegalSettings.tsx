@@ -65,7 +65,10 @@ export function LegalSettings({ title }: ScreenProps) {
           <h2 className="mb-4 text-sm font-semibold">{text.previewTitle}</h2>
           <dl className="grid text-xs">
             {legalFields.map((field) => (
-              <div key={field.id} className="grid grid-cols-detail gap-3 border-t py-2.5">
+              <div
+                key={field.id}
+                className="grid grid-cols-legal gap-x-4 gap-y-1 border-t py-2.5 max-sm:grid-cols-one"
+              >
                 <dt className="text-muted-foreground">{field.label}</dt>
                 <dd className="leading-relaxed whitespace-pre-wrap">{draft[field.id]}</dd>
               </div>

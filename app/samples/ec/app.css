@@ -245,6 +245,7 @@
   --grid-template-columns-head: 1fr auto;
   --grid-template-columns-order-line: 56px 1fr auto;
   --grid-template-columns-detail: 7em 1fr;
+  --grid-template-columns-legal: 12em minmax(0, 1fr);
   --grid-template-columns-admin: 232px minmax(0, 1fr);
   --grid-template-columns-dash: minmax(0, 2fr) minmax(0, 1fr);
   --grid-template-columns-settings: 280px minmax(0, 1fr);
