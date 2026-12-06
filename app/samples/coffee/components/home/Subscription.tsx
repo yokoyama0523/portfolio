@@ -1,9 +1,9 @@
 import { type Ref, useState } from "react";
 import { Link } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
 import { home } from "../../content/home";
 import { perMonth, plans } from "../../content/plans";
 import { store } from "../../content/store";
+import { Lines } from "../Lines";
 import { btn, short } from "./ui";
 
 const text = home.subscription;

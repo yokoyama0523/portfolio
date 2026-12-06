@@ -1,11 +1,11 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { addDays, receiptSerial, startOfToday, ymd } from "~/samples/shared/dates";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
-import { isEmail, isFilled, isKana, isPhone } from "~/samples/shared/validation";
+import { useFields } from "../components/form/useFields";
+import { useStepper } from "../components/form/useStepper";
 import { reserve } from "../content/reserve";
 import { rooms } from "../content/rooms";
+import { addDays, receiptSerial, startOfToday, ymd } from "../lib/dates";
+import { isEmail, isFilled, isKana, isPhone } from "../lib/validation";
 import { roomOpen } from "./availability";
 
 export const STEP = { stay: 1, room: 2, guest: 3, confirm: 4, done: 5 } as const;

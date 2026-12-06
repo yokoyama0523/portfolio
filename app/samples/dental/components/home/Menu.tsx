@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
 import { clinic } from "../../content/clinic";
 import { home } from "../../content/home";
 import { treatments } from "../../content/treatments";
+import { Lines } from "../Lines";
 import { Sentences } from "../Sentences";
 import { btn, prose, secHead, secTitle, section } from "../ui";
 

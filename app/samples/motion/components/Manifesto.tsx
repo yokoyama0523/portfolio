@@ -1,8 +1,8 @@
 import { useGSAP } from "@gsap/react";
 import { useRef, useState } from "react";
-import { cx } from "~/samples/shared/cx";
 import { ScrollTrigger } from "../animation";
 import { studio } from "../content/studio";
+import { cx } from "../lib/cx";
 import { serif } from "../ui";
 
 const words = studio.manifesto;

@@ -1,6 +1,6 @@
-import { jpDate } from "~/samples/shared/dates";
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { consult } from "../content/consult";
+import { jpDate } from "../lib/dates";
 import { fieldset, ghostButton, hint, legend, nav, plainButton, primary } from "./ui";
 import { type ConsultForm, STEP } from "./useConsultForm";
 

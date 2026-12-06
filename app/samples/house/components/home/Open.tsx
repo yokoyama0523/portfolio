@@ -1,8 +1,8 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
 import { builder } from "../../content/builder";
 import { home } from "../../content/home";
+import { Img } from "../Img";
 import { cover, section, title } from "./ui";
 
 const { open } = home;

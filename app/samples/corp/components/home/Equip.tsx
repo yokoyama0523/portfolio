@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
+import { Img } from "../Img";
 import { SectionHead } from "./SectionHead";
 import { inner, photo, sec, wrap } from "./ui";
 

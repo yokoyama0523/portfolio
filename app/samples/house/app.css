@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
+@source inline("col-start-{2..15} col-end-{2..16}");
 
 @theme {
   --breakpoint-*: initial;
@@ -95,6 +95,7 @@
   --container-form: 780px;
   --container-box: 520px;
 
+  --object-position-eaves: 50% 42%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);
@@ -140,8 +141,6 @@
   }
 }
 
-@import "../shared/credit.css";
-
 @custom-variant bad (&[aria-invalid="true"]);
 
 @utility palt {
@@ -157,10 +156,6 @@
 
 @utility horizontal {
   writing-mode: horizontal-tb;
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
 }
 
 @layer base {

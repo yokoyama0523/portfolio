@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
-import { startOfToday, ymd } from "~/samples/shared/dates";
 import { NewsTag } from "../components/NewsTag";
 import { adminPage } from "../content/admin";
 import { type NewsCategory, type NewsPost, newsCategories } from "../content/posts";
+import { startOfToday, ymd } from "../lib/dates";
 import { byNewest, dotDate, type NewsState, newsPath, newsState } from "./news";
 import { Pager } from "./Pager";
 import {

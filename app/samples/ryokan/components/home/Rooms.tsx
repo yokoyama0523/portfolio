@@ -1,9 +1,9 @@
 import type { Ref } from "react";
-import { Img } from "~/samples/shared/Img";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
 import { rooms, yen } from "../../content/rooms";
 import { cover, h2, reveal, section } from "../../ui";
+import { Img } from "../Img";
+import { Reveal } from "../Reveal";
 
 const text = home.rooms;
 

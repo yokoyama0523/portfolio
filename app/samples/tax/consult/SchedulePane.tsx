@@ -1,7 +1,7 @@
-import { cx } from "~/samples/shared/cx";
-import { addDays, jpDate, monthDay, shortDate, ymd } from "~/samples/shared/dates";
-import { Choice } from "~/samples/shared/form/Choice";
+import { Choice } from "../components/form/Choice";
 import { consult } from "../content/consult";
+import { cx } from "../lib/cx";
+import { addDays, jpDate, monthDay, shortDate, ymd } from "../lib/dates";
 import { calendar, openSlots, vacancy, weekdaysFrom } from "./booking";
 import {
   fieldset,

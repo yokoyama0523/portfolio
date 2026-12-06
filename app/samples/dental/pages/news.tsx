@@ -1,8 +1,5 @@
 import { useRef } from "react";
 import { Link, useSearchParams } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useHydrated } from "~/samples/shared/useHydrated";
 import { dotDate, newsPath, usePublicNews } from "../admin/news";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -15,8 +12,11 @@ import { stamp } from "../components/ui";
 import { clinic } from "../content/clinic";
 import { newsPage as page } from "../content/news";
 import { type NewsCategory, newsCategories, newsCategorySlugs } from "../content/posts";
+import { cx } from "../lib/cx";
+import { pageMeta } from "../lib/meta";
+import { useHydrated } from "../lib/useHydrated";
 
-export const meta = () => sampleMeta("dental", page.meta);
+export const meta = () => pageMeta(page.meta);
 
 const pagerItem =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-pill border px-4 text-14 tabular-nums";

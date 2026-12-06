@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
-import { jpDate, ymd } from "~/samples/shared/dates";
 import { reserve } from "../content/reserve";
+import { cx } from "../lib/cx";
+import { jpDate, ymd } from "../lib/dates";
 import { availability, calendar, dayRange, rangeLabel, slotsFor } from "./calendar";
 import { fieldset, ghost, hint, legend, nav, primary, uaButton } from "./ui";
 import { type ReserveForm, STEP } from "./useReserveForm";

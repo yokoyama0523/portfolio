@@ -1,5 +1,5 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { Img } from "../Img";
 import { h2, sec } from "./ui";
 
 const { people } = home;

@@ -1,6 +1,6 @@
 import { type DragEvent, useState } from "react";
-import { cx } from "~/samples/shared/cx";
 import { quote } from "../content/quote";
+import { cx } from "../lib/cx";
 import {
   cellControl,
   control,

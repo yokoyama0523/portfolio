@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -119,6 +118,7 @@
   --transition-property-header: color, background;
   --transition-property-bg: background;
 
+  --object-position-tip: 62% 50%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);
@@ -130,8 +130,6 @@
   --grid-template-columns-slots: repeat(auto-fill, minmax(150px, 1fr));
   --grid-template-columns-sum: 8em 1fr;
 }
-
-@import "../shared/credit.css";
 
 @custom-variant bad (&[aria-invalid="true"]);
 
@@ -147,10 +145,6 @@
 
 @utility tnum {
   font-feature-settings: "tnum" 1;
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
 }
 
 @layer base {

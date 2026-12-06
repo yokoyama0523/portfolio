@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
 import { useHours } from "../admin/hours";
 import { hours } from "../content/clinic";
+import { cx } from "../lib/cx";
 
 type Props = { caption?: string; className?: string; headClassName?: string };
 

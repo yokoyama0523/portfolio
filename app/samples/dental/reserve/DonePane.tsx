@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { jpDate } from "~/samples/shared/dates";
 import { btn } from "../components/ui";
 import { clinic } from "../content/clinic";
 import { reserve } from "../content/reserve";
+import { jpDate } from "../lib/dates";
 import type { ReserveForm } from "./useReserveForm";
 
 const text = reserve.done;

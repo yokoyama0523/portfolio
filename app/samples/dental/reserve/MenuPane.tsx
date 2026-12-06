@@ -1,4 +1,4 @@
-import { Choice } from "~/samples/shared/form/Choice";
+import { Choice } from "../components/form/Choice";
 import { btn } from "../components/ui";
 import { reserve } from "../content/reserve";
 import { fieldset, hint, legend, nav, navButton } from "./ui";

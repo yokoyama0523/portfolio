@@ -1,11 +1,12 @@
 import { Fragment } from "react";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { Img } from "../Img";
 import { SectionHead } from "./SectionHead";
 import { inner, photo, sec, wrap } from "./ui";
 
 const { works } = home;
 const specKeys = ["material", "tolerance", "quantity"] as const;
+const framing: Record<string, string> = { tip: "object-tip" };
 
 export function Works() {
   return (
@@ -18,8 +19,7 @@ export function Works() {
               <div className="relative aspect-4/3 overflow-hidden bg-ink" data-dwg={item.drawing}>
                 <Img
                   image={item.image}
-                  className={photo}
-                  style={item.focus ? { objectPosition: item.focus } : undefined}
+                  className={item.focus ? `${photo} ${framing[item.focus]}` : photo}
                 />
               </div>
               <div>

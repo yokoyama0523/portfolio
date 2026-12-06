@@ -1,11 +1,12 @@
 import { Fragment } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
+import { Img } from "../Img";
 import { Head } from "./Head";
 import { cover, section } from "./ui";
 
 const { works } = home;
+const framing: Record<string, string> = { eaves: "object-eaves" };
 
 export function Works() {
   return (
@@ -23,10 +24,9 @@ export function Works() {
           >
             <div className={cx("aspect-3/2 overflow-hidden", flip && "order-2 max-md:order-0")}>
               <Img
-                className={cover}
+                className={cx(cover, item.focus && framing[item.focus])}
                 image={item.image}
                 alt={item.alt}
-                style={item.focus ? { objectPosition: item.focus } : undefined}
               />
             </div>
             <div className="grid grid-cols-title items-end gap-6 max-md:grid-cols-one max-md:gap-2.5">

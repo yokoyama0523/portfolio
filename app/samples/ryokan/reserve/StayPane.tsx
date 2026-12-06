@@ -1,4 +1,4 @@
-import { SelectField } from "~/samples/shared/form/SelectField";
+import { SelectField } from "../components/form/SelectField";
 import { reserve } from "../content/reserve";
 import {
   control,

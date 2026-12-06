@@ -4,10 +4,10 @@ import "@fontsource/zen-kaku-gothic-antique/500.css";
 import "@fontsource/zen-old-mincho/400.css";
 import "@fontsource/zen-old-mincho/500.css";
 import { Outlet, useMatches } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { SampleCredit } from "~/samples/shared/SampleCredit";
 import { CartProvider } from "./cart/CartContext";
+import { cx } from "./lib/cx";
 import "./app.css";
+import { Credit } from "./components/Credit";
 
 type Handle = { root?: string };
 
@@ -17,12 +17,12 @@ export default function CeramicLayout() {
     <CartProvider>
       <div
         className={cx(
-          "credit-space bg-clay font-got text-13 font-light tracking-6 text-sumi antialiased",
+          "bg-clay font-got text-13 font-light tracking-6 text-sumi antialiased",
           page?.root ?? "leading-prose",
         )}
       >
         <Outlet />
-        <SampleCredit />
+        <Credit />
       </div>
     </CartProvider>
   );

@@ -57,7 +57,7 @@ export const home = {
         title: "杉板で包んだ、二世帯の家",
         image: image("case2-cedar.jpg"),
         alt: "杉板の外壁の家",
-        focus: "50% 42%",
+        focus: "eaves",
         specs: [
           { term: "場所", value: "浜松市中央区　2024年竣工" },
           { term: "家族", value: "親世帯＋子世帯" },

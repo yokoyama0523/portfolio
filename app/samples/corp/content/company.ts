@@ -1,6 +1,6 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("corp");
+const home = site.home;
 
 export const company = {
   name: "ミナト精機",

@@ -1,5 +1,5 @@
-import { Choice } from "~/samples/shared/form/Choice";
-import { SelectField } from "~/samples/shared/form/SelectField";
+import { Choice } from "../components/form/Choice";
+import { SelectField } from "../components/form/SelectField";
 import { openhouse } from "../content/openhouse";
 import {
   fieldset,

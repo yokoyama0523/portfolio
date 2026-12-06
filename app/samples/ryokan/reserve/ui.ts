@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
-import type { StepState } from "~/samples/shared/form/StepIndicator";
-import type { FieldClasses } from "~/samples/shared/form/TextField";
+import type { StepState } from "../components/form/StepIndicator";
+import type { FieldClasses } from "../components/form/TextField";
+import { cx } from "../lib/cx";
 
 export const fieldset = "mb-8";
 export const legend = "mb-3 px-0.5 font-min text-18 tracking-20";

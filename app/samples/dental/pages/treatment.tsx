@@ -1,4 +1,3 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { Cta } from "../components/Cta";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -8,8 +7,9 @@ import { ReserveTab } from "../components/ReserveTab";
 import { Sentences } from "../components/Sentences";
 import { h2, heading, prose } from "../components/ui";
 import { treatmentPage as page, type Treatment, treatments } from "../content/treatments";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("dental", page.meta);
+export const meta = () => pageMeta(page.meta);
 
 const subTitle = `${heading} mt-11 mb-3.5 text-17 leading-relaxed`;
 

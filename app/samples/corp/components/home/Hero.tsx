@@ -1,6 +1,6 @@
 import type { Ref } from "react";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { Img } from "../Img";
 import { photo } from "./ui";
 
 const { hero } = home;

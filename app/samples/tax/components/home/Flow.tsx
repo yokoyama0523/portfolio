@@ -1,5 +1,5 @@
-import { cx } from "~/samples/shared/cx";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
 import { h2, sec } from "./ui";
 
 const { flow } = home;

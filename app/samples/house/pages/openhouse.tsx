@@ -1,6 +1,6 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { openhouse } from "../content/openhouse";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../openhouse/ConfirmPane";
 import { ContactPane } from "../openhouse/ContactPane";
 import { DonePane } from "../openhouse/DonePane";
@@ -11,7 +11,7 @@ import { SchedulePane } from "../openhouse/SchedulePane";
 import { step, steps } from "../openhouse/ui";
 import { STEP, useOpenhouseForm } from "../openhouse/useOpenhouseForm";
 
-export const meta = () => sampleMeta("house", openhouse.meta);
+export const meta = () => pageMeta(openhouse.meta);
 
 export const handle = { root: "text-13.5 leading-loose font-light" };
 

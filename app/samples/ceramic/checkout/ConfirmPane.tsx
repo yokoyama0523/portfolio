@@ -1,4 +1,4 @@
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { checkout } from "../content/checkout";
 import { yen } from "../content/store";
 import { plainButton } from "../ui";

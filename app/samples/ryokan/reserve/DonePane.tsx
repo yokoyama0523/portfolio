@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { jpDate } from "~/samples/shared/dates";
 import { inn } from "../content/inn";
 import { reserve } from "../content/reserve";
+import { jpDate } from "../lib/dates";
 import { isoToDate } from "./availability";
 import { ghost } from "./ui";
 import type { StayForm } from "./useStayForm";

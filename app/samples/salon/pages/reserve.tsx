@@ -1,6 +1,6 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { reserve } from "../content/reserve";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
 import { ContactPane } from "../reserve/ContactPane";
 import { DatePane } from "../reserve/DatePane";
@@ -12,7 +12,7 @@ import { step, steps } from "../reserve/ui";
 import { STEP, useReserveForm } from "../reserve/useReserveForm";
 import { wide } from "../ui";
 
-export const meta = () => sampleMeta("salon", reserve.meta);
+export const meta = () => pageMeta(reserve.meta);
 
 export const handle = { root: "text-13.5 leading-body font-light" };
 

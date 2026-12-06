@@ -1,13 +1,13 @@
 import { Link } from "react-router";
-import { samplePath } from "~/samples/catalog";
-import { Lines } from "~/samples/shared/Lines";
+import { site } from "../content/site";
 import { studio } from "../content/studio";
 import { serif } from "../ui";
+import { Lines } from "./Lines";
 
 export function Header() {
   return (
     <header className="fixed inset-x-0 top-0 z-20 flex items-start justify-between px-gut py-5.5 text-12 tracking-2 text-white mix-blend-difference">
-      <Link className="text-16 font-black tracking-n2" to={samplePath("motion")}>
+      <Link className="text-16 font-black tracking-n2" to={site.home}>
         {studio.logo.main}
         <i className={`${serif} ml-1 text-18`}>{studio.logo.sub}</i>
       </Link>

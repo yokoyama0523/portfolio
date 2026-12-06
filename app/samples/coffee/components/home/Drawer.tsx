@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
 import { useCart } from "../../cart/CartContext";
 import { home } from "../../content/home";
 import { store, yen } from "../../content/store";
+import { cx } from "../../lib/cx";
 import { plainButton } from "./ui";
 
 const text = home.drawer;

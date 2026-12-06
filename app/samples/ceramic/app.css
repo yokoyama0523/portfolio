@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -136,8 +135,6 @@
   --grid-template-columns-sum: 7em 1fr;
 }
 
-@import "../shared/credit.css";
-
 @custom-variant bad (&[aria-invalid="true"]);
 @custom-variant spin (&::-webkit-inner-spin-button);
 
@@ -162,10 +159,6 @@
   transition:
     opacity 1s ease,
     transform 1s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
 }
 
 @layer base {

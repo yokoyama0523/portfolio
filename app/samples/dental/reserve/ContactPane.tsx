@@ -1,5 +1,5 @@
-import { SelectField } from "~/samples/shared/form/SelectField";
-import { TextField } from "~/samples/shared/form/TextField";
+import { SelectField } from "../components/form/SelectField";
+import { TextField } from "../components/form/TextField";
 import { btn } from "../components/ui";
 import { reserve } from "../content/reserve";
 import { BirthField } from "./BirthField";

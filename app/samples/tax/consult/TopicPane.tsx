@@ -1,4 +1,4 @@
-import { Choice } from "~/samples/shared/form/Choice";
+import { Choice } from "../components/form/Choice";
 import { consult } from "../content/consult";
 import {
   control,

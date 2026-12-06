@@ -1,9 +1,9 @@
-import { Img } from "~/samples/shared/Img";
-import type { ImageAsset } from "~/samples/shared/images";
-import { Lines } from "~/samples/shared/Lines";
 import { crumbs } from "../content/chrome";
 import { clinic } from "../content/clinic";
+import type { ImageAsset } from "../lib/images";
 import { Crumbs } from "./Crumbs";
+import { Img } from "./Img";
+import { Lines } from "./Lines";
 import { h1, pageHead, prose } from "./ui";
 
 type Props = { title: string; lead: readonly string[]; image: ImageAsset; alt: string };

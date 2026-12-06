@@ -1,6 +1,4 @@
 import { Link } from "react-router";
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
 import { ConfirmPane } from "../checkout/ConfirmPane";
 import { DeliveryPane } from "../checkout/DeliveryPane";
 import { DonePane } from "../checkout/DonePane";
@@ -8,10 +6,12 @@ import { PaymentPane } from "../checkout/PaymentPane";
 import { Side } from "../checkout/Side";
 import { step, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("coffee", checkout.meta);
+export const meta = () => pageMeta(checkout.meta);
 
 export const handle = { root: "font-maru text-13.5 leading-body" };
 

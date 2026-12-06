@@ -1,5 +1,5 @@
-import { cx } from "~/samples/shared/cx";
-import type { StepState } from "~/samples/shared/form/StepIndicator";
+import type { StepState } from "../components/form/StepIndicator";
+import { cx } from "../lib/cx";
 
 export const fieldset = "mb-7.5";
 export const legend = "mb-2.5 px-0.5 font-jp text-17 font-bold";

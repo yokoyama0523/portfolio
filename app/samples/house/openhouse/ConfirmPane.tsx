@@ -1,4 +1,4 @@
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { openhouse } from "../content/openhouse";
 import { fieldset, ghost, hint, legend, nav, primary } from "./ui";
 import { type OpenhouseForm, STEP } from "./useOpenhouseForm";

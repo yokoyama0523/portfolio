@@ -1,5 +1,5 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { Img } from "../Img";
 import { Head } from "./Head";
 import { cover, section, title } from "./ui";
 

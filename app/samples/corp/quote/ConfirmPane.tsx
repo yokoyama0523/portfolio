@@ -1,4 +1,4 @@
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { quote } from "../content/quote";
 import { summaryRows } from "./summary";
 import { fieldset, ghostButton, hint, legend, nav, plainButton, primary } from "./ui";

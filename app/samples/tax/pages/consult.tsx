@@ -1,5 +1,4 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { ConfirmPane } from "../consult/ConfirmPane";
 import { ContactPane } from "../consult/ContactPane";
 import { DonePane } from "../consult/DonePane";
@@ -9,8 +8,9 @@ import { TopicPane } from "../consult/TopicPane";
 import { step, steps } from "../consult/ui";
 import { STEP, useConsultForm } from "../consult/useConsultForm";
 import { consult } from "../content/consult";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("tax", consult.meta);
+export const meta = () => pageMeta(consult.meta);
 
 export const handle = { root: "text-14 leading-body" };
 

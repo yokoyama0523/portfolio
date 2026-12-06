@@ -1,10 +1,10 @@
-import { StepIndicator, type StepState } from "~/samples/shared/form/StepIndicator";
-import { Lines } from "~/samples/shared/Lines";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator, type StepState } from "../components/form/StepIndicator";
+import { Lines } from "../components/Lines";
 import { Logo } from "../components/Logo";
 import { h1, prose, telNote, telNumber } from "../components/ui";
 import { clinic } from "../content/clinic";
 import { reserve } from "../content/reserve";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
 import { ContactPane } from "../reserve/ContactPane";
 import { DatePane } from "../reserve/DatePane";
@@ -12,7 +12,7 @@ import { DonePane } from "../reserve/DonePane";
 import { MenuPane } from "../reserve/MenuPane";
 import { STEP, useReserveForm } from "../reserve/useReserveForm";
 
-export const meta = () => sampleMeta("dental", reserve.meta);
+export const meta = () => pageMeta(reserve.meta);
 
 const panes = {
   [STEP.menu]: MenuPane,

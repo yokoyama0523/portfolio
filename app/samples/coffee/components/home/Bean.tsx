@@ -1,8 +1,8 @@
 import type { Ref } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Lines } from "~/samples/shared/Lines";
 import { home } from "../../content/home";
 import { products, store, yen } from "../../content/store";
+import { cx } from "../../lib/cx";
+import { Lines } from "../Lines";
 import { block, btn, tall } from "./ui";
 
 type Props = {

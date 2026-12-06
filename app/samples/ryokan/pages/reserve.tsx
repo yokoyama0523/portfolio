@@ -1,6 +1,6 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { reserve } from "../content/reserve";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
 import { DonePane } from "../reserve/DonePane";
 import { GuestPane } from "../reserve/GuestPane";
@@ -10,7 +10,7 @@ import { StayPane } from "../reserve/StayPane";
 import { step, steps } from "../reserve/ui";
 import { STEP, useStayForm } from "../reserve/useStayForm";
 
-export const meta = () => sampleMeta("ryokan", reserve.meta);
+export const meta = () => pageMeta(reserve.meta);
 
 export const handle = { root: "leading-loose" };
 

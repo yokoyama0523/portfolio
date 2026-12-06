@@ -1,4 +1,3 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { CartDrawer } from "../components/CartDrawer";
 import { Care } from "../components/home/Care";
 import { Gift } from "../components/home/Gift";
@@ -9,9 +8,10 @@ import { Makers } from "../components/home/Makers";
 import { Pieces } from "../components/home/Pieces";
 import { home } from "../content/home";
 import { store } from "../content/store";
+import { pageMeta } from "../lib/meta";
 import { logo } from "../ui";
 
-export const meta = () => sampleMeta("ceramic", home.meta);
+export const meta = () => pageMeta(home.meta);
 
 export default function CeramicHome() {
   return (

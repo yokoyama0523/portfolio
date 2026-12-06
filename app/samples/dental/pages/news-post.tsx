@@ -1,5 +1,4 @@
 import { Link } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
 import { dotDate, keyedParagraphs, newsPath, paragraphs, usePublicNews } from "../admin/news";
 import { Crumbs } from "../components/Crumbs";
 import { Footer } from "../components/Footer";
@@ -12,12 +11,13 @@ import { crumbs } from "../content/chrome";
 import { clinic } from "../content/clinic";
 import { newsPage, newsPostPage as text } from "../content/news";
 import { seedNews } from "../content/posts";
+import { pageMeta } from "../lib/meta";
 import type { Route } from "./+types/news-post";
 
 export const meta = ({ params }: Route.MetaArgs) => {
   const post = seedNews.find((p) => p.id === params.id && p.published);
-  if (!post) return sampleMeta("dental", { title: newsPage.meta.title, noindex: true });
-  return sampleMeta("dental", {
+  if (!post) return pageMeta({ title: newsPage.meta.title, noindex: true });
+  return pageMeta({
     ...text.meta(post.title),
     slug: `news/${post.id}/`,
     description: paragraphs(post.body)[0],

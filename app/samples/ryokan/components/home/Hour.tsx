@@ -1,10 +1,12 @@
 import type { Ref } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import { Lines } from "~/samples/shared/Lines";
-import { Reveal } from "~/samples/shared/Reveal";
 import type { home } from "../../content/home";
+import { cx } from "../../lib/cx";
 import { cover, reveal } from "../../ui";
+import { Img } from "../Img";
+import { Lines } from "../Lines";
+import { Reveal } from "../Reveal";
+
+const framing: Record<string, string> = { door: "object-door", tub: "object-tub" };
 
 type Props = {
   hour: (typeof home.hours)[number];
@@ -27,10 +29,9 @@ export function Hour({ hour, flip, sectionRef }: Props) {
         )}
       >
         <Img
-          className={cover}
+          className={cx(cover, "focus" in hour && hour.focus && framing[hour.focus])}
           image={hour.image}
           alt={hour.alt}
-          style={"focus" in hour && hour.focus ? { objectPosition: hour.focus } : undefined}
         />
       </Reveal>
       <Reveal className={`${reveal} max-w-text`}>

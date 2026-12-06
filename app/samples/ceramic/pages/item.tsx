@@ -1,14 +1,14 @@
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import { sampleMeta } from "~/samples/shared/meta";
 import { CartDrawer } from "../components/CartDrawer";
+import { Img } from "../components/Img";
 import { Gallery } from "../components/item/Gallery";
 import { Header } from "../components/item/Header";
 import { Purchase } from "../components/item/Purchase";
 import { home } from "../content/home";
 import { itemPage } from "../content/item";
 import { FEW_STOCK, isItemId, itemIds, items, store, yen } from "../content/store";
+import { cx } from "../lib/cx";
+import { pageMeta } from "../lib/meta";
 import { kan, latin, legacy, legacyTitle, logo, photo, tax } from "../ui";
 import type { Route } from "./+types/item";
 
@@ -16,11 +16,11 @@ export const handle = { root: "leading-prose" };
 
 export const meta = ({ params }: Route.MetaArgs) =>
   isItemId(params.id)
-    ? sampleMeta("ceramic", {
+    ? pageMeta({
         title: itemPage.title(items[params.id].name),
         slug: `item/${params.id}/`,
       })
-    : sampleMeta("ceramic", { title: itemPage.notFound.title, noindex: true });
+    : pageMeta({ title: itemPage.notFound.title, noindex: true });
 
 function NotFound() {
   return (

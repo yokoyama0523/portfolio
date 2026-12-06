@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
 import { header } from "../content/chrome";
 import { clinic } from "../content/clinic";
+import { cx } from "../lib/cx";
 import { WindowMark } from "./Icons";
 
 export function Logo({ className }: { className?: string }) {

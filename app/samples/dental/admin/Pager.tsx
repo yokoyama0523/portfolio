@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
 import { pageList } from "../components/pageList";
 import { adminPage } from "../content/admin";
+import { cx } from "../lib/cx";
 
 const text = adminPage.list;
 const button =

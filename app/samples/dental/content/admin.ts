@@ -1,3 +1,4 @@
+import { adminViews } from "./adminViews";
 import { clinic } from "./clinic";
 
 export const adminPage = {
@@ -15,12 +16,7 @@ export const adminPage = {
     back: "医院のページへ戻る",
   },
   navLabel: "院内用のメニュー",
-  views: [
-    { id: "day", label: "アポイント表" },
-    { id: "list", label: "予約一覧" },
-    { id: "news", label: "お知らせ" },
-    { id: "settings", label: "設定" },
-  ],
+  views: adminViews,
   openSite: "医院のページを開く",
   logout: "ログアウト",
   status: { booked: "予約", arrived: "来院済み", cancelled: "キャンセル" },

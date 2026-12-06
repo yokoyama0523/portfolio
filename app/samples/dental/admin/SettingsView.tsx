@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { cx } from "~/samples/shared/cx";
-import { jpDate } from "~/samples/shared/dates";
-import { Lines } from "~/samples/shared/Lines";
+import { Lines } from "../components/Lines";
 import { adminPage } from "../content/admin";
+import { cx } from "../lib/cx";
+import { jpDate } from "../lib/dates";
 import { DateInput } from "./DateInput";
 import { DAY_NAMES, WEEK_ORDER } from "./hours";
 import {

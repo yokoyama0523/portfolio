@@ -1,4 +1,4 @@
-import { TextField } from "~/samples/shared/form/TextField";
+import { TextField } from "../components/form/TextField";
 import { checkout } from "../content/checkout";
 import {
   field as fieldClasses,

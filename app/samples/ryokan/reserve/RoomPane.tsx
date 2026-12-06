@@ -1,8 +1,8 @@
-import { jpDate } from "~/samples/shared/dates";
-import { Choice } from "~/samples/shared/form/Choice";
-import { Img } from "~/samples/shared/Img";
+import { Choice } from "../components/form/Choice";
+import { Img } from "../components/Img";
 import { reserve } from "../content/reserve";
 import { yen } from "../content/rooms";
+import { jpDate } from "../lib/dates";
 import { isoToDate } from "./availability";
 import { fieldset, ghost, hidden, hint, legend, nav, option, options, primary } from "./ui";
 import { STEP, type StayForm } from "./useStayForm";

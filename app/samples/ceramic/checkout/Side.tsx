@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
+import { Img } from "../components/Img";
 import { checkout } from "../content/checkout";
 import { store, yen } from "../content/store";
 import { plainButton } from "../ui";

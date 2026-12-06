@@ -1,4 +1,4 @@
-import { cx } from "~/samples/shared/cx";
+import { cx } from "../lib/cx";
 
 export const root = "min-h-screen bg-mist text-14 leading-cozy tracking-4";
 

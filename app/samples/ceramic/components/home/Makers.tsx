@@ -1,7 +1,7 @@
-import { Img } from "~/samples/shared/Img";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
 import { photo, reveal } from "../../ui";
+import { Img } from "../Img";
+import { Reveal } from "../Reveal";
 import { head, headText, headTitle, sec } from "./ui";
 
 const { makers } = home;

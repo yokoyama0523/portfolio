@@ -1,6 +1,4 @@
 import { Link } from "react-router";
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
 import { ConfirmPane } from "../checkout/ConfirmPane";
 import { DeliveryPane } from "../checkout/DeliveryPane";
 import { DonePane } from "../checkout/DonePane";
@@ -8,11 +6,13 @@ import { ExtrasPane } from "../checkout/ExtrasPane";
 import { Side } from "../checkout/Side";
 import { step, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
+import { pageMeta } from "../lib/meta";
 import { logo } from "../ui";
 
-export const meta = () => sampleMeta("ceramic", checkout.meta);
+export const meta = () => pageMeta(checkout.meta);
 
 export const handle = { root: "leading-loose" };
 

@@ -8,6 +8,6 @@ export default prefix(dentalBase, [
     route("news", "samples/dental/pages/news.tsx"),
     route("news/:id", "samples/dental/pages/news-post.tsx"),
     route("reserve", "samples/dental/pages/reserve.tsx"),
-    route("admin", "samples/dental/pages/admin.tsx"),
+    route("admin/:view?", "samples/dental/pages/admin.tsx"),
   ]),
 ]);

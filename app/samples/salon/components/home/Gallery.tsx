@@ -1,6 +1,6 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
-import { cover } from "../../ui";
+import { cover, framing } from "../../ui";
+import { Img } from "../Img";
 import { section } from "./ui";
 
 const { gallery } = home;
@@ -21,9 +21,8 @@ export function Gallery() {
         {gallery.items.map((item) => (
           <figure key={item.area} className={`overflow-hidden ${areas[item.area]}`}>
             <Img
-              className={cover}
+              className={item.focus ? `${cover} ${framing[item.focus]}` : cover}
               image={item.image}
-              style={item.focus ? { objectPosition: item.focus } : undefined}
             />
           </figure>
         ))}

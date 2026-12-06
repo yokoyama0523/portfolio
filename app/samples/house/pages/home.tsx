@@ -1,4 +1,3 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { Company } from "../components/home/Company";
 import { Flow } from "../components/home/Flow";
 import { Footer } from "../components/home/Footer";
@@ -9,8 +8,9 @@ import { Perf } from "../components/home/Perf";
 import { Think } from "../components/home/Think";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("house", home.meta);
+export const meta = () => pageMeta(home.meta);
 
 export const handle = { root: "palt text-13 leading-prose font-normal" };
 

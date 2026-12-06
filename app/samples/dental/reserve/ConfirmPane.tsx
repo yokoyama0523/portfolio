@@ -1,8 +1,8 @@
-import { jpDate } from "~/samples/shared/dates";
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { Sentences } from "../components/Sentences";
 import { btn } from "../components/ui";
 import { reserve } from "../content/reserve";
+import { jpDate } from "../lib/dates";
 import { fieldset, hintText, legend, nav, navButton } from "./ui";
 import { type ReserveForm, STEP } from "./useReserveForm";
 

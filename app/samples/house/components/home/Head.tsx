@@ -1,4 +1,4 @@
-import { cx } from "~/samples/shared/cx";
+import { cx } from "../../lib/cx";
 
 export function Head({ title, text, dark }: { title: string; text?: string; dark?: boolean }) {
   return (

@@ -1,4 +1,3 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { Cta } from "../components/Cta";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
@@ -13,8 +12,9 @@ import { Room } from "../components/home/Room";
 import { MobileBar } from "../components/MobileBar";
 import { ReserveTab } from "../components/ReserveTab";
 import { home } from "../content/home";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("dental", home.meta);
+export const meta = () => pageMeta(home.meta);
 
 export default function DentalHome() {
   return (

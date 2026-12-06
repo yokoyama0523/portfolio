@@ -1,4 +1,4 @@
-import { cx } from "~/samples/shared/cx";
+import { cx } from "../lib/cx";
 
 const button =
   "inline-flex items-center justify-center rounded-pill border border-ink font-got font-medium leading-snug tracking-10 whitespace-nowrap cursor-pointer transition-bg-color disabled:cursor-default disabled:opacity-40";

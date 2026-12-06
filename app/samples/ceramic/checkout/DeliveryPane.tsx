@@ -1,6 +1,6 @@
 import { Link } from "react-router";
-import { SelectField } from "~/samples/shared/form/SelectField";
-import { TextField } from "~/samples/shared/form/TextField";
+import { SelectField } from "../components/form/SelectField";
+import { TextField } from "../components/form/TextField";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
 import {

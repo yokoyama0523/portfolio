@@ -4,7 +4,8 @@ import { store } from "./store";
 
 export type Tone = "r1" | "r2" | "r3" | "r4" | "r5" | "r6";
 export type Photo = "hero" | "light" | "mid" | "dark" | "cup" | "shop";
-export type Scene = { tone: Tone; photo: Photo; level: number; label: string };
+export type Level = 10 | 18 | 30 | 48 | 64 | 82 | 100;
+export type Scene = { tone: Tone; photo: Photo; level: Level; label: string };
 
 export const home = {
   meta: {

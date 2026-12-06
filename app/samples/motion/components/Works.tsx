@@ -1,9 +1,9 @@
 import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
-import { Img } from "~/samples/shared/Img";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
 import { jp } from "../ui";
+import { Img } from "./Img";
 
 const { works } = studio;
 

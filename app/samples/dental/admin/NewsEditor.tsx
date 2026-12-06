@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { startOfToday, ymd } from "~/samples/shared/dates";
 import { adminPage } from "../content/admin";
 import { type NewsCategory, type NewsPost, newsCategories } from "../content/posts";
+import { startOfToday, ymd } from "../lib/dates";
 import { DateInput } from "./DateInput";
 import { dotDate, newsPath, newsState } from "./news";
 import { Sheet } from "./Sheet";

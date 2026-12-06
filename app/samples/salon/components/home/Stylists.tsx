@@ -1,6 +1,6 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
-import { cover } from "../../ui";
+import { cover, framing } from "../../ui";
+import { Img } from "../Img";
 import { h2, section } from "./ui";
 
 const { stylists } = home;
@@ -14,9 +14,8 @@ export function Stylists() {
           <figure key={stylist.name}>
             <div className="aspect-3/4 overflow-hidden">
               <Img
-                className={`${cover} object-face`}
+                className={`${cover} ${stylist.focus ? framing[stylist.focus] : "object-face"}`}
                 image={stylist.image}
-                style={stylist.focus ? { objectPosition: stylist.focus } : undefined}
               />
             </div>
             <figcaption>

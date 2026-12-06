@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import { Toast } from "~/samples/shared/Toast";
 import { useCart } from "../cart/CartContext";
 import { home } from "../content/home";
 import { store, yen } from "../content/store";
+import { cx } from "../lib/cx";
 import { photo, plainButton } from "../ui";
+import { Img } from "./Img";
+import { Toast } from "./Toast";
 
 const text = home.cart;
 

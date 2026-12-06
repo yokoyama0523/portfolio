@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
-import { cx } from "~/samples/shared/cx";
-import { addDays, jpDate, startOfToday, ymd } from "~/samples/shared/dates";
 import { adminPage } from "../content/admin";
+import { cx } from "../lib/cx";
+import { addDays, jpDate, startOfToday, ymd } from "../lib/dates";
 import { Pager } from "./Pager";
 import { type Reservation, type Source, type Status, toMinutes } from "./store";
 import {

@@ -1,10 +1,10 @@
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
-import { Lines } from "~/samples/shared/Lines";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
 import { store } from "../../content/store";
 import { photo, reveal } from "../../ui";
+import { Img } from "../Img";
+import { Lines } from "../Lines";
+import { Reveal } from "../Reveal";
 import { h2, sec, textLink } from "./ui";
 
 const { gift } = home;

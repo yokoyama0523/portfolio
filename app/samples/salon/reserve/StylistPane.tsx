@@ -1,4 +1,4 @@
-import { Img } from "~/samples/shared/Img";
+import { Img } from "../components/Img";
 import { reserve } from "../content/reserve";
 import { fieldset, ghost, hint, legend, nav, primary } from "./ui";
 import { type ReserveForm, STEP } from "./useReserveForm";

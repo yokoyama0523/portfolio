@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
 import { cover, wide } from "../../ui";
+import { Img } from "../Img";
 import { section, split } from "./ui";
 
 const { shop } = home;

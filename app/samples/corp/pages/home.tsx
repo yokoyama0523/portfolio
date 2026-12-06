@@ -1,6 +1,4 @@
 import { useRef } from "react";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useScrolledPast } from "~/samples/shared/useScrolledPast";
 import { About } from "../components/home/About";
 import { Biz } from "../components/home/Biz";
 import { Contact } from "../components/home/Contact";
@@ -11,8 +9,10 @@ import { Hero } from "../components/home/Hero";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
+import { pageMeta } from "../lib/meta";
+import { useScrolledPast } from "../lib/useScrolledPast";
 
-export const meta = () => sampleMeta("corp", home.meta);
+export const meta = () => pageMeta(home.meta);
 
 export const handle = { root: "palt-tnum text-13 leading-loose tracking-4" };
 

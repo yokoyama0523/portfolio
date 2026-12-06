@@ -1,11 +1,11 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
 import { itemPage } from "../content/item";
 import { isItemId, itemIds, items, store } from "../content/store";
+import { pageMeta } from "../lib/meta";
 import { legacy, legacyTitle } from "../ui";
 
-export const meta = () => sampleMeta("ceramic", { ...itemPage.legacy, noindex: true });
+export const meta = () => pageMeta({ ...itemPage.legacy, noindex: true });
 
 export default function CeramicItemIndex() {
   const [params] = useSearchParams();

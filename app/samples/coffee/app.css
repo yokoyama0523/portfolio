@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -117,8 +116,6 @@
   --grid-template-columns-sum: 7em 1fr;
 }
 
-@import "../shared/credit.css";
-
 @custom-variant bad (&[aria-invalid="true"]);
 
 @utility palt {
@@ -127,10 +124,6 @@
 
 @utility roast-* {
   --color-roast: --value(--color-*);
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
 }
 
 @layer base {

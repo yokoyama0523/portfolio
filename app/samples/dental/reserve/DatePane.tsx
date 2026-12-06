@@ -1,9 +1,9 @@
-import { cx } from "~/samples/shared/cx";
-import { jpDate, ymd } from "~/samples/shared/dates";
 import { useHours } from "../admin/hours";
 import { Sentences } from "../components/Sentences";
 import { btn } from "../components/ui";
 import { reserve } from "../content/reserve";
+import { cx } from "../lib/cx";
+import { jpDate, ymd } from "../lib/dates";
 import {
   type Availability,
   availability,

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
-import { addDays, startOfToday, ymd } from "~/samples/shared/dates";
 import { type NewsPost, seedNews } from "../content/posts";
+import { addDays, startOfToday, ymd } from "../lib/dates";
 
 export type Status = "booked" | "arrived" | "cancelled";
 export type Source = "web" | "tel";

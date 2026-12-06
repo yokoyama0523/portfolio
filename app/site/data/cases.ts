@@ -1,4 +1,4 @@
-import { type Sample, samples } from "~/samples/catalog";
+import { type Sample, samples } from "./samples";
 
 export type Case = Sample;
 

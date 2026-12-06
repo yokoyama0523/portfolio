@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
-import { startOfToday } from "~/samples/shared/dates";
 import { DatePicker } from "../components/DatePicker";
+import { cx } from "../lib/cx";
+import { startOfToday } from "../lib/dates";
 import { errorText, input, label as labelClass, required as requiredClass } from "./ui";
 
 type Props = {

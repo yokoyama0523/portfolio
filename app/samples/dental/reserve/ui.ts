@@ -1,4 +1,4 @@
-import type { FieldClasses } from "~/samples/shared/form/TextField";
+import type { FieldClasses } from "../components/form/TextField";
 
 export const fieldset = "mb-12 min-w-0";
 export const legend = "mb-4 font-min text-20 leading-relaxed font-semibold tracking-12";

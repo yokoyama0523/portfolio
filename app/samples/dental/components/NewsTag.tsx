@@ -1,5 +1,5 @@
-import { cx } from "~/samples/shared/cx";
 import type { NewsCategory } from "../content/posts";
+import { cx } from "../lib/cx";
 
 export function NewsTag({ category, className }: { category: NewsCategory; className?: string }) {
   return (

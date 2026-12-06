@@ -1,5 +1,5 @@
-import { cx } from "~/samples/shared/cx";
 import { type Mode, quote } from "../content/quote";
+import { cx } from "../lib/cx";
 
 const modes: Mode[] = ["quote", "visit"];
 

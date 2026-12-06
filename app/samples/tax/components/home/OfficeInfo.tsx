@@ -1,7 +1,7 @@
 import { Fragment } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
+import { Img } from "../Img";
 import { sec } from "./ui";
 
 const { officeInfo } = home;

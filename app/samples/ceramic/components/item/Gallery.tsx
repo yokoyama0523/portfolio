@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import type { ImageAsset } from "~/samples/shared/images";
 import { itemPage } from "../../content/item";
+import { cx } from "../../lib/cx";
+import type { ImageAsset } from "../../lib/images";
 import { photo } from "../../ui";
+import { Img } from "../Img";
 
 export function Gallery({ images, alt }: { images: ImageAsset[]; alt: string }) {
   const [current, setCurrent] = useState(0);

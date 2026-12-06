@@ -1,6 +1,6 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { quote } from "../content/quote";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../quote/ConfirmPane";
 import { ContactPane } from "../quote/ContactPane";
 import { DonePane } from "../quote/DonePane";
@@ -11,7 +11,7 @@ import { nav, primary, step, steps } from "../quote/ui";
 import { STEP, useQuoteForm } from "../quote/useQuoteForm";
 import { VisitFields } from "../quote/VisitFields";
 
-export const meta = () => sampleMeta("corp", quote.meta);
+export const meta = () => pageMeta(quote.meta);
 
 export const handle = { root: "tnum text-13.5 leading-body tracking-3" };
 

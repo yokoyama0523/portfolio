@@ -1,8 +1,8 @@
 import { Fragment } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
 import { reveal } from "../../ui";
+import { Reveal } from "../Reveal";
 import { h2, sec } from "./ui";
 
 const { care } = home;

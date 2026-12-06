@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
+import { type Mode, quote } from "../content/quote";
 import {
   addDays,
   isWeekend,
@@ -7,9 +8,8 @@ import {
   receiptSerial,
   shortDateWithDay,
   startOfToday,
-} from "~/samples/shared/dates";
-import { isEmail, isFilled, isPhone } from "~/samples/shared/validation";
-import { type Mode, quote } from "../content/quote";
+} from "../lib/dates";
+import { isEmail, isFilled, isPhone } from "../lib/validation";
 
 export const STEP = { content: 1, contact: 2, confirm: 3, done: 4 } as const;
 

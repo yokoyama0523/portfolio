@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
 import { company } from "../../content/company";
 import { home } from "../../content/home";
+import { Lines } from "../Lines";
 import { h2, inner, sec, wrap } from "./ui";
 
 const { contact } = home;

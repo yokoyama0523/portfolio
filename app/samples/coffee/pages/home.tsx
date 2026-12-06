@@ -1,8 +1,4 @@
 import { useCallback, useState } from "react";
-import { cx } from "~/samples/shared/cx";
-import { sampleMeta } from "~/samples/shared/meta";
-import { Toast } from "~/samples/shared/Toast";
-import { useActiveSection } from "~/samples/shared/useActiveSection";
 import { useCart } from "../cart/CartContext";
 import { Bean } from "../components/home/Bean";
 import { Brew } from "../components/home/Brew";
@@ -12,10 +8,14 @@ import { Hero } from "../components/home/Hero";
 import { Shop } from "../components/home/Shop";
 import { Subscription } from "../components/home/Subscription";
 import { Visual } from "../components/home/Visual";
+import { Toast } from "../components/Toast";
 import { home, type Scene, type Tone } from "../content/home";
 import { type ProductId, products } from "../content/store";
+import { cx } from "../lib/cx";
+import { pageMeta } from "../lib/meta";
+import { useActiveSection } from "../lib/useActiveSection";
 
-export const meta = () => sampleMeta("coffee", home.meta);
+export const meta = () => pageMeta(home.meta);
 
 export const handle = { root: "palt font-jp text-13 leading-loose" };
 

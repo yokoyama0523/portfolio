@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { jpDate, ymd } from "~/samples/shared/dates";
 import { adminPage } from "../content/admin";
+import { jpDate, ymd } from "../lib/dates";
 import { DateInput } from "./DateInput";
 import type { Slot } from "./DayView";
 import { Sheet } from "./Sheet";

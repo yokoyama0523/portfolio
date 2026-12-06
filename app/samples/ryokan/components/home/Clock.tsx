@@ -1,4 +1,4 @@
-import { cx } from "~/samples/shared/cx";
+import { cx } from "../../lib/cx";
 
 export type ClockFace = { time: string; label: string } | null;
 

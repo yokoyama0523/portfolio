@@ -1,4 +1,5 @@
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
 import { Head } from "./Head";
 import { section } from "./ui";
 
@@ -27,8 +28,11 @@ export function Flow() {
               <small className="block text-11 leading-snug text-mute">{phase.span}</small>
             </span>
             <span
-              className={phase.accent ? "h-2.5 bg-wood" : "h-2.5 bg-sumi"}
-              style={{ gridColumn: `${phase.from + NAME_COLUMN}/${phase.to + NAME_COLUMN}` }}
+              className={cx(
+                "h-2.5",
+                phase.accent ? "bg-wood" : "bg-sumi",
+                `col-start-${phase.from + NAME_COLUMN} col-end-${phase.to + NAME_COLUMN}`,
+              )}
             />
           </div>
         ))}

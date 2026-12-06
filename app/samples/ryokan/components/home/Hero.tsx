@@ -1,7 +1,7 @@
-import { Img } from "~/samples/shared/Img";
-import { Lines } from "~/samples/shared/Lines";
 import { home } from "../../content/home";
 import { cover } from "../../ui";
+import { Img } from "../Img";
+import { Lines } from "../Lines";
 
 const { hero } = home;
 

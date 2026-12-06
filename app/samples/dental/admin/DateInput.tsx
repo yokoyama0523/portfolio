@@ -1,8 +1,8 @@
 import { useId } from "react";
-import { cx } from "~/samples/shared/cx";
-import { jpDate, ymd } from "~/samples/shared/dates";
 import { DatePicker } from "../components/DatePicker";
 import { adminPage } from "../content/admin";
+import { cx } from "../lib/cx";
+import { jpDate, ymd } from "../lib/dates";
 import { fieldName } from "./ui";
 
 const text = adminPage.datePicker;

@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
 import { clinic, reserveLabel } from "../content/clinic";
 import { home } from "../content/home";
+import { Lines } from "./Lines";
 import { btn, h2, prose, telNote, telNumber } from "./ui";
 
 type Props = { title: string; text: readonly string[] };

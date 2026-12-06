@@ -1,12 +1,12 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
-import { Reveal } from "~/samples/shared/Reveal";
 import { useCart } from "../../cart/CartContext";
 import { home } from "../../content/home";
 import { FEW_STOCK, items, store } from "../../content/store";
+import { cx } from "../../lib/cx";
 import { kan, latin, photo, reveal, tax } from "../../ui";
+import { Img } from "../Img";
+import { Reveal } from "../Reveal";
 import { head, headText, headTitle, sec, textLink } from "./ui";
 
 const { pieces } = home;

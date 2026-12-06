@@ -33,7 +33,7 @@ export const home = {
     strip: [
       { image: image("interior.jpg"), caption: "店内・2F" },
       { image: image("cut.jpg"), caption: "ドライカット" },
-      { image: image("scissors.jpg"), caption: "道具", focus: "86% 50%" },
+      { image: image("scissors.jpg"), caption: "道具", focus: "blade" },
     ],
   },
   menu: {
@@ -87,7 +87,7 @@ export const home = {
         latin: "Kazuki So, owner",
         text: "ドライカットと白髪ぼかし。15年目。",
         image: image("stylist-owner.jpg"),
-        focus: "50% 12%",
+        focus: "crown",
       },
       {
         name: "早川 りお",
@@ -115,7 +115,7 @@ export const home = {
     items: [
       { area: "g1", image: image("hero.jpg") },
       { area: "g2", image: image("wash.jpg") },
-      { area: "g3", image: image("scissors.jpg"), focus: "86% 50%" },
+      { area: "g3", image: image("scissors.jpg"), focus: "blade" },
       { area: "g4", image: image("interior-2.jpg") },
       { area: "g5", image: image("cut.jpg") },
       { area: "g6", image: image("editorial.jpg") },

@@ -1,7 +1,10 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
+import { useCart } from "../cart/CartContext";
+import { useFields } from "../components/form/useFields";
+import { useStepper } from "../components/form/useStepper";
+import { checkout } from "../content/checkout";
+import { plans } from "../content/plans";
 import {
   isCardNumber,
   isCvc,
@@ -10,10 +13,7 @@ import {
   isFilled,
   isPhone,
   isZip,
-} from "~/samples/shared/validation";
-import { useCart } from "../cart/CartContext";
-import { checkout } from "../content/checkout";
-import { plans } from "../content/plans";
+} from "../lib/validation";
 
 export const STEP = { delivery: 1, payment: 2, confirm: 3, done: 4 } as const;
 

@@ -1,4 +1,4 @@
-import { Lines } from "~/samples/shared/Lines";
+import { Lines } from "./Lines";
 
 const split = (text: string) => text.split(/(?<=。)/).filter(Boolean);
 

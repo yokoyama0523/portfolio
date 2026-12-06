@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { type DayButtonProps, DayPicker, type Matcher } from "react-day-picker";
 import { ja } from "react-day-picker/locale";
-import { cx } from "~/samples/shared/cx";
-import { startOfToday } from "~/samples/shared/dates";
+import { cx } from "../lib/cx";
+import { startOfToday } from "../lib/dates";
 import { CalendarIcon } from "./Icons";
 
 const POP_WIDTH = 340;

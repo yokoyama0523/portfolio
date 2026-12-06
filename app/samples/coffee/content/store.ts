@@ -1,6 +1,6 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("coffee");
+const home = site.home;
 
 export const store = {
   name: "KUMO ROASTERY",

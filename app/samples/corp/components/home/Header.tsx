@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
 import { company } from "../../content/company";
 import { home } from "../../content/home";
+import { cx } from "../../lib/cx";
 import { Logo } from "./Logo";
 
 export function Header({ solid }: { solid: boolean }) {

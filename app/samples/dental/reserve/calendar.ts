@@ -1,4 +1,3 @@
-import { addDays, ymd } from "~/samples/shared/dates";
 import {
   fits,
   freeChairs,
@@ -8,6 +7,7 @@ import {
   slotTimes,
   toMinutes,
 } from "../admin/store";
+import { addDays, ymd } from "../lib/dates";
 
 export const calendar = {
   dayNames: ["日", "月", "火", "水", "木", "金", "土"],

@@ -1,6 +1,6 @@
-import { Img } from "~/samples/shared/Img";
-import { Lines } from "~/samples/shared/Lines";
 import { home } from "../../content/home";
+import { Img } from "../Img";
+import { Lines } from "../Lines";
 import { Sentences } from "../Sentences";
 import { prose, secHead, secTitle, section } from "../ui";
 

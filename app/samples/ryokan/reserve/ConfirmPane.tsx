@@ -1,7 +1,7 @@
-import { jpDate } from "~/samples/shared/dates";
-import { Summary } from "~/samples/shared/form/Summary";
+import { Summary } from "../components/form/Summary";
 import { reserve } from "../content/reserve";
 import { yen } from "../content/rooms";
+import { jpDate } from "../lib/dates";
 import { isoToDate } from "./availability";
 import { fieldset, ghost, hint, legend, nav, primary } from "./ui";
 import { STEP, type StayForm } from "./useStayForm";

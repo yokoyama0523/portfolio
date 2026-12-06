@@ -1,6 +1,6 @@
-import { cx } from "~/samples/shared/cx";
 import { useCart } from "../cart/CartContext";
 import { home } from "../content/home";
+import { cx } from "../lib/cx";
 
 export function CartButton({ className }: { className?: string }) {
   const { count, setOpen } = useCart();

@@ -1,8 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { startOfToday } from "~/samples/shared/dates";
-import { sampleMeta } from "~/samples/shared/meta";
+import { Link, Navigate, useNavigate } from "react-router";
 import { AdminLogin } from "../admin/AdminLogin";
 import { DayView, type Slot } from "../admin/DayView";
 import { Drawer } from "../admin/Drawer";
@@ -15,10 +12,16 @@ import { root } from "../admin/ui";
 import { WindowMark } from "../components/Icons";
 import { adminPage as text } from "../content/admin";
 import { clinic as site } from "../content/clinic";
+import { cx } from "../lib/cx";
+import { startOfToday } from "../lib/dates";
+import { pageMeta } from "../lib/meta";
+import type { Route } from "./+types/admin";
 
-export const meta = () => sampleMeta("dental", text.meta);
+export const meta = () => pageMeta(text.meta);
 
-const [firstView] = text.views;
+const [firstView, ...restViews] = text.views;
+const viewPath = (id: string) =>
+  id === firstView.id ? site.paths.admin : `${site.paths.admin}${id}/`;
 const footLink = "cursor-pointer text-left text-ink-2 underline underline-offset-4";
 
 const parse = (date: string) => {
@@ -26,11 +29,10 @@ const parse = (date: string) => {
   return new Date(y, m - 1, d);
 };
 
-export default function DentalAdmin() {
+export default function DentalAdmin({ params }: Route.ComponentProps) {
   const data = useClinic();
-  const location = useLocation();
   const navigate = useNavigate();
-  const view = text.views.find((item) => item.id === location.hash.replace("#", "")) ?? firstView;
+  const view = params.view ? restViews.find((item) => item.id === params.view) : firstView;
   const [date, setDate] = useState<Date | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [slot, setSlot] = useState<Slot | null>(null);
@@ -61,6 +63,7 @@ export default function DentalAdmin() {
     openReservation(id);
   };
 
+  if (!view) return <Navigate to={site.paths.admin} replace />;
   if (!data || !date) return <div className={root} />;
   if (!data.signedIn)
     return (
@@ -89,7 +92,7 @@ export default function DentalAdmin() {
             {text.views.map((item) => (
               <Link
                 key={item.id}
-                to={{ hash: item.id }}
+                to={viewPath(item.id)}
                 className={cx(
                   "rounded-box px-3 py-2.25 max-md:whitespace-nowrap",
                   item.id === view.id ? "bg-ink text-white" : "hover:bg-mist",
@@ -109,7 +112,7 @@ export default function DentalAdmin() {
               className={footLink}
               onClick={() => {
                 clinicActions.signOut();
-                navigate({ hash: "" });
+                navigate(site.paths.admin);
               }}
             >
               {text.logout}

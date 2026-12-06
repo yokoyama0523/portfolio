@@ -1,6 +1,6 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
-import { cover } from "../../ui";
+import { cover, framing } from "../../ui";
+import { Img } from "../Img";
 import { h2, section, split } from "./ui";
 
 const { concept } = home;
@@ -29,9 +29,8 @@ export function Concept() {
             }
           >
             <Img
-              className={cover}
+              className={item.focus ? `${cover} ${framing[item.focus]}` : cover}
               image={item.image}
-              style={item.focus ? { objectPosition: item.focus } : undefined}
             />
             <figcaption className="mt-1.5 text-10.5 tracking-8 text-mute">
               {item.caption}

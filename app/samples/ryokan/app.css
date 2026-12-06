@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -106,6 +105,8 @@
   --transition-property-page: background-color, color;
   --transition-property-tone: background, color;
 
+  --object-position-door: 50% 22%;
+  --object-position-tub: 62% 50%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);
@@ -140,8 +141,6 @@
   }
 }
 
-@import "../shared/credit.css";
-
 @custom-variant bad (&[aria-invalid="true"]);
 @custom-variant datetime (&::-webkit-datetime-edit);
 
@@ -168,15 +167,6 @@
   transition:
     opacity 1.2s ease,
     transform 1.2s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
-  --sample-gutter-start: var(--spacing-indent);
-
-  @variant max-lg {
-    --sample-gutter-start: var(--spacing-gut);
-  }
 }
 
 @layer base {

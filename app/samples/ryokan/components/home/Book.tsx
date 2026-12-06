@@ -1,9 +1,9 @@
 import { Fragment, type Ref } from "react";
 import { Form } from "react-router";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
 import { inn } from "../../content/inn";
 import { h2, reveal } from "../../ui";
+import { Reveal } from "../Reveal";
 
 const { book } = home;
 const label = "block text-11 tracking-20 text-fg-2";

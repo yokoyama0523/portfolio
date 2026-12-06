@@ -1,6 +1,6 @@
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
 import { reveal } from "../../ui";
+import { Reveal } from "../Reveal";
 import { head, headTitle, sec } from "./ui";
 
 const { guide } = home;

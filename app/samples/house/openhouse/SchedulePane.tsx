@@ -1,4 +1,4 @@
-import { Choice } from "~/samples/shared/form/Choice";
+import { Choice } from "../components/form/Choice";
 import { openhouse } from "../content/openhouse";
 import { fieldset, hidden, hint, legend, nav, primary } from "./ui";
 import { type OpenhouseForm, STEP } from "./useOpenhouseForm";

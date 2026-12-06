@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -101,6 +100,8 @@
   --container-box: 460px;
 
   --object-position-face: 50% 20%;
+  --object-position-blade: 86% 50%;
+  --object-position-crown: 50% 12%;
 
   --content-ok: "○";
   --content-few: "△";
@@ -136,17 +137,10 @@
   }
 }
 
-@import "../shared/credit.css";
-
 @custom-variant bad (&[aria-invalid="true"]);
 
 @utility palt {
   font-feature-settings: "palt" 1;
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
-  --sample-credit-offset: 84px;
 }
 
 @layer base {

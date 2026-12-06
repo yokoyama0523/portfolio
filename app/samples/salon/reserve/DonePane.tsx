@@ -1,7 +1,7 @@
 import { Link } from "react-router";
-import { jpDate } from "~/samples/shared/dates";
 import { reserve } from "../content/reserve";
 import { salon } from "../content/salon";
+import { jpDate } from "../lib/dates";
 import { ghost } from "./ui";
 import type { ReserveForm } from "./useReserveForm";
 
