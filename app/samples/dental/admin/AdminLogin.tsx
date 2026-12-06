@@ -1,19 +1,27 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { Logo } from "../components/Logo";
+import { Button } from "../components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "../components/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../components/ui/field";
+import { Input } from "../components/ui/input";
 import { adminPage } from "../content/admin";
 import { clinic } from "../content/clinic";
-import { clinicActions } from "./store";
-import { btn, inputBase, lead, underline } from "./ui";
+import { clinicActions } from "../store/clinic";
 
 const text = adminPage.login;
-const label = "mb-1 block text-12 font-medium";
-const field = `${inputBase} min-h-11 w-full`;
 
 export function AdminLogin() {
   const [id, setId] = useState(text.credentials.id);
   const [password, setPassword] = useState(text.credentials.password);
-  const [message, setMessage] = useState("");
+  const [wrong, setWrong] = useState(false);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -21,60 +29,60 @@ export function AdminLogin() {
       clinicActions.signIn();
       return;
     }
-    setMessage(text.wrong);
+    setWrong(true);
   };
 
   return (
-    <div className="grid min-h-screen place-items-center p-5">
-      <form
-        className="w-login rounded-md border border-line bg-paper px-8 py-9"
-        noValidate
-        onSubmit={submit}
-      >
-        <Logo />
-        <h1 className="mt-5 mb-1 font-min text-18 leading-relaxed font-semibold tracking-10">
-          {text.title}
-        </h1>
-        <p className={lead}>{text.lead}</p>
-        <p className="mt-4 mb-5 rounded-box bg-mist px-3 py-2 text-12 text-ink-2">{text.demo}</p>
-        <div className="mb-3.5">
-          <label className={label} htmlFor="adm-id">
-            {text.id}
-          </label>
-          <input
-            id="adm-id"
-            type="text"
-            className={field}
-            autoComplete="username"
-            value={id}
-            onChange={(event) => setId(event.target.value)}
-          />
-        </div>
-        <div className="mb-3.5">
-          <label className={label} htmlFor="adm-pw">
-            {text.password}
-          </label>
-          <input
-            id="adm-pw"
-            type="password"
-            className={field}
-            autoComplete="current-password"
-            value={password}
-            onChange={(event) => setPassword(event.target.value)}
-          />
-        </div>
-        <p className="min-h-alert text-12 text-sun" role="alert">
-          {message}
-        </p>
-        <button type="submit" className={`${btn({ size: "min-h-11.5" })} w-full`}>
-          {text.submit}
-        </button>
-        <p className="mt-4 text-13">
-          <Link className={underline} to={clinic.paths.home}>
+    <main className="grid min-h-svh place-items-center bg-mist p-5 text-sm leading-normal tracking-normal">
+      <Card className="w-login gap-5 shadow-sm">
+        <CardHeader className="gap-3">
+          <Logo />
+          <CardTitle className="mt-2 font-min text-lg tracking-8">
+            <h1>{text.title}</h1>
+          </CardTitle>
+          <CardDescription>{text.lead}</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form id="admin-login" noValidate onSubmit={submit}>
+            <FieldGroup className="gap-4">
+              <p className="rounded-md bg-mist px-3 py-2 text-xs text-muted-foreground">
+                {text.demo}
+              </p>
+              <Field data-invalid={wrong || undefined}>
+                <FieldLabel htmlFor="adm-id">{text.id}</FieldLabel>
+                <Input
+                  id="adm-id"
+                  autoComplete="username"
+                  value={id}
+                  aria-invalid={wrong || undefined}
+                  onChange={(event) => setId(event.target.value)}
+                />
+              </Field>
+              <Field data-invalid={wrong || undefined}>
+                <FieldLabel htmlFor="adm-pw">{text.password}</FieldLabel>
+                <Input
+                  id="adm-pw"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  aria-invalid={wrong || undefined}
+                  aria-describedby={wrong ? "adm-error" : undefined}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                {wrong && <FieldError id="adm-error">{text.wrong}</FieldError>}
+              </Field>
+            </FieldGroup>
+          </form>
+        </CardContent>
+        <CardFooter className="grid gap-4">
+          <Button type="submit" form="admin-login" className="w-full">
+            {text.submit}
+          </Button>
+          <Link className="text-sm underline underline-offset-4" to={clinic.paths.home}>
             {text.back}
           </Link>
-        </p>
-      </form>
-    </div>
+        </CardFooter>
+      </Card>
+    </main>
   );
 }
