@@ -1,186 +1,157 @@
-import { useState } from "react";
-import { adminPage } from "../../content/admin";
-import { ordersPage } from "../../content/office/orders";
+import { DownloadIcon } from "lucide-react";
+import { Button } from "../../components/ui/button";
+import { TableCell, TableRow } from "../../components/ui/table";
+import { officeCommon } from "../../content/office/nav";
 import { reportsPage } from "../../content/office/reports";
-import { ymd } from "../../lib/dates";
-import { useOffice } from "../../store/office/OfficeContext";
 import { yen } from "../../store/pricing";
-import { useShop } from "../../store/ShopContext";
-import { DownloadIcon } from "../Icons";
-import { BarList, Columns, download, Kpi, KpiRow, Panel, useNow } from "../kit";
-import { compactYen, ordersCsv } from "../stats";
-import { mute, secondary, tableBase, tableWrap, td, tdRight, th, thRight } from "../ui";
-import { delta, netOf, rangeOf, refundsIn, signed, unitsOf } from "./data";
+import { TrendChart } from "../charts/TrendChart";
+import { BarList } from "../common/BarList";
+import { DeltaBadge } from "../common/DeltaBadge";
+import { KpiCard } from "../common/KpiCard";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import type { ScreenProps } from "../screens";
+import { compactYen } from "../stats";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
 import { RangePicker } from "./RangePicker";
+import { useRange } from "./useRange";
+import { type SalesDay, useSalesReport } from "./useSalesReport";
 
 const text = reportsPage.sales;
+const head = text.columns;
 const k = text.kpis;
-const c = text.columns;
+const amounts = ["gross", "discount", "ship", "total"] as const;
+const minus = (value: number) => (value ? `−${yen(value)}` : officeCommon.none);
 
-export function SalesReport() {
-  const { orders } = useShop();
-  const office = useOffice();
-  const now = useNow();
-  const [days, setDays] = useState(30);
-  if (!now) return null;
-  const returns = office.data?.returns ?? [];
-  const current = rangeOf(orders.all, now, days);
-  const before = rangeOf(orders.all, now, days, days);
-  const sum = (list: typeof current.live, pick: (order: (typeof list)[number]) => number) =>
-    list.reduce((total, order) => total + pick(order), 0);
-  const gross = sum(current.live, (order) => order.total);
-  const grossBefore = sum(before.live, (order) => order.total);
-  const discount = sum(current.live, (order) => order.discount);
-  const refund = refundsIn(returns, current.inside);
-  const net = sum(current.live, netOf) - refund;
-  const netBefore = sum(before.live, netOf) - refundsIn(returns, before.inside);
-  const count = current.live.length;
-  const average = count ? gross / count : 0;
-  const averageBefore = before.live.length ? grossBefore / before.live.length : 0;
-
-  const daily = current.keys.map((day) => {
-    const list = current.live.filter((order) => ymd(new Date(order.at)) === day);
-    return {
-      day,
-      orders: list.length,
-      units: sum(list, unitsOf),
-      gross: sum(list, (order) => order.sub),
-      discount: sum(list, (order) => order.discount),
-      ship: sum(list, (order) => order.ship + order.cod + order.gift),
-      total: sum(list, (order) => order.total),
-    };
-  });
-  const totals = daily.reduce(
-    (all, row) => ({
-      orders: all.orders + row.orders,
-      units: all.units + row.units,
-      gross: all.gross + row.gross,
-      discount: all.discount + row.discount,
-      ship: all.ship + row.ship,
-      total: all.total + row.total,
+const helper = columnsOf<SalesDay>();
+const columns = helper.columns([
+  helper.accessor("day", {
+    header: head.day,
+    enableSorting: true,
+    sortDescFirst: true,
+    cell: ({ getValue }) => (
+      <span className="font-en whitespace-nowrap tabular-nums">
+        {getValue().replace(/-/g, "/")}
+      </span>
+    ),
+  }),
+  helper.accessor("orders", {
+    header: head.orders,
+    enableSorting: true,
+    meta: { align: "end" },
+  }),
+  helper.accessor("units", { header: head.units, enableSorting: true, meta: { align: "end" } }),
+  ...amounts.map((key) =>
+    helper.accessor(key, {
+      header: head[key],
+      enableSorting: true,
+      meta: { align: "end" },
+      cell: ({ getValue }) => (
+        <span className="font-en">{key === "discount" ? minus(getValue()) : yen(getValue())}</span>
+      ),
     }),
-    { orders: 0, units: 0, gross: 0, discount: 0, ship: 0, total: 0 },
-  );
-  const payments = (["card", "cvs", "cod"] as const).map((pay) => {
-    const value = sum(
-      current.live.filter((order) => order.pay === pay),
-      (order) => order.total,
-    );
-    return { id: pay, label: adminPage.orders.payNames[pay], value, display: yen(value) };
-  });
-  const channels = (["web", "phone"] as const).map((channel) => {
-    const value = sum(
-      current.live.filter((order) => order.channel === channel),
-      (order) => order.total,
-    );
-    return { id: channel, label: ordersPage.detail.channel[channel], value, display: yen(value) };
-  });
+  ),
+]);
 
+function Totals({ row }: { row: SalesDay }) {
   return (
-    <div className="grid grid-cols-one gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <RangePicker value={days} onChange={setDays} />
-        <button
-          type="button"
-          className={secondary}
-          onClick={() =>
-            download(
-              text.csvName,
-              ordersCsv(
-                Object.values(c),
-                daily.map((row) => [
-                  row.day,
-                  row.orders,
-                  row.units,
-                  row.gross,
-                  row.discount,
-                  row.ship,
-                  row.total,
-                ]),
-              ),
-            )
-          }
-        >
-          <DownloadIcon className="size-3.5" />
-          {reportsPage.csv}
-        </button>
-      </div>
-      <div>
-        <KpiRow columns="grid-cols-three max-md:grid-cols-two">
-          <Kpi label={k.gross} value={compactYen(gross)} note={signed(delta(gross, grossBefore))} />
-          <Kpi label={k.net} value={compactYen(net)} note={signed(delta(net, netBefore))} />
-          <Kpi label={k.orders} value={count} note={signed(delta(count, before.live.length))} />
-          <Kpi
-            label={k.average}
-            value={yen(average)}
-            note={signed(delta(average, averageBefore))}
+    <TableRow className="font-medium">
+      <TableCell className="px-4">{row.day}</TableCell>
+      <TableCell className="px-4 text-right tabular-nums">{row.orders}</TableCell>
+      <TableCell className="px-4 text-right tabular-nums">{row.units}</TableCell>
+      {amounts.map((key) => (
+        <TableCell key={key} className="px-4 text-right font-en tabular-nums">
+          {key === "discount" ? minus(row[key]) : yen(row[key])}
+        </TableCell>
+      ))}
+    </TableRow>
+  );
+}
+
+function Report({ now, days }: { now: Date; days: number }) {
+  const report = useSalesReport(now, days);
+  const { kpis } = report;
+  return (
+    <>
+      <div className="grid gap-2">
+        <div className="grid grid-cols-three gap-4 max-md:grid-cols-two">
+          <KpiCard
+            label={k.gross}
+            value={compactYen(kpis.gross.value)}
+            note={<DeltaBadge value={kpis.gross.delta} />}
           />
-          <Kpi label={k.discount} value={yen(discount)} />
-          <Kpi label={k.refund} value={yen(refund)} />
-        </KpiRow>
-        <p className={mute}>
+          <KpiCard
+            label={k.net}
+            value={compactYen(kpis.net.value)}
+            note={<DeltaBadge value={kpis.net.delta} />}
+          />
+          <KpiCard
+            label={k.orders}
+            value={kpis.orders.value}
+            note={<DeltaBadge value={kpis.orders.delta} />}
+          />
+          <KpiCard
+            label={k.average}
+            value={yen(kpis.average.value)}
+            note={<DeltaBadge value={kpis.average.delta} />}
+          />
+          <KpiCard label={k.discount} value={yen(kpis.discount)} />
+          <KpiCard label={k.refund} value={yen(kpis.refund)} />
+        </div>
+        <p className="text-xs text-muted-foreground">
           {reportsPage.compare}
           {text.netNote}
         </p>
       </div>
       <Panel title={text.chart}>
-        <Columns
-          data={daily.map((row) => ({ day: row.day, value: row.total }))}
-          label={text.chart}
+        <TrendChart
+          data={report.trend}
+          labels={{ now: text.chartNow, before: text.chartBefore }}
           format={yen}
+          axis={compactYen}
+          label={text.chart}
         />
       </Panel>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
         <Panel title={text.byPay}>
-          <BarList rows={payments} />
+          <BarList rows={report.byPay.map((row) => ({ ...row, display: yen(row.value) }))} />
         </Panel>
         <Panel title={text.byChannel}>
-          <BarList rows={channels} />
+          <BarList rows={report.byChannel.map((row) => ({ ...row, display: yen(row.value) }))} />
         </Panel>
       </div>
-      <Panel title={text.table} flush>
-        <div className={`${tableWrap} max-h-modal overflow-y-auto`}>
-          <table className={tableBase}>
-            <thead className="sticky top-0">
-              <tr>
-                <th className={th}>{c.day}</th>
-                <th className={thRight}>{c.orders}</th>
-                <th className={thRight}>{c.units}</th>
-                <th className={thRight}>{c.gross}</th>
-                <th className={thRight}>{c.discount}</th>
-                <th className={thRight}>{c.ship}</th>
-                <th className={thRight}>{c.total}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...daily].reverse().map((row) => (
-                <tr key={row.day}>
-                  <td className={`${td} font-en whitespace-nowrap tabular-nums`}>
-                    {row.day.replace(/-/g, "/")}
-                  </td>
-                  <td className={tdRight}>{row.orders}</td>
-                  <td className={tdRight}>{row.units}</td>
-                  <td className={tdRight}>{yen(row.gross)}</td>
-                  <td className={tdRight}>{row.discount ? `−${yen(row.discount)}` : "—"}</td>
-                  <td className={tdRight}>{yen(row.ship)}</td>
-                  <td className={tdRight}>{yen(row.total)}</td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr className="bg-admin-head font-medium">
-                <td className={td}>{text.total}</td>
-                <td className={tdRight}>{totals.orders}</td>
-                <td className={tdRight}>{totals.units}</td>
-                <td className={tdRight}>{yen(totals.gross)}</td>
-                <td className={tdRight}>{totals.discount ? `−${yen(totals.discount)}` : "—"}</td>
-                <td className={tdRight}>{yen(totals.ship)}</td>
-                <td className={tdRight}>{yen(totals.total)}</td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
+      <Panel
+        title={text.table}
+        flush
+        action={
+          <Button variant="outline" size="sm" onClick={report.exportCsv}>
+            <DownloadIcon />
+            {reportsPage.csv}
+          </Button>
+        }
+      >
+        <DataTable
+          columns={columns}
+          data={report.daily}
+          rowId={(row) => row.day}
+          empty={reportsPage.products.none}
+          sorting={[{ id: "day", desc: true }]}
+          footer={<Totals row={report.totals} />}
+        />
       </Panel>
-    </div>
+    </>
+  );
+}
+
+export function SalesReport({ title }: ScreenProps) {
+  const now = useNow();
+  const range = useRange();
+  return (
+    <>
+      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+      {now && <Report now={now} days={range.days} />}
+    </>
   );
 }

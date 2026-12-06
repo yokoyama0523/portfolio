@@ -1,159 +1,142 @@
-import { useState } from "react";
-import {
-  devices,
-  funnel,
-  reportsPage,
-  topPages,
-  trafficSources,
-} from "../../content/office/reports";
-import { ymd } from "../../lib/dates";
-import { useShop } from "../../store/ShopContext";
-import { BarList, Columns, Kpi, KpiRow, Panel, ratio, useNow } from "../kit";
-import { mute, tableBase, tableWrap, td, tdRight, th, thRight } from "../ui";
-import { dailyHash, delta, rangeOf, signed } from "./data";
+import { reportsPage } from "../../content/office/reports";
+import { TrendChart } from "../charts/TrendChart";
+import { BarList } from "../common/BarList";
+import { DeltaBadge } from "../common/DeltaBadge";
+import { KpiCard } from "../common/KpiCard";
+import { KpiGrid } from "../common/KpiGrid";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import type { ScreenProps } from "../screens";
+import { ratio } from "../stats";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
 import { RangePicker } from "./RangePicker";
+import { type PageRow, type SourceRow, useAccessReport } from "./useAccessReport";
+import { useRange } from "./useRange";
 
 const text = reportsPage.access;
-const c = text.columns;
-const BASE = 150;
-const SPREAD = 90;
-const WEEKEND = 1.2;
-const PER_ORDER = 18;
-const RETURNING = 0.22;
-const BOUNCE = 0.38;
-const BOUNCE_SPREAD = 0.08;
-const VIEWS_PER_SESSION = 1.8;
-
-const sessionsOn = (day: string, placed: number) => {
-  const weekday = new Date(`${day}T00:00`).getDay();
-  const lift = weekday === 0 || weekday === 6 ? WEEKEND : 1;
-  return Math.round((BASE + dailyHash(day, 7) * SPREAD) * lift + placed * PER_ORDER);
-};
-
+const head = text.columns;
 const count = (value: number) => value.toLocaleString("ja-JP");
+const percent = (value: number) => `${Math.round(value * 100)}%`;
 
-export function AccessReport() {
-  const { orders } = useShop();
-  const now = useNow();
-  const [days, setDays] = useState(30);
-  if (!now) return null;
-  const current = rangeOf(orders.all, now, days);
-  const before = rangeOf(orders.all, now, days, days);
-  const placedOn = (day: string) =>
-    orders.all.filter((order) => ymd(new Date(order.at)) === day).length;
-  const daily = current.keys.map((day) => ({ day, value: sessionsOn(day, placedOn(day)) }));
-  const sessions = daily.reduce((sum, row) => sum + row.value, 0);
-  const sessionsBefore = before.keys.reduce((sum, day) => sum + sessionsOn(day, placedOn(day)), 0);
-  const placed = current.live.length;
-  const weight = trafficSources.reduce((sum, source) => sum + source.share * source.cvr, 0);
-  const sources = trafficSources.map((source) => {
-    const visits = Math.round(sessions * source.share);
-    const share = (source.share * source.cvr) / weight;
-    return { ...source, visits, orders: Math.round(placed * share) };
-  });
-  const bounce = BOUNCE + dailyHash(ymd(now), days) * BOUNCE_SPREAD;
-  const steps = [
-    ...funnel.map((step) => ({
-      id: step.id,
-      label: step.label,
-      value: Math.round(sessions * step.rate),
-    })),
-    { id: "done", label: text.funnelDone, value: placed },
-  ];
+const sourceHelper = columnsOf<SourceRow>();
+const sourceColumns = sourceHelper.columns([
+  sourceHelper.accessor("label", {
+    header: head.source,
+    cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
+  }),
+  sourceHelper.accessor("visits", {
+    header: head.sessions,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ getValue }) => count(getValue()),
+  }),
+  sourceHelper.accessor("orders", {
+    header: head.orders,
+    enableSorting: true,
+    meta: { align: "end" },
+  }),
+  sourceHelper.accessor((row) => (row.visits ? row.orders / row.visits : 0), {
+    id: "cvr",
+    header: head.cvr,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ row }) => ratio(row.original.orders, row.original.visits),
+  }),
+]);
 
+const pageHelper = columnsOf<PageRow>();
+const pageColumns = pageHelper.columns([
+  pageHelper.accessor("label", {
+    header: head.page,
+    cell: ({ row, getValue }) => (
+      <span className="grid">
+        {getValue()}
+        <span className="font-en text-xs text-muted-foreground">{row.original.path}</span>
+      </span>
+    ),
+  }),
+  pageHelper.accessor("views", {
+    header: head.views,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ getValue }) => count(getValue()),
+  }),
+]);
+
+function Report({ now, days }: { now: Date; days: number }) {
+  const report = useAccessReport(now, days);
+  const { kpis } = report;
   return (
-    <div className="grid grid-cols-one gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <RangePicker value={days} onChange={setDays} />
-        <p className={mute}>{text.note}</p>
+    <>
+      <div className="grid gap-2">
+        <KpiGrid>
+          <KpiCard
+            label={text.kpis.sessions}
+            value={count(kpis.sessions.value)}
+            note={<DeltaBadge value={kpis.sessions.delta} />}
+          />
+          <KpiCard label={text.kpis.users} value={count(kpis.users)} />
+          <KpiCard label={text.kpis.cvr} value={ratio(kpis.placed, kpis.sessions.value)} />
+          <KpiCard label={text.kpis.bounce} value={`${(kpis.bounce * 100).toFixed(1)}%`} />
+        </KpiGrid>
+        <p className="text-xs text-muted-foreground">
+          {reportsPage.compare}
+          {text.note}
+        </p>
       </div>
-      <KpiRow>
-        <Kpi
-          label={text.kpis.sessions}
-          value={count(sessions)}
-          note={signed(delta(sessions, sessionsBefore))}
-        />
-        <Kpi label={text.kpis.users} value={count(Math.round(sessions * (1 - RETURNING)))} />
-        <Kpi label={text.kpis.cvr} value={ratio(placed, sessions)} />
-        <Kpi label={text.kpis.bounce} value={`${(bounce * 100).toFixed(1)}%`} />
-      </KpiRow>
       <Panel title={text.chart}>
-        <Columns data={daily} label={text.chart} format={count} />
+        <TrendChart
+          data={report.trend}
+          labels={{ now: text.chartNow, before: text.chartBefore }}
+          format={count}
+          axis={count}
+          label={text.chart}
+        />
       </Panel>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
         <Panel title={text.sources} flush>
-          <div className={tableWrap}>
-            <table className={tableBase}>
-              <thead>
-                <tr>
-                  <th className={th}>{c.source}</th>
-                  <th className={thRight}>{c.sessions}</th>
-                  <th className={thRight}>{c.orders}</th>
-                  <th className={thRight}>{c.cvr}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {sources.map((source) => (
-                  <tr key={source.id}>
-                    <td className={`${td} whitespace-nowrap`}>{source.label}</td>
-                    <td className={tdRight}>{count(source.visits)}</td>
-                    <td className={tdRight}>{source.orders}</td>
-                    <td className={tdRight}>{ratio(source.orders, source.visits)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable
+            columns={sourceColumns}
+            data={report.sources}
+            rowId={(row) => row.id}
+            empty={reportsPage.products.none}
+            paginate={false}
+          />
         </Panel>
         <div className="grid content-start gap-4">
           <Panel title={text.devices}>
             <BarList
-              rows={devices.map((device) => ({
-                id: device.id,
-                label: device.label,
-                value: device.share,
-                display: `${Math.round(device.share * 100)}%`,
-              }))}
+              rows={report.devices.map((row) => ({ ...row, display: percent(row.value) }))}
               max={1}
             />
           </Panel>
           <Panel title={text.funnel}>
-            <BarList
-              rows={steps.map((step) => ({
-                id: step.id,
-                label: step.label,
-                value: step.value,
-                display: count(step.value),
-              }))}
-            />
+            <BarList rows={report.funnel.map((row) => ({ ...row, display: count(row.value) }))} />
           </Panel>
         </div>
       </div>
       <Panel title={text.pages} flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={th}>{c.page}</th>
-                <th className={thRight}>{c.views}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {topPages.map((page) => (
-                <tr key={page.path}>
-                  <td className={td}>
-                    <span className="block">{page.label}</span>
-                    <span className={`${mute} font-en`}>{page.path}</span>
-                  </td>
-                  <td className={tdRight}>
-                    {count(Math.round(sessions * VIEWS_PER_SESSION * page.share))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={pageColumns}
+          data={report.pages}
+          rowId={(row) => row.path}
+          empty={reportsPage.products.none}
+          paginate={false}
+        />
       </Panel>
-    </div>
+    </>
+  );
+}
+
+export function AccessReport({ title }: ScreenProps) {
+  const now = useNow();
+  const range = useRange();
+  return (
+    <>
+      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+      {now && <Report now={now} days={range.days} />}
+    </>
   );
 }

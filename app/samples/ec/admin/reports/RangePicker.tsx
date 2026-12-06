@@ -1,32 +1,23 @@
+import { ToggleGroup, ToggleGroupItem } from "../../components/ui/toggle-group";
 import { reportsPage } from "../../content/office/reports";
 
-const text = reportsPage;
+type Props = { value: string; onChange: (id: string) => void };
 
-export function RangePicker({
-  value,
-  onChange,
-}: {
-  value: number;
-  onChange: (days: number) => void;
-}) {
+export function RangePicker({ value, onChange }: Props) {
   return (
-    <fieldset className="flex justify-self-start rounded-tab border border-line bg-w p-0.5">
-      <legend className="sr-only">{text.rangeLabel}</legend>
-      {text.ranges.map((range) => (
-        <label
-          key={range.id}
-          className="cursor-pointer rounded-tab px-3 py-1.5 text-12 text-mute transition-colors hover:text-ink input-checked:bg-ink input-checked:text-w input-focus:outline-2 input-focus:outline-ink"
-        >
-          <input
-            type="radio"
-            name="range"
-            className="sr-only"
-            checked={value === range.days}
-            onChange={() => onChange(range.days)}
-          />
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      size="sm"
+      value={value}
+      onValueChange={(next) => next && onChange(next)}
+      aria-label={reportsPage.rangeLabel}
+    >
+      {reportsPage.ranges.map((range) => (
+        <ToggleGroupItem key={range.id} value={range.id} className="px-3">
           {range.label}
-        </label>
+        </ToggleGroupItem>
       ))}
-    </fieldset>
+    </ToggleGroup>
   );
 }

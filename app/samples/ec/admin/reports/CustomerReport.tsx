@@ -1,139 +1,96 @@
-import { useState } from "react";
-import { Link } from "react-router";
-import { customersPage } from "../../content/office/customers";
 import { reportsPage } from "../../content/office/reports";
-import { orderStatus } from "../../content/orderStatus";
-import { useOffice } from "../../store/office/OfficeContext";
+import { paths } from "../../content/paths";
 import { yen } from "../../store/pricing";
-import { useShop } from "../../store/ShopContext";
-import { customerHref } from "../customers/CustomerList";
-import { rankOf, yearTotals } from "../customers/rank";
-import { BarList, Kpi, KpiRow, Panel, ratio, useNow } from "../kit";
-import { compactYen, initialOf } from "../stats";
-import { avatar, tableBase, tableWrap, td, tdRight, th, thRight } from "../ui";
-import { rangeOf } from "./data";
+import { BarList } from "../common/BarList";
+import { KpiCard } from "../common/KpiCard";
+import { KpiGrid } from "../common/KpiGrid";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { Person } from "../common/Person";
+import { RowLink } from "../common/RowLink";
+import type { ScreenProps } from "../screens";
+import { compactYen, ratio } from "../stats";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
 import { RangePicker } from "./RangePicker";
+import { type TopBuyer, useCustomerReport } from "./useCustomerReport";
+import { useRange } from "./useRange";
 
 const text = reportsPage.customers;
-const PREFS = 10;
-const TOP = 10;
+const head = text.columns;
 
-export function CustomerReport() {
-  const { orders, users } = useShop();
-  const office = useOffice();
-  const now = useNow();
-  const [days, setDays] = useState(30);
-  if (!now) return null;
-  const current = rangeOf(orders.all, now, days);
-  const firstOrder: Record<string, string> = {};
-  for (const order of orders.all)
-    if (
-      order.status !== orderStatus.cancelled &&
-      (!firstOrder[order.email] || order.at < firstOrder[order.email])
-    )
-      firstOrder[order.email] = order.at;
-  const byBuyer = new Map<string, { name: string; orders: number; sales: number }>();
-  for (const order of current.live) {
-    const row = byBuyer.get(order.email) ?? { name: order.name, orders: 0, sales: 0 };
-    byBuyer.set(order.email, { ...row, orders: row.orders + 1, sales: row.sales + order.total });
-  }
-  const buyers = [...byBuyer.keys()];
-  const fresh = buyers.filter((email) => current.inside(firstOrder[email] ?? ""));
-  const memberOrders = current.live.filter((order) => users[order.email]).length;
-  const sales = (list: typeof current.live) => list.reduce((sum, order) => sum + order.total, 0);
-  const prefSales: Record<string, number> = {};
-  for (const order of current.live)
-    prefSales[order.addr.pref] = (prefSales[order.addr.pref] ?? 0) + order.total;
-  const prefs = Object.entries(prefSales)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, PREFS)
-    .map(([id, value]) => ({ id, label: id, value, display: compactYen(value) }));
-  const ranks = office.data?.ranks ?? [];
-  const year = yearTotals(orders.all, now);
-  const rankRows = [
-    ...ranks.map((rank) => {
-      const value = sales(
-        current.live.filter(
-          (order) => users[order.email] && rankOf(ranks, year[order.email] ?? 0)?.id === rank.id,
-        ),
-      );
-      return { id: rank.id, label: rank.name, value, display: compactYen(value) };
-    }),
-    (() => {
-      const value = sales(current.live.filter((order) => !users[order.email]));
-      return { id: "guest", label: customersPage.list.guest, value, display: compactYen(value) };
-    })(),
-  ];
-  const freshSales = sales(current.live.filter((order) => fresh.includes(order.email)));
-  const total = sales(current.live);
-  const top = [...byBuyer.entries()].sort((a, b) => b[1].sales - a[1].sales).slice(0, TOP);
+const helper = columnsOf<TopBuyer>();
+const columns = helper.columns([
+  helper.accessor("name", {
+    header: head.customer,
+    cell: ({ row, getValue }) => (
+      <RowLink className="font-normal" to={paths.admin("customers", "detail", row.original.email)}>
+        <Person name={getValue()} />
+      </RowLink>
+    ),
+  }),
+  helper.accessor("orders", { header: head.orders, enableSorting: true, meta: { align: "end" } }),
+  helper.accessor("sales", {
+    header: head.sales,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
+  }),
+]);
 
+const withYen = <T extends { value: number }>(rows: T[]) =>
+  rows.map((row) => ({ ...row, display: compactYen(row.value) }));
+
+function Report({ now, days }: { now: Date; days: number }) {
+  const report = useCustomerReport(now, days);
+  const { kpis } = report;
   return (
-    <div className="grid grid-cols-one gap-4">
-      <RangePicker value={days} onChange={setDays} />
-      <KpiRow>
-        <Kpi label={text.kpis.buyers} value={buyers.length} />
-        <Kpi label={text.kpis.fresh} value={fresh.length} />
-        <Kpi label={text.kpis.repeat} value={buyers.length - fresh.length} />
-        <Kpi label={text.kpis.members} value={ratio(memberOrders, current.live.length)} />
-      </KpiRow>
+    <>
+      <KpiGrid>
+        <KpiCard label={text.kpis.buyers} value={kpis.buyers} />
+        <KpiCard label={text.kpis.fresh} value={kpis.fresh} />
+        <KpiCard label={text.kpis.repeat} value={kpis.repeat} />
+        <KpiCard label={text.kpis.members} value={ratio(kpis.memberOrders, kpis.orders)} />
+      </KpiGrid>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
         <Panel title={text.byPref}>
-          <BarList rows={prefs} />
+          <BarList rows={withYen(report.byPref)} />
         </Panel>
         <div className="grid content-start gap-4">
           <Panel title={text.byRank}>
-            <BarList rows={rankRows} />
+            <BarList rows={withYen(report.byRank)} />
           </Panel>
           <Panel title={text.newVsRepeat}>
             <BarList
-              rows={[
-                {
-                  id: "fresh",
-                  label: text.fresh,
-                  value: freshSales,
-                  display: compactYen(freshSales),
-                },
-                {
-                  id: "repeat",
-                  label: text.repeat,
-                  value: total - freshSales,
-                  display: compactYen(total - freshSales),
-                },
-              ]}
+              rows={withYen([
+                { id: "fresh", label: text.fresh, value: report.split.fresh },
+                { id: "repeat", label: text.repeat, value: report.split.repeat },
+              ])}
             />
           </Panel>
         </div>
       </div>
       <Panel title={text.top} flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={th}>{text.columns.customer}</th>
-                <th className={thRight}>{text.columns.orders}</th>
-                <th className={thRight}>{text.columns.sales}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {top.map(([email, row]) => (
-                <tr key={email}>
-                  <td className={td}>
-                    <span className="flex items-center gap-2.5">
-                      <i className={avatar}>{initialOf(row.name)}</i>
-                      <Link className="underline-offset-4 hover:underline" to={customerHref(email)}>
-                        {row.name}
-                      </Link>
-                    </span>
-                  </td>
-                  <td className={tdRight}>{row.orders}</td>
-                  <td className={tdRight}>{yen(row.sales)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={columns}
+          data={report.top}
+          rowId={(row) => row.email}
+          empty={text.none}
+          paginate={false}
+        />
       </Panel>
-    </div>
+    </>
+  );
+}
+
+export function CustomerReport({ title }: ScreenProps) {
+  const now = useNow();
+  const range = useRange();
+  return (
+    <>
+      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+      {now && <Report now={now} days={range.days} />}
+    </>
   );
 }

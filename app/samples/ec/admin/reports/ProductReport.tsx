@@ -1,180 +1,112 @@
-import { useState } from "react";
-import { Link } from "react-router";
-import { image } from "../../assets";
-import { Img } from "../../components/Img";
+import { DownloadIcon } from "lucide-react";
+import { Button } from "../../components/ui/button";
 import { reportsPage } from "../../content/office/reports";
 import { paths } from "../../content/paths";
-import { useOffice } from "../../store/office/OfficeContext";
-import { productById, yen } from "../../store/pricing";
-import { useShop } from "../../store/ShopContext";
-import { DownloadIcon } from "../Icons";
-import { BarList, download, Panel, ratio, useNow } from "../kit";
-import { categoryLabel } from "../products/ProductList";
-import { ordersCsv } from "../stats";
-import {
-  empty,
-  mute,
-  secondary,
-  tableBase,
-  tableWrap,
-  td,
-  tdRight,
-  th,
-  thRight,
-  thumb,
-} from "../ui";
-import { rangeOf } from "./data";
+import { yen } from "../../store/pricing";
+import { BarsChart } from "../charts/BarsChart";
+import { BarList } from "../common/BarList";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { RowLink } from "../common/RowLink";
+import { Thumb } from "../common/Thumb";
+import type { ScreenProps } from "../screens";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
 import { RangePicker } from "./RangePicker";
+import { type ProductRank, useProductReport } from "./useProductReport";
+import { useRange } from "./useRange";
 
 const text = reportsPage.products;
+const head = text.columns;
+const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
 
-type SizeKind = keyof typeof text.sizeKinds;
-
-const kindOf = (id: string): SizeKind => {
-  const product = productById[id];
-  if (!product || product.sizes.length === 1) return "free";
-  return product.category === "shoes" ? "shoes" : "wear";
-};
-
-const sizeKey = (id: string, size: string) => `${kindOf(id)}:${size}`;
-
-const sizeOrder = (Object.keys(text.sizeKinds) as SizeKind[]).flatMap((kind) =>
-  [
-    ...new Set(
-      Object.values(productById)
-        .filter((product) => kindOf(product.id) === kind)
-        .flatMap((product) => product.sizes),
+const helper = columnsOf<ProductRank>();
+const columns = helper.columns([
+  helper.accessor("rank", {
+    header: head.rank,
+    enableSorting: true,
+    cell: ({ getValue }) => (
+      <span className="font-en text-muted-foreground tabular-nums">{getValue()}</span>
     ),
-  ].map((size) => `${kind}:${size}`),
-);
+  }),
+  helper.accessor("name", {
+    header: head.product,
+    enableSorting: true,
+    cell: ({ row, getValue }) => (
+      <span className="flex items-center gap-3">
+        <Thumb id={row.original.id} className="w-7" />
+        <RowLink to={paths.admin("products", "edit", row.original.id)}>{getValue()}</RowLink>
+      </span>
+    ),
+  }),
+  helper.accessor("units", { header: head.units, enableSorting: true, meta: { align: "end" } }),
+  helper.accessor("sales", {
+    header: head.sales,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
+  }),
+  helper.accessor("share", {
+    header: head.share,
+    meta: { align: "end" },
+    cell: ({ getValue }) => percent(getValue()),
+  }),
+  helper.accessor("returns", {
+    header: head.returns,
+    enableSorting: true,
+    meta: { align: "end" },
+    cell: ({ getValue }) => (
+      <span className={getValue() ? undefined : "text-muted-foreground"}>{getValue()}</span>
+    ),
+  }),
+]);
 
-const sizeLabel = (key: string) => {
-  const [kind, size] = key.split(":") as [SizeKind, string];
-  return kind === "free" ? text.sizeKinds.free : `${text.sizeKinds[kind]} ${size}`;
-};
-const c = text.columns;
-
-export function ProductReport() {
-  const { orders } = useShop();
-  const office = useOffice();
-  const now = useNow();
-  const [days, setDays] = useState(30);
-  if (!now) return null;
-  const current = rangeOf(orders.all, now, days);
-  const tally: Record<string, { units: number; sales: number }> = {};
-  const sizes: Record<string, number> = {};
-  for (const order of current.live)
-    for (const item of order.items) {
-      const row = tally[item.id] ?? { units: 0, sales: 0 };
-      tally[item.id] = { units: row.units + item.qty, sales: row.sales + item.price * item.qty };
-      const key = sizeKey(item.id, item.size);
-      sizes[key] = (sizes[key] ?? 0) + item.qty;
-    }
-  const returned: Record<string, number> = {};
-  for (const entry of office.data?.returns ?? [])
-    if (current.inside(entry.at))
-      for (const line of entry.lines) returned[line.id] = (returned[line.id] ?? 0) + line.qty;
-  const total = Object.values(tally).reduce((sum, row) => sum + row.sales, 0);
-  const ranking = Object.entries(tally)
-    .map(([id, row]) => ({ id, product: productById[id], ...row }))
-    .sort((a, b) => b.sales - a.sales);
-  const categorySales: Record<string, number> = {};
-  for (const row of ranking) {
-    const key = row.product?.category ?? "";
-    categorySales[key] = (categorySales[key] ?? 0) + row.sales;
-  }
-  const byCategory = Object.entries(categorySales)
-    .sort((a, b) => b[1] - a[1])
-    .map(([id, value]) => ({ id, label: categoryLabel(id), value, display: yen(value) }));
-  const bySize = sizeOrder
-    .filter((key) => sizes[key])
-    .map((key) => ({
-      id: key,
-      label: sizeLabel(key),
-      value: sizes[key],
-      display: text.units(sizes[key]),
-    }));
-
+function Report({ now, days }: { now: Date; days: number }) {
+  const report = useProductReport(now, days);
   return (
-    <div className="grid grid-cols-one gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <RangePicker value={days} onChange={setDays} />
-        <button
-          type="button"
-          className={secondary}
-          onClick={() =>
-            download(
-              text.csvName,
-              ordersCsv(
-                Object.values(c),
-                ranking.map((row, i) => [
-                  i + 1,
-                  row.product?.name ?? row.id,
-                  row.units,
-                  row.sales,
-                  ratio(row.sales, total),
-                  returned[row.id] ?? 0,
-                ]),
-              ),
-            )
-          }
-        >
-          <DownloadIcon className="size-3.5" />
-          {reportsPage.csv}
-        </button>
-      </div>
-      <Panel title={text.ranking} flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={`${th} w-12`}>{c.rank}</th>
-                <th className={th}>{c.product}</th>
-                <th className={thRight}>{c.units}</th>
-                <th className={thRight}>{c.sales}</th>
-                <th className={thRight}>{c.share}</th>
-                <th className={thRight}>{c.returns}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {ranking.map((row, i) => (
-                <tr key={row.id}>
-                  <td className={`${td} font-en text-mute tabular-nums`}>{i + 1}</td>
-                  <td className={td}>
-                    <span className="flex items-center gap-3">
-                      {row.product && (
-                        <Img
-                          className={`w-7 ${thumb}`}
-                          image={image(row.product.variants[0].images[0])}
-                        />
-                      )}
-                      <Link
-                        className="font-en whitespace-nowrap underline-offset-4 hover:underline"
-                        to={paths.admin("products", "edit", `id=${row.id}`)}
-                      >
-                        {row.product?.name ?? row.id}
-                      </Link>
-                    </span>
-                  </td>
-                  <td className={tdRight}>{row.units}</td>
-                  <td className={tdRight}>{yen(row.sales)}</td>
-                  <td className={tdRight}>{ratio(row.sales, total)}</td>
-                  <td className={tdRight}>{returned[row.id] ?? <span className={mute}>0</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {ranking.length === 0 && <p className={empty}>{text.none}</p>}
-        </div>
+    <>
+      <Panel
+        title={text.ranking}
+        flush
+        action={
+          <Button variant="outline" size="sm" onClick={report.exportCsv}>
+            <DownloadIcon />
+            {reportsPage.csv}
+          </Button>
+        }
+      >
+        <DataTable
+          columns={columns}
+          data={report.ranking}
+          rowId={(row) => row.id}
+          empty={text.none}
+        />
       </Panel>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
         <Panel title={text.byCategory}>
-          <BarList rows={byCategory} />
+          <BarList rows={report.byCategory.map((row) => ({ ...row, display: yen(row.value) }))} />
         </Panel>
         <Panel title={text.bySize}>
-          <BarList rows={bySize} />
+          <BarsChart
+            data={report.bySize}
+            name={head.units}
+            format={text.units}
+            label={text.bySize}
+          />
         </Panel>
       </div>
-    </div>
+    </>
+  );
+}
+
+export function ProductReport({ title }: ScreenProps) {
+  const now = useNow();
+  const range = useRange();
+  return (
+    <>
+      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+      {now && <Report now={now} days={range.days} />}
+    </>
   );
 }
