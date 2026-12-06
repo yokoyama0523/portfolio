@@ -41,7 +41,7 @@ export function PaymentSettings({ title }: ScreenProps) {
 
   return (
     <>
-      <PageHeader title={title} />
+      <PageHeader title={title} description={text.lead} />
       <div>
         <SettingsSection title={text.methods} lead={text.methodsLead}>
           <div className="grid gap-4">
@@ -61,7 +61,7 @@ export function PaymentSettings({ title }: ScreenProps) {
           </p>
         </SettingsSection>
 
-        <SettingsSection title={text.card}>
+        <SettingsSection title={text.card} lead={text.cardLead}>
           <FieldSet>
             <FieldLegend variant="label">{text.brands}</FieldLegend>
             <div className="flex flex-wrap gap-x-5 gap-y-3">
@@ -104,7 +104,7 @@ export function PaymentSettings({ title }: ScreenProps) {
           </FieldSet>
         </SettingsSection>
 
-        <SettingsSection title={text.cvs}>
+        <SettingsSection title={text.cvs} lead={text.cvsLead}>
           <FormRow id={field("cvsDays")} label={text.cvsDays} hint={text.cvsNote}>
             <div>
               <NumberInput

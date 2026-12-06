@@ -16,13 +16,10 @@ const text = settingsPage.store;
 const empty: StoreProfile = {};
 type FieldId = (typeof profileFields)[number]["id"];
 
-const groups: { title: string; ids: FieldId[] }[] = [
-  {
-    title: text.sections.basics,
-    ids: ["storeName", "company", "representative", "zip", "address"],
-  },
-  { title: text.sections.contact, ids: ["tel", "email", "hours"] },
-  { title: text.sections.salon, ids: ["salon", "salonHours"] },
+const groups: { title: string; lead: string; ids: FieldId[] }[] = [
+  { ...text.sections.basics, ids: ["storeName", "company", "representative", "zip", "address"] },
+  { ...text.sections.contact, ids: ["tel", "email", "hours"] },
+  { ...text.sections.salon, ids: ["salon", "salonHours"] },
 ];
 const wide: FieldId[] = ["address", "hours", "salon"];
 const latin: FieldId[] = ["zip", "tel", "email"];
@@ -35,7 +32,7 @@ export function StoreSettings({ title }: ScreenProps) {
       <PageHeader title={title} description={text.lead} />
       <div>
         {groups.map((group) => (
-          <SettingsSection key={group.title} title={group.title}>
+          <SettingsSection key={group.title} title={group.title} lead={group.lead}>
             <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
               {profileFields
                 .filter((field) => group.ids.includes(field.id))

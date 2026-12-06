@@ -8,7 +8,6 @@ import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import { adminPage } from "../content/admin";
 import { orderStatus, statusKey } from "../content/orderStatus";
 import { paths } from "../content/paths";
-import { categoryName } from "../store/filter";
 import { useOffice } from "../store/office/OfficeContext";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
@@ -23,6 +22,7 @@ import { Person } from "./common/Person";
 import { RowLink } from "./common/RowLink";
 import { Thumb } from "./common/Thumb";
 import { awaitingPayment, readyToShip } from "./orders/shipment";
+import { categoryLabel } from "./products/productMeta";
 import type { ScreenProps } from "./screens";
 import {
   bestSellers,
@@ -56,6 +56,7 @@ const recentColumns = helper.columns([
   }),
   helper.accessor("name", {
     header: head.customer,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => <Person name={getValue()} />,
   }),
   helper.accessor("total", {
@@ -181,7 +182,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
         <Panel title={text.chartTitle} description={text.period(days)}>
           <TrendChart
             data={trend}
@@ -216,7 +217,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
         <Panel
           title={text.recentTitle}
           flush
@@ -252,7 +253,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
                     <span className="truncate text-sm">{product?.name ?? item.id}</span>
                     <Progress value={(item.sales / bestTop) * 100} className="h-1" />
                     <span className="text-xs text-muted-foreground">
-                      {product ? categoryName(product.category) : ""}
+                      {product ? categoryLabel(product.category) : ""}
                     </span>
                   </span>
                   <span className="grid justify-items-end gap-0.5">

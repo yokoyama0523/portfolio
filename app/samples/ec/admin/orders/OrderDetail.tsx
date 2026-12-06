@@ -83,7 +83,7 @@ function Detail({ order, now }: { order: Order; now: Date }) {
           </>
         }
       />
-      <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
         <div className="grid gap-4">
           <OrderItems order={order} />
           <OrderFulfillment key={`${order.status}-${order.tracking}`} order={order} />

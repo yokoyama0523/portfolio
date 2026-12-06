@@ -12,7 +12,7 @@ export function AdminShell({ section, page, crumbs, children }: Props) {
       <AdminSidebar section={section} page={page} />
       <SidebarInset className="min-w-0">
         <AdminHeader crumbs={crumbs} />
-        <div className="mx-auto grid w-full max-w-admin gap-6 px-6 py-6 max-md:px-4 max-md:py-4 print:max-w-none print:p-0">
+        <div className="mx-auto grid w-full max-w-admin grid-cols-one gap-6 px-6 py-6 max-md:px-4 max-md:py-4 print:max-w-none print:p-0">
           {children}
         </div>
       </SidebarInset>
