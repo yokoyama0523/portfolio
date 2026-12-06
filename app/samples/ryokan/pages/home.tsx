@@ -5,13 +5,14 @@ import { Hero } from "../components/home/Hero";
 import { Hour } from "../components/home/Hour";
 import { Rooms } from "../components/home/Rooms";
 import { darkTones, home, type Tone } from "../content/home";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { useActiveSection } from "../lib/useActiveSection";
 import { cn } from "../lib/utils";
 
 export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "leading-airy" };
+export const handle: ChromeHandle = { text: "home" };
 
 const tones: Record<Tone, string> = {
   t15: "tone-t15",

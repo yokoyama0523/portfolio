@@ -1,5 +1,6 @@
 import { StepIndicator } from "../components/form/StepIndicator";
 import { reserve } from "../content/reserve";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
 import { DonePane } from "../reserve/DonePane";
@@ -12,7 +13,7 @@ import { STEP, useStayForm } from "../reserve/useStayForm";
 
 export const meta = () => pageMeta(reserve.meta);
 
-export const handle = { root: "leading-loose" };
+export const handle: ChromeHandle = { text: "form" };
 
 const panes = {
   [STEP.stay]: StayPane,
