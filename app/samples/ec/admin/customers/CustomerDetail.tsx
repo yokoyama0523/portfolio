@@ -89,7 +89,7 @@ function Detail({ email, now }: { email: string; now: Date }) {
         <KpiCard label={text.stats.average} value={yen(stats.average)} />
         <KpiCard label={text.stats.last} value={stats.last ? dateStamp(stats.last) : text.none} />
       </KpiGrid>
-      <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
         <div className="grid gap-4">
           <CustomerOrders title={text.orders} orders={customer.orders} empty={text.noOrders} />
           <CustomerActivity customer={customer} />

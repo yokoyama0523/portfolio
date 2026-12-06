@@ -25,7 +25,7 @@ function Form({ now, preset }: { now: Date; preset: string }) {
     navigate(paths.admin("orders", "detail", no));
   };
   return (
-    <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+    <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
       <div className="grid gap-4">
         <CustomerPanel customer={draft.customer} />
         <AddressPanel address={draft.address} />

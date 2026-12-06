@@ -7,7 +7,7 @@ const editor = marketingPage.newsletters.editor;
 
 export function NewsletterPreview({ subject, body }: { subject: string; body: string }) {
   return (
-    <Panel title={editor.preview} className="sticky top-20 max-lg:static">
+    <Panel title={editor.preview} className="sticky top-20 max-xl:static">
       <div className="rounded-md border">
         <div className="grid gap-0.5 border-b px-4 py-3">
           <span className="font-en text-xs text-muted-foreground">{editor.from}</span>

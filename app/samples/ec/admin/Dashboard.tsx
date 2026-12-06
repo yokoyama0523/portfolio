@@ -182,7 +182,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
         ))}
       </div>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
         <Panel title={text.chartTitle} description={text.period(days)}>
           <TrendChart
             data={trend}
@@ -217,7 +217,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
         </Panel>
       </div>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
         <Panel
           title={text.recentTitle}
           flush

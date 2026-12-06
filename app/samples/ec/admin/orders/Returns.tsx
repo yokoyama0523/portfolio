@@ -79,7 +79,7 @@ export function Returns({ title, id }: ScreenProps) {
   return (
     <>
       <PageHeader title={title} description={text.lead} />
-      <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
         <Panel flush>
           <div className="border-b px-4 py-3">
             <CountTabs
