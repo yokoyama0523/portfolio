@@ -4,6 +4,9 @@
 
 @custom-variant mv-dark ([data-mv="dark"] &);
 @custom-variant in-current-page (:where(.group)[aria-current="page"] &);
+@custom-variant on (&[data-state="on"]);
+@custom-variant group-on (:where(.group)[data-state="on"] &);
+@custom-variant dark (&:is(.dark *));
 
 @theme {
   --font-brand: "Outfit Variable", system-ui, sans-serif;

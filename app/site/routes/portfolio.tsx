@@ -3,10 +3,12 @@ import { flushSync } from "react-dom";
 import { site } from "~/config";
 import { absoluteUrl } from "~/shared/meta";
 import { ContactBand } from "~/site/components/ContactBand";
+import { FadeUp } from "~/site/components/FadeUp";
 import { Lines } from "~/site/components/Lines";
-import { delayClass, fadeUpClass } from "~/site/components/MotionText";
 import { PageTitle } from "~/site/components/PageTitle";
 import { ResponsiveImg } from "~/site/components/ResponsiveImg";
+import { Button } from "~/site/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "~/site/components/ui/toggle-group";
 import { cases } from "~/site/data/cases";
 import { worksLead } from "~/site/data/copy";
 import { portfolioCopy as text } from "~/site/data/portfolio";
@@ -15,6 +17,7 @@ import { breadcrumb, ids, pageMeta } from "~/site/seo";
 
 const STAGGER_MS = 60;
 const STAGGER_LIMIT = 8;
+const ALL = "all";
 
 export const meta = () =>
   pageMeta({
@@ -87,59 +90,54 @@ export default function Portfolio() {
               <p className="border-b border-charcoal pb-3 text-sm font-bold tracking-8 text-ink">
                 {text.filterTitle}
               </p>
-              <ul className="flex flex-wrap gap-2 pt-4 lg:block lg:pt-0">
+              <ToggleGroup
+                type="single"
+                spacing={2}
+                aria-label={text.filterLabel}
+                value={category ?? ALL}
+                onValueChange={(value) => value && choose(value === ALL ? null : value)}
+                className="flex w-full flex-wrap gap-2 pt-4 lg:block lg:pt-0"
+              >
                 {[null, ...categories].map((k) => {
                   const n = k ? cases.filter((c) => c.category === k).length : cases.length;
-                  const on = category === k;
                   return (
-                    <li key={k ?? "all"}>
-                      <button
-                        type="button"
-                        aria-pressed={on}
-                        onClick={() => choose(k)}
-                        className={`group flex items-center gap-3 rounded-full border px-4 py-2 text-sm tracking-6 transition-colors lg:w-full lg:justify-between lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-b-line lg:px-0 lg:py-4 ${
-                          on
-                            ? "border-charcoal bg-charcoal text-white lg:bg-transparent lg:font-bold lg:text-ink"
-                            : "border-line text-text hover:text-ink"
-                        }`}
-                      >
-                        <span>{k ?? text.all}</span>
-                        <span className="flex items-center gap-3">
-                          <span
-                            className={`font-latin text-xs ${on ? "text-white/70 lg:text-mute" : "text-mute"}`}
-                          >
-                            {n}
-                          </span>
-                          <svg
-                            viewBox="0 0 24 24"
-                            className="hidden size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 lg:block"
-                            aria-hidden="true"
-                          >
-                            <path
-                              d="m9 5 7 7-7 7"
-                              fill="none"
-                              stroke="currentColor"
-                              strokeWidth="1.6"
-                            />
-                          </svg>
+                    <ToggleGroupItem
+                      key={k ?? ALL}
+                      value={k ?? ALL}
+                      className="group h-auto gap-3 rounded-full border border-line px-4 py-2 text-sm font-normal tracking-6 text-text transition-colors hover:bg-transparent hover:text-ink on:border-charcoal on:bg-charcoal on:text-white lg:flex lg:w-full lg:justify-between lg:rounded-none lg:border-x-0 lg:border-t-0 lg:border-b-line lg:px-0 lg:py-4 lg:on:border-b-line lg:on:bg-transparent lg:on:font-bold lg:on:text-ink"
+                    >
+                      <span>{k ?? text.all}</span>
+                      <span className="flex items-center gap-3">
+                        <span className="font-latin text-xs text-mute group-on:text-white/70 lg:group-on:text-mute">
+                          {n}
                         </span>
-                      </button>
-                    </li>
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="hidden size-3.5 transition-transform duration-300 group-hover:translate-x-0.5 lg:block"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="m9 5 7 7-7 7"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                          />
+                        </svg>
+                      </span>
+                    </ToggleGroupItem>
                   );
                 })}
-              </ul>
+              </ToggleGroup>
             </aside>
 
             <ul className="grid gap-x-8 gap-y-16 sm:grid-cols-2 lg:col-start-1 lg:row-start-1 xl:grid-cols-3">
               {shown.map((c, i) => (
-                <li
-                  key={`${category ?? "all"}-${c.id}`}
+                <FadeUp
+                  as="li"
+                  key={`${category ?? ALL}-${c.id}`}
                   data-reveal
-                  className={
-                    filtered
-                      ? `${fadeUpClass} ${delayClass(Math.min(i, STAGGER_LIMIT) * STAGGER_MS)}`
-                      : undefined
-                  }
+                  active={filtered}
+                  delay={Math.min(i, STAGGER_LIMIT) * STAGGER_MS}
                 >
                   <a href={c.path} className="group block">
                     <span data-curtain className="block aspect-shot overflow-hidden bg-mist">
@@ -163,18 +161,19 @@ export default function Portfolio() {
                   </a>
                   <p className="mt-4 text-xs font-medium tracking-6 text-ink">{c.industry}</p>
                   <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-2xs leading-tag tracking-4 text-mute">
-                    <button
+                    <Button
                       type="button"
+                      variant="link"
                       onClick={() => choose(c.category)}
-                      className="underline underline-offset-2 transition-colors hover:text-ink"
+                      className="h-auto p-0 text-2xs font-normal leading-tag tracking-4 text-mute underline underline-offset-2 transition-colors hover:text-ink"
                     >
                       {c.category}
-                    </button>
+                    </Button>
                     {c.tech.map((t) => (
                       <span key={t}>{t}</span>
                     ))}
                   </p>
-                </li>
+                </FadeUp>
               ))}
             </ul>
           </div>
