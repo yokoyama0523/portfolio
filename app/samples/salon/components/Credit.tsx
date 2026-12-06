@@ -1,5 +1,4 @@
 import { credit } from "../content/site";
-import { wide } from "../ui";
 
 export function Credit() {
   return (
@@ -49,7 +48,7 @@ export function Credit() {
           <a
             href={credit.maker.href}
             aria-label={credit.maker.label}
-            className={`${wide} text-16 tracking-n3 text-ink`}
+            className="font-en font-stretch-125% font-bold text-16 tracking-n3 text-ink"
           >
             {credit.maker.brand}
           </a>

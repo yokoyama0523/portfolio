@@ -1,22 +1,19 @@
 import { home } from "../../content/home";
-import { cover, framing } from "../../ui";
-import { Img } from "../Img";
-import { h2, section } from "./ui";
+import { Photo } from "../Photo";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { stylists } = home;
 
 export function Stylists() {
   return (
-    <section className={section} id={stylists.id}>
-      <h2 className={h2}>{stylists.title}</h2>
+    <Section id={stylists.id}>
+      <SectionTitle>{stylists.title}</SectionTitle>
       <div className="mt-list grid grid-cols-four gap-4 max-md:grid-cols-two max-md:gap-3">
         {stylists.items.map((stylist) => (
           <figure key={stylist.name}>
             <div className="aspect-3/4 overflow-hidden">
-              <Img
-                className={`${cover} ${stylist.focus ? framing[stylist.focus] : "object-face"}`}
-                image={stylist.image}
-              />
+              <Photo image={stylist.image} focus={stylist.focus ?? "face"} />
             </div>
             <figcaption>
               <div className="mt-3.5 text-14 font-medium">
@@ -30,6 +27,6 @@ export function Stylists() {
           </figure>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

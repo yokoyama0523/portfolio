@@ -8,7 +8,6 @@ import { Stylists } from "../components/home/Stylists";
 import { home } from "../content/home";
 import { salon } from "../content/salon";
 import { pageMeta } from "../lib/meta";
-import { wide } from "../ui";
 
 export const meta = () => pageMeta(home.meta);
 
@@ -27,7 +26,9 @@ export default function SalonHome() {
         <Shop />
       </main>
       <footer className="flex flex-wrap justify-between gap-x-10 gap-y-4 px-gut pt-9 pb-22.5 text-11 text-mute">
-        <div className={`${wide} text-16 tracking-n3 text-ink`}>{salon.name}</div>
+        <div className="font-en font-stretch-125% font-bold text-16 tracking-n3 text-ink">
+          {salon.name}
+        </div>
         <div>{home.footer}</div>
       </footer>
     </>

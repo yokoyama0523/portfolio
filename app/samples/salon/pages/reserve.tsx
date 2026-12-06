@@ -10,7 +10,6 @@ import { MenuPane } from "../reserve/MenuPane";
 import { StylistPane } from "../reserve/StylistPane";
 import { step, steps } from "../reserve/ui";
 import { STEP, useReserveForm } from "../reserve/useReserveForm";
-import { wide } from "../ui";
 
 export const meta = () => pageMeta(reserve.meta);
 
@@ -32,7 +31,9 @@ export default function SalonReserve() {
     <>
       <Header />
       <main className="mx-auto max-w-form px-gut-wide pt-11 pb-30">
-        <h1 className={`${wide} mb-1.5 text-40 leading-none tracking-n3`}>{reserve.title}</h1>
+        <h1 className="mb-1.5 font-en text-40 leading-none font-bold font-stretch-125% tracking-n3">
+          {reserve.title}
+        </h1>
         <p className="mb-7.5 text-mute">{reserve.lead}</p>
         <StepIndicator
           labels={reserve.steps}
