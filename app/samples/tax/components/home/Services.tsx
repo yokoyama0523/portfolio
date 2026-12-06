@@ -1,17 +1,18 @@
 import { home } from "../../content/home";
-import { g2, g2Title, row, sec } from "./ui";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { services } = home;
 
 export function Services() {
   return (
-    <section className={`${sec} ${g2}`} id={services.id}>
-      <h2 className={g2Title}>{services.title}</h2>
+    <Section id={services.id} split>
+      <SectionTitle sticky>{services.title}</SectionTitle>
       <div>
         {services.items.map((item) => (
           <div
             key={item.title}
-            className={`${row} grid grid-cols-svc items-baseline gap-6 py-6 max-sm:grid-cols-one max-sm:gap-1`}
+            className="grid grid-cols-svc items-baseline gap-6 border-t border-line py-6 last:border-b max-sm:grid-cols-one max-sm:gap-1"
           >
             <h3 className="text-16 font-bold">{item.title}</h3>
             <p className="text-mute">{item.text}</p>
@@ -22,6 +23,6 @@ export function Services() {
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

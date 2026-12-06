@@ -1,6 +1,8 @@
 import { image } from "../assets";
 import { office } from "./office";
 
+export type TextPart = { text: string; strong?: boolean };
+
 export const home = {
   meta: {
     title: `${office.name}｜名古屋・伏見`,
@@ -35,12 +37,13 @@ export const home = {
       { term: "現金残高", value: "12,400,000", note: "前月比 −1,150,000", trend: "dn" },
     ],
     sayLabel: "担当から",
-    say: (
-      <>
-        売上は増えましたが、現金は減っています。<mark>仕入れの支払いが前倒しになったため</mark>
-        で、11月には戻ります。心配いりません。年末の賞与の分は、11月中に一度お話ししましょう。
-      </>
-    ),
+    say: [
+      { text: "売上は増えましたが、現金は減っています。" },
+      { text: "仕入れの支払いが前倒しになったため", strong: true },
+      {
+        text: "で、11月には戻ります。心配いりません。年末の賞与の分は、11月中に一度お話ししましょう。",
+      },
+    ] satisfies TextPart[],
     foot: ["試算表・資金繰り表は別紙", office.name],
   },
   why: {
@@ -123,13 +126,15 @@ export const home = {
       },
     ],
     custom: { sales: "3億円〜", text: "個別にお見積もりします。" },
-    notes: (
-      <>
-        記帳をお任せいただく場合は、仕訳の数に応じて月額 11,000円から加算します。年末調整は1人あたり
-        2,200円、給与計算は月額 11,000円から。
-        <b>ここに書いていない料金が発生するときは、作業の前に必ずご相談します。</b>
-      </>
-    ),
+    notes: [
+      {
+        text: "記帳をお任せいただく場合は、仕訳の数に応じて月額 11,000円から加算します。年末調整は1人あたり 2,200円、給与計算は月額 11,000円から。",
+      },
+      {
+        text: "ここに書いていない料金が発生するときは、作業の前に必ずご相談します。",
+        strong: true,
+      },
+    ] satisfies TextPart[],
   },
   flow: {
     id: "flow",
