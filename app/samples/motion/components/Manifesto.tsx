@@ -3,7 +3,6 @@ import { useRef, useState } from "react";
 import { ScrollTrigger } from "../animation";
 import { studio } from "../content/studio";
 import { cx } from "../lib/cx";
-import { serif } from "../ui";
 
 const words = studio.manifesto;
 const LEAD = 1.15;
@@ -43,7 +42,11 @@ export function Manifesto({ animate }: { animate: boolean }) {
                   i < lit ? "opacity-100" : "opacity-12",
                 )}
               >
-                {word.italic ? <i className={serif}>{word.text}</i> : word.text}
+                {word.italic ? (
+                  <i className="font-serif font-normal italic">{word.text}</i>
+                ) : (
+                  word.text
+                )}
               </span>
             </span>
           ))}

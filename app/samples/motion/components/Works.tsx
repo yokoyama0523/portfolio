@@ -2,7 +2,6 @@ import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
-import { jp } from "../ui";
 import { Img } from "./Img";
 
 const { works } = studio;
@@ -40,7 +39,7 @@ export function Works({ animate }: { animate: boolean }) {
     >
       <div className="absolute top-7 left-gut z-2 text-12 tracking-2">
         <b className="block text-works leading-none tracking-n3">{works.title}</b>
-        <span className={jp}>{works.years}</span>
+        <span className="font-jp tracking-4">{works.years}</span>
       </div>
       <div
         ref={track}
