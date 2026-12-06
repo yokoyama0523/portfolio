@@ -1,73 +1,56 @@
-import { Choice } from "../components/form/Choice";
-import { consult } from "../content/consult";
 import {
-  control,
-  fieldset,
-  grid,
-  hidden,
-  hint,
-  label,
-  legend,
-  nav,
-  option,
-  options,
-  primary,
-} from "./ui";
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "../components/ui/select";
+import { consult } from "../content/consult";
+import { ChoiceCards } from "./ChoiceCards";
+import { ConsultField } from "./ConsultField";
+import { ConsultFieldset } from "./ConsultFieldset";
+import { StepNav } from "./StepNav";
 import { type ConsultForm, type Field, STEP } from "./useConsultForm";
 
 export function TopicPane({ form }: { form: ConsultForm }) {
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{consult.topic.legend}</legend>
-        <div className={options}>
-          {consult.topic.options.map((item) => (
-            <Choice
-              key={item.value}
-              type="radio"
-              name="topic"
-              value={item.value}
-              checked={form.values.topic === item.value}
-              onChange={() => form.update("topic", item.value)}
-              className={option}
-              inputClassName={hidden}
-            >
-              <b className="block text-14 font-bold">{item.title}</b>
-              <small className="text-12 text-mute">{item.note}</small>
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{consult.company.legend}</legend>
-        <p className={hint}>{consult.company.hint}</p>
-        <div className={`${grid} grid-cols-three`}>
+      <ConsultFieldset legend={consult.topic.legend}>
+        <ChoiceCards
+          name="topic"
+          options={consult.topic.options}
+          value={form.values.topic}
+          onChange={(value) => form.update("topic", value)}
+        />
+      </ConsultFieldset>
+      <ConsultFieldset legend={consult.company.legend} hint={consult.company.hint}>
+        <div className="grid grid-cols-three gap-x-5 gap-y-4 max-sm:grid-cols-one">
           {consult.company.fields.map((field) => (
-            <div key={field.id}>
-              <label className={label} htmlFor={field.id}>
-                {field.label}
-              </label>
-              <select
-                id={field.id}
+            <ConsultField key={field.id} id={field.id} label={field.label}>
+              <Select
                 name={field.id}
-                className={control}
                 value={form.values[field.id as Field]}
-                onChange={(event) => form.update(field.id as Field, event.target.value)}
+                onValueChange={(value) => form.update(field.id as Field, value)}
               >
-                {field.options.map((choice) => (
-                  <option key={choice}>{choice}</option>
-                ))}
-              </select>
-            </div>
+                <SelectTrigger
+                  id={field.id}
+                  className="min-h-12.5 w-full rounded-none bg-white px-3 text-14 text-ink shadow-none"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {field.options.map((choice) => (
+                    <SelectItem key={choice} value={choice} className="text-14">
+                      {choice}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </ConsultField>
           ))}
         </div>
-      </fieldset>
-      <div className={nav}>
-        <span />
-        <button type="button" className={primary} onClick={() => form.go(STEP.schedule)}>
-          {consult.company.next}
-        </button>
-      </div>
+      </ConsultFieldset>
+      <StepNav next={{ label: consult.company.next, onClick: () => form.go(STEP.schedule) }} />
     </section>
   );
 }

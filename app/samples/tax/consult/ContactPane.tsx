@@ -1,18 +1,10 @@
+import { Textarea } from "../components/ui/textarea";
 import { consult } from "../content/consult";
 import type { RequiredField } from "./booking";
-import {
-  control,
-  error,
-  fieldset,
-  ghostButton,
-  grid,
-  label,
-  legend,
-  nav,
-  primary,
-  required,
-  wide,
-} from "./ui";
+import { ConsultField } from "./ConsultField";
+import { ConsultFieldset } from "./ConsultFieldset";
+import { ConsultInput } from "./ConsultInput";
+import { StepNav } from "./StepNav";
 import { type ConsultForm, STEP } from "./useConsultForm";
 
 const text = consult.contact;
@@ -29,32 +21,29 @@ export function ContactPane({ form }: { form: ConsultForm }) {
   };
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <div className={`${grid} grid-cols-two`}>
-          <div>
-            <label className={label} htmlFor="company">
-              {text.company.label}
-            </label>
-            <input
-              type="text"
+      <ConsultFieldset legend={text.legend}>
+        <div className="grid grid-cols-two gap-x-5 gap-y-4 max-sm:grid-cols-one">
+          <ConsultField id="company" label={text.company.label}>
+            <ConsultInput
               id="company"
               name="company"
-              className={control}
               placeholder={text.company.placeholder}
               value={form.values.company}
               onChange={(event) => form.update("company", event.target.value)}
             />
-          </div>
+          </ConsultField>
           {requiredInputs.map(({ id, type }) => {
-            const bad = form.invalid.includes(id);
+            const invalid = form.invalid.includes(id);
             return (
-              <div key={id}>
-                <label className={label} htmlFor={id}>
-                  {text[id].label}
-                  <em className={required}>{consult.required}</em>
-                </label>
-                <input
+              <ConsultField
+                key={id}
+                id={id}
+                label={text[id].label}
+                required={consult.required}
+                error={text[id].error}
+                invalid={invalid}
+              >
+                <ConsultInput
                   ref={(element) => {
                     form.fieldRefs.current[id] = element;
                   }}
@@ -62,42 +51,31 @@ export function ContactPane({ form }: { form: ConsultForm }) {
                   id={id}
                   name={id}
                   required
-                  aria-invalid={bad}
-                  aria-describedby={`${id}-error`}
-                  className={`${control} peer bad:border-err`}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? `${id}-error` : undefined}
                   placeholder={text[id].placeholder}
                   value={form.values[id]}
                   onChange={(event) => form.update(id, event.target.value)}
                 />
-                <div className={error} id={`${id}-error`}>
-                  {text[id].error}
-                </div>
-              </div>
+              </ConsultField>
             );
           })}
-          <div className={wide}>
-            <label className={label} htmlFor="note">
-              {text.note.label}
-            </label>
-            <textarea
+          <ConsultField id="note" label={text.note.label} className="col-span-full">
+            <Textarea
               id="note"
               name="note"
-              className={`${control} min-h-25 resize-y`}
+              className="min-h-25 resize-y rounded-none bg-white px-3 py-2.75 text-14 tracking-normal text-ink shadow-none placeholder:text-placeholder"
               placeholder={text.note.placeholder}
               value={form.values.note}
               onChange={(event) => form.update("note", event.target.value)}
             />
-          </div>
+          </ConsultField>
         </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.schedule)}>
-          {consult.back}
-        </button>
-        <button type="button" className={primary} onClick={next}>
-          {text.next}
-        </button>
-      </div>
+      </ConsultFieldset>
+      <StepNav
+        back={{ label: consult.back, onClick: () => form.go(STEP.schedule) }}
+        next={{ label: text.next, onClick: next }}
+      />
     </section>
   );
 }

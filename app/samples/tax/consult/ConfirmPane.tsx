@@ -1,20 +1,38 @@
-import { Summary } from "../components/form/Summary";
+import { Fragment } from "react";
+import { TextButton } from "../components/TextButton";
 import { consult } from "../content/consult";
 import { jpDate } from "../lib/dates";
-import { fieldset, ghostButton, hint, legend, nav, plainButton, primary } from "./ui";
+import { ConsultFieldset } from "./ConsultFieldset";
+import { StepNav } from "./StepNav";
 import { type ConsultForm, STEP } from "./useConsultForm";
 
 const text = consult.confirm;
 const { labels } = text;
 
-const cell = "border-b border-line px-4 py-3";
-const summary = {
-  root: "border border-ink bg-white",
-  list: "grid grid-cols-sum",
-  term: `${cell} text-12 text-mute`,
-  detail: cell,
-  edit: `${plainButton} ml-2.5 border-b border-line text-11 text-mute`,
-};
+type Row = { label: string; value: string; step: number };
+
+function SummaryList({ rows, onEdit }: { rows: Row[]; onEdit: (step: number) => void }) {
+  return (
+    <dl className="grid grid-cols-sum border border-ink bg-white">
+      {rows.map((row) => (
+        <Fragment key={row.label}>
+          <dt className="border-b border-line px-4 py-3 text-12 text-mute">{row.label}</dt>
+          <dd className="border-b border-line px-4 py-3">
+            {row.value}
+            <TextButton
+              type="button"
+              className="ml-2.5 border-b border-line text-11"
+              aria-label={text.editLabel(row.label)}
+              onClick={() => onEdit(row.step)}
+            >
+              {text.edit}
+            </TextButton>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
 export function ConfirmPane({ form }: { form: ConsultForm }) {
   const { values, date, time } = form;
@@ -39,22 +57,18 @@ export function ConfirmPane({ form }: { form: ConsultForm }) {
   ];
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
-        <p className={`${hint} mt-3`}>
+      <ConsultFieldset legend={text.legend}>
+        <SummaryList rows={rows} onEdit={form.go} />
+        <p className="mt-3 mb-3 text-12.5 text-mute">
           {text.hint}
           <span className="font-bold text-blue">{text.promise}</span>
         </p>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.contact)}>
-          {consult.back}
-        </button>
-        <button type="submit" className={primary}>
-          {text.submit}
-        </button>
-      </div>
+      </ConsultFieldset>
+      <StepNav
+        back={{ label: consult.back, onClick: () => form.go(STEP.contact) }}
+        next={{ label: text.submit }}
+        submit
+      />
     </section>
   );
 }
