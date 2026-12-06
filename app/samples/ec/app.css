@@ -383,6 +383,7 @@
 @custom-variant current (&[aria-current]);
 @custom-variant state-open (&[data-state="open"]);
 @custom-variant state-on (&[data-state="on"]);
+@custom-variant legend (&[data-variant="legend"]);
 @custom-variant print-covered {
   @media print {
     body:has([data-print-sheet]) & {

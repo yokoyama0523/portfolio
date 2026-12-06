@@ -7,7 +7,7 @@ type Props = { legend: ReactNode; children: ReactNode; className?: string };
 export function CheckoutSection({ legend, children, className }: Props) {
   return (
     <FieldSet className={cn("mb-7 gap-3", className)}>
-      <FieldLegend className="mb-0 text-15 font-medium">{legend}</FieldLegend>
+      <FieldLegend className="mb-0 font-medium legend:text-15">{legend}</FieldLegend>
       {children}
     </FieldSet>
   );
