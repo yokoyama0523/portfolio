@@ -1,7 +1,6 @@
 import { toast } from "sonner";
 import { adminPage } from "../../content/admin";
 import { categories } from "../../content/catalog";
-import { categoryName } from "../../store/filter";
 import { priceOf, yen } from "../../store/pricing";
 import { CommitInput } from "../common/CommitInput";
 import { CountTabs } from "../common/CountTabs";
@@ -16,6 +15,7 @@ import type { ScreenProps } from "../screens";
 import { DataTable } from "../table/DataTable";
 import { columnsOf } from "../table/features";
 import { useQueryState } from "../useQueryState";
+import { categoryLabel } from "./productMeta";
 import { isLow, type StockLevel, type StockRow, stockFilters, useStockRows } from "./useStockRows";
 
 const text = adminPage.stock;
@@ -40,7 +40,7 @@ const stockColumns = (setStock: SetStock) =>
             <span className="grid gap-0.5">
               <span className="font-medium">{product.name}</span>
               <span className="text-xs text-muted-foreground">
-                {variant.color}　{categoryName(product.category)}
+                {variant.color}　{categoryLabel(product.category)}
               </span>
             </span>
           </span>
