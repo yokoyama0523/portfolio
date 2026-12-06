@@ -1,15 +1,14 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useHydrated } from "~/samples/shared/useHydrated";
 import { Breadcrumb } from "../components/Breadcrumb";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { Lines } from "../components/Lines";
 import { ProductCard } from "../components/ProductCard";
 import { categories, shop, swatchOf } from "../content/catalog";
 import { listPage as text } from "../content/list";
 import { paths } from "../content/paths";
+import { pageMeta } from "../lib/meta";
+import { useHydrated } from "../lib/useHydrated";
 import {
   allColors,
   allSizes,
@@ -29,17 +28,14 @@ const titleOf = (filters: Filters) =>
     ? text.titles.search(filters.q)
     : filters.isNew
       ? text.titles.isNew
-      : filters.sale
-        ? text.titles.sale
-        : filters.cat
-          ? categoryName(filters.cat)
-          : text.titles.all;
+      : filters.cat
+        ? categoryName(filters.cat)
+        : text.titles.all;
 
 export const meta = ({ location }: Route.MetaArgs) => {
   const filters = readFilters(new URLSearchParams(location.search));
-  const filtered = Boolean(filters.q || filters.isNew || filters.sale || filters.cat);
-  return sampleMeta(
-    "ec",
+  const filtered = Boolean(filters.q || filters.isNew || filters.cat);
+  return pageMeta(
     filtered ? { ...text.meta, title: `${titleOf(filters)}｜${shop.name}` } : text.meta,
   );
 };
@@ -49,7 +45,8 @@ const toggle = (list: string[], value: string) =>
 
 const noParams = new URLSearchParams();
 
-const heading = "mb-2 border-t border-line pt-4.5 text-12 font-medium tracking-8";
+const heading =
+  "mb-2.5 border-t border-line pt-5 font-en text-10.5 font-normal tracking-20 uppercase";
 const check = "flex cursor-pointer items-center gap-2 py-1 text-12.5";
 const box = "m-0 size-3.5 accent-ink";
 const sizeOption =
@@ -84,7 +81,7 @@ export default function EcList() {
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
   const page = Math.min(applied.page, pages);
   const shown = found.slice((page - 1) * PER_PAGE, page * PER_PAGE);
-  const lead = applied.sale ? text.leads.sale : applied.isNew ? text.leads.isNew : "";
+  const lead = applied.isNew ? text.leads.isNew : "";
   const chips = [
     ...applied.colors.map((color) => ({
       label: color,
@@ -109,7 +106,7 @@ export default function EcList() {
   return (
     <>
       <Header />
-      <main className={`group/list ${wrap}`} data-open={open || undefined}>
+      <main className={`group/list ${wrap} pb-foot`} data-open={open || undefined}>
         <Breadcrumb items={[{ label: title }]} />
         <h1 className={titleClass}>{title}</h1>
         <p className={note}>{lead}</p>
@@ -154,8 +151,7 @@ export default function EcList() {
                     onChange={() => change({ colors: toggle(draft.colors, color) })}
                   />
                   <i
-                    className="inline-block size-3 rounded-circle border border-swatch-edge"
-                    style={{ background: swatchOf(color) }}
+                    className={`inline-block size-3 rounded-circle border border-swatch-edge ${swatchOf(color)}`}
                   />
                   {color}
                 </label>
@@ -219,8 +215,8 @@ export default function EcList() {
           </aside>
           <div>
             <div className="mt-3.5 mb-5.5 flex flex-wrap items-center justify-between gap-3">
-              <div className="text-12.5">
-                <b className="mr-0.5 text-16 font-medium">{found.length}</b>
+              <div className="font-en text-10.5 tracking-16 text-mute uppercase">
+                <b className="mr-1.5 font-normal text-ink">{found.length}</b>
                 {text.count}
               </div>
               <div className="flex flex-wrap gap-1.5">
@@ -283,7 +279,7 @@ export default function EcList() {
                     <Link
                       key={n}
                       className={`${pageBox} border-line`}
-                      to={`?${writeFilters({ ...applied, page: n })}`}
+                      to={paths.list(writeFilters({ ...applied, page: n }).toString())}
                     >
                       {n}
                     </Link>
@@ -293,7 +289,6 @@ export default function EcList() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

@@ -1,8 +1,8 @@
 import { type FormEvent, useState } from "react";
-import { TextField } from "~/samples/shared/form/TextField";
-import { useFields } from "~/samples/shared/form/useFields";
-import { isEmail, isFilled } from "~/samples/shared/validation";
+import { TextField } from "../components/form/TextField";
+import { useFields } from "../components/form/useFields";
 import { accountPage as text } from "../content/account";
+import { isEmail, isFilled } from "../lib/validation";
 import { useShop } from "../store/ShopContext";
 import { alert, btn, field, note } from "../ui";
 import { useToast } from "../ui/ToastContext";

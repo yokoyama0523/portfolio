@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { TextField } from "~/samples/shared/form/TextField";
+import { TextField } from "../components/form/TextField";
 import { PrefectureField } from "../components/PrefectureField";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";

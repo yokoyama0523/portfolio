@@ -7,7 +7,10 @@ const link = "hover:text-ink";
 
 export function Breadcrumb({ items }: { items: { label: string; to?: string }[] }) {
   return (
-    <nav className="flex flex-wrap gap-2 pt-4 text-11.5 text-mute" aria-label={shell.crumbs.label}>
+    <nav
+      className="flex flex-wrap gap-2 pt-4 font-en text-10.5 tracking-8 text-mute"
+      aria-label={shell.crumbs.label}
+    >
       <Link className={link} to={paths.home}>
         {shell.crumbs.home}
       </Link>

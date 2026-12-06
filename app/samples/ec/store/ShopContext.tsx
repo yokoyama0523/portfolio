@@ -7,30 +7,25 @@ import {
   useMemo,
   useState,
 } from "react";
-import { ymd } from "~/samples/shared/dates";
-import { shop } from "../content/catalog";
 import { orderStatus } from "../content/orderStatus";
-import { cartTotals, productById } from "./pricing";
-import { seedOrders, seedUsers } from "./seed";
+import { shippingDefaults } from "../content/shipping";
+import { ymd } from "../lib/dates";
+import { ensureShopSeeded } from "./boot";
+import { cartTotals, productById, type TotalsOptions } from "./pricing";
 import { type StockOverrides, skuKey, stockOf } from "./stock";
 import { clearAll, read, write } from "./storage";
-import type { CartLine, Order, OrderItem, Settings, User } from "./types";
+import type { CartLine, NewOrder, Order, OrderItem, Settings, User } from "./types";
 
 const RECENT_LIMIT = 8;
 const ORDER_SERIAL_BASE = 1000;
 
-const defaultSettings: Settings = {
-  shipping: shop.shipping,
-  freeShippingFrom: shop.freeShippingFrom,
-  coupons: shop.coupons,
-};
+const defaultSettings: Settings = shippingDefaults;
 
 type State = {
   loaded: boolean;
   settings: Settings;
   stock: StockOverrides;
   cart: CartLine[];
-  coupon: string;
   wish: string[];
   users: Record<string, User>;
   session: string | null;
@@ -44,7 +39,6 @@ const empty: State = {
   settings: defaultSettings,
   stock: {},
   cart: [],
-  coupon: "",
   wish: [],
   users: {},
   session: null,
@@ -54,17 +48,12 @@ const empty: State = {
 };
 
 const load = (): State => {
-  if (!read("seeded", 0)) {
-    write("users", seedUsers());
-    write("orders", seedOrders(new Date()));
-    write("seeded", 1);
-  }
+  ensureShopSeeded();
   return {
     loaded: true,
-    settings: read("settings", defaultSettings),
+    settings: { ...defaultSettings, ...read<Partial<Settings>>("settings", {}) },
     stock: read("stock", {}),
     cart: read<CartLine[]>("cart", []).filter((line) => productById[line.id]),
-    coupon: read("coupon", ""),
     wish: read<string[]>("wish", []).filter((id) => productById[id]),
     users: read("users", {}),
     session: read("session", null),
@@ -78,7 +67,6 @@ const storageKeys: Record<keyof Omit<State, "loaded">, string> = {
   settings: "settings",
   stock: "stock",
   cart: "cart",
-  coupon: "coupon",
   wish: "wish",
   users: "users",
   session: "session",
@@ -153,13 +141,10 @@ function useShopState() {
         })),
       remove: (index: number) =>
         update((current) => ({ cart: current.cart.filter((_, i) => i !== index) })),
-      clear: () => update(() => ({ cart: [], coupon: "" })),
-      coupon: state.coupon,
-      setCoupon: (code: string) => update(() => ({ coupon: code })),
-      totals: (options?: { pay?: string; gift?: boolean }) =>
-        cartTotals(state.cart, state.settings, state.coupon, options),
+      clear: () => update(() => ({ cart: [] })),
+      totals: (options?: TotalsOptions) => cartTotals(state.cart, state.settings, options),
     }),
-    [state.cart, state.coupon, state.settings, update],
+    [state.cart, state.settings, update],
   );
 
   const wish = useMemo(
@@ -197,7 +182,10 @@ function useShopState() {
         if (state.users[email]) return false;
         const since = ymd(new Date());
         update((current) => ({
-          users: { ...current.users, [email]: { pw, name, kana, tel: "", addresses: [], since } },
+          users: {
+            ...current.users,
+            [email]: { pw, name, kana, tel: "", addresses: [], since, news: false },
+          },
           session: email,
         }));
         return true;
@@ -217,10 +205,13 @@ function useShopState() {
         state.orders
           .filter((order) => order.email === email)
           .sort((a, b) => b.at.localeCompare(a.at)),
-      place: (order: Omit<Order, "no" | "at" | "status">) => {
+      place: ({ channel = "web", ...order }: NewOrder) => {
         const now = new Date();
         const placed: Order = {
           ...order,
+          channel,
+          paid: order.pay === "card",
+          shippedAt: "",
           no: orderNumber(now, state.orders.length),
           at: now.toISOString(),
           status: orderStatus.received,

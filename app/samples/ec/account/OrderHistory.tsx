@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Img } from "~/samples/shared/Img";
 import { image } from "../assets";
+import { Img } from "../components/Img";
 import { StatusPill } from "../components/StatusPill";
 import { accountPage } from "../content/account";
-import { longDate } from "../store/dates";
+import { deliveryWhen, longDate } from "../store/dates";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order } from "../store/types";
@@ -30,7 +30,7 @@ function OrderCard({ order }: { order: Order }) {
         <div>
           <b className="font-en text-13 font-medium tracking-3">{order.no}</b>
           {"　"}
-          <span>{longDate(order.at)}</span>
+          <span>{longDate(new Date(order.at))}</span>
         </div>
         <StatusPill status={order.status} />
       </div>
@@ -48,10 +48,10 @@ function OrderCard({ order }: { order: Order }) {
             ) : (
               <span />
             )}
-            <div>
+            <div className="font-en tracking-4">
               {product ? product.name : item.id}
               <small className="block text-smaller text-mute">
-                {item.color}／{item.size}　×{item.qty}
+                {item.color} / {item.size} / ×{item.qty}
               </small>
             </div>
             <div>{yen(item.price * item.qty)}</div>
@@ -94,18 +94,13 @@ function OrderCard({ order }: { order: Order }) {
           {a.addr1} {a.addr2}
         </span>
         <b className="font-medium">{text.labels.delivery}</b>
-        <span>
-          {order.delivery.date === text.noDate ? text.noDate : longDate(order.delivery.date)}
-          {"　"}
-          {order.delivery.time}
-        </span>
+        <span>{deliveryWhen(order.delivery)}</span>
         <b className="font-medium">{text.labels.payment}</b>
         <span>{text.payNames[order.pay]}</span>
         <b className="font-medium">{text.labels.breakdown}</b>
         <span>
           {text.breakdown.sub}
           {yen(order.sub)}
-          {order.discount > 0 && `${text.breakdown.coupon}${yen(order.discount)}`}
           {text.breakdown.ship}
           {yen(order.ship)}
           {order.cod > 0 && `${text.breakdown.cod}${yen(order.cod)}`}

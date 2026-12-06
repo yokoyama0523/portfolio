@@ -1,72 +1,80 @@
 import { Link } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
-import { HeroSlides } from "../components/home/HeroSlides";
+import { Band } from "../components/home/Band";
+import { Editorial } from "../components/home/Editorial";
+import { Hero } from "../components/home/Hero";
 import { LookBand } from "../components/home/LookBand";
-import { NewRail } from "../components/home/NewRail";
-import { Promises } from "../components/home/Promises";
+import { Notice } from "../components/home/Notice";
+import { Rail } from "../components/home/Rail";
+import { Services } from "../components/home/Services";
 import { Tile } from "../components/home/Tile";
-import { more, sectionTitle, textLink } from "../components/home/ui";
+import { more, sectionHead, sectionTitle, textLink } from "../components/home/ui";
 import { ProductCard } from "../components/ProductCard";
-import { news, products } from "../content/catalog";
+import { products } from "../content/catalog";
 import { home } from "../content/home";
 import { paths } from "../content/paths";
-import { btn, reveal, revealChildren } from "../ui";
+import { pageMeta } from "../lib/meta";
+import { categoryName } from "../store/filter";
+import { reveal, revealChildren } from "../ui";
 
-export const meta = () => sampleMeta("ec", home.meta);
+export const meta = () => pageMeta(home.meta);
 
-const newest = products.filter((product) => product.isNew).slice(0, home.newCount);
-const ranking = [...products].sort((a, b) => a.rank - b.rank).slice(0, home.rankingCount);
-const category = (id: string) => paths.list(`cat=${id}`);
+const newest = products.filter((product) => product.isNew);
 
 export default function EcHome() {
   return (
     <>
-      <Promises />
+      <Notice />
       <Header over />
-      <main>
-        <HeroSlides />
+      <main className="pb-foot">
+        <Hero />
 
-        <section className="grid justify-items-center gap-6 px-gut py-intro text-center">
-          <h2 className={sectionTitle}>{home.intro.title}</h2>
-          <p className="text-14 leading-airy tracking-8 text-body-soft">
+        <section className="grid justify-items-center gap-7 px-gut py-intro text-center">
+          <h2 className={`text-16 font-light tracking-30 ${reveal}`}>{home.intro.title}</h2>
+          <p className={`text-12.5 leading-airy tracking-8 text-body-soft ${reveal}`}>
             {home.intro.lines.map((line) => (
               <span key={line} className="block">
                 {line}
               </span>
             ))}
           </p>
-          <Link className={`${textLink} text-13`} to={home.intro.to}>
-            {home.intro.link}
-          </Link>
         </section>
 
-        <div className="grid grid-cols-two gap-4 px-4 max-md:grid-cols-one">
-          {home.duo.map((item) => (
-            <Tile
-              key={item.id}
-              to={category(item.id)}
-              label={item.label}
-              photo={item.image}
-              tone={item.tone}
-              wide
-            />
-          ))}
-        </div>
+        <Editorial />
 
-        <section className="pt-home" aria-labelledby="basics-title">
-          <h2 id="basics-title" className={`${sectionTitle} mb-title`}>
-            {home.basicsTitle}
-          </h2>
-          <div className="grid grid-cols-four gap-4 px-4 max-md:grid-cols-two max-md:gap-2.5 max-md:px-2.5">
-            {home.basics.map((item) => (
+        <Rail
+          id="new"
+          title={home.newTitle}
+          footer={
+            <p className={more}>
+              <Link className={textLink} to={paths.list("new=1")}>
+                {home.seeAll}
+              </Link>
+            </p>
+          }
+        >
+          {newest.map((product) => (
+            <ProductCard key={product.id} product={product} />
+          ))}
+        </Rail>
+
+        <Band />
+
+        <section className="pt-home" aria-labelledby="categories-title">
+          <div className={sectionHead}>
+            <h2 id="categories-title" className={sectionTitle}>
+              {home.categoriesTitle}
+            </h2>
+          </div>
+          <div
+            className={`grid grid-cols-four gap-2 px-2 stagger-4 ${revealChildren} max-md:grid-cols-two max-md:gap-y-8`}
+          >
+            {home.categories.map((item) => (
               <Tile
                 key={item.id}
-                to={category(item.id)}
-                label={item.label}
+                to={paths.list(`cat=${item.id}`)}
+                label={categoryName(item.id)}
                 photo={item.image}
-                tone={item.tone}
               />
             ))}
           </div>
@@ -74,62 +82,8 @@ export default function EcHome() {
 
         <LookBand />
 
-        <NewRail products={newest} />
-
-        <section className="pt-home" aria-labelledby="rank-title">
-          <h2 id="rank-title" className={`${sectionTitle} mb-title`}>
-            {home.rankingTitle}
-          </h2>
-          <div
-            className={`grid grid-cols-five gap-4 px-4 stagger-5 ${revealChildren} max-md:grid-cols-two max-md:gap-x-2.5 max-md:gap-y-8 max-md:px-2.5`}
-          >
-            {ranking.map((product, i) => (
-              <ProductCard key={product.id} product={product} rank={i + 1} />
-            ))}
-          </div>
-          <p className={more}>
-            <Link className={`${textLink} text-13`} to={paths.list("sort=rank")}>
-              {home.seeAll}
-            </Link>
-          </p>
-        </section>
-
-        <section
-          className={`mx-4 mt-home grid justify-items-center gap-5 bg-mist px-gut py-member text-center max-md:mx-2.5 ${reveal}`}
-        >
-          <h2 className={sectionTitle}>{home.member.title}</h2>
-          <p className="max-w-offer text-13 leading-prose text-balance text-body-soft">
-            {home.member.before}
-            <code className="palt-tnum mx-1.5 border border-ink px-2.5 py-0.5 font-display text-15 tracking-12">
-              {home.member.code}
-            </code>
-            {home.member.after}
-          </p>
-          <Link className={`${btn()} mt-2`} to={paths.account("register")}>
-            {home.member.button}
-          </Link>
-        </section>
-
-        <section className="mx-auto max-w-news px-gut pt-home" aria-labelledby="news-title">
-          <h2 id="news-title" className={`${sectionTitle} mb-8`}>
-            {home.newsTitle}
-          </h2>
-          <ul>
-            {news.map((item) => (
-              <li
-                key={item.iso}
-                className={`grid grid-cols-news gap-4 border-t border-line py-4.5 text-13 tracking-6 last:border-b max-md:grid-cols-one max-md:gap-0.5 ${reveal}`}
-              >
-                <time className="text-mute" dateTime={item.iso}>
-                  {item.date}
-                </time>
-                <span>{item.text}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <Services />
       </main>
-      <Footer />
     </>
   );
 }

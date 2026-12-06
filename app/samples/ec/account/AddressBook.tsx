@@ -1,9 +1,9 @@
 import { type FormEvent, useState } from "react";
-import { TextField } from "~/samples/shared/form/TextField";
-import { useFields } from "~/samples/shared/form/useFields";
-import { isFilled, isZip } from "~/samples/shared/validation";
+import { TextField } from "../components/form/TextField";
+import { useFields } from "../components/form/useFields";
 import { PrefectureField } from "../components/PrefectureField";
 import { accountPage } from "../content/account";
+import { isFilled, isZip } from "../lib/validation";
 import { useShop } from "../store/ShopContext";
 import type { Address, User } from "../store/types";
 import { btn, field as fieldClasses, fields as fieldGrid, note, wide } from "../ui";

@@ -1,6 +1,6 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("ec");
+const home = site.home;
 
 export const paths = {
   home,
@@ -10,7 +10,8 @@ export const paths = {
     `${home}item/${id}/${color ? `?c=${encodeURIComponent(color)}` : ""}`,
   cart: `${home}cart/`,
   checkout: `${home}checkout/`,
-  account: (hash = "") => `${home}account/${hash ? `#${hash}` : ""}`,
+  account: (tab = "") => `${home}account/${tab ? `${tab}/` : ""}`,
   guide: (hash = "") => `${home}guide/${hash ? `#${hash}` : ""}`,
-  admin: `${home}admin/`,
+  admin: (section = "", page = "", query = "") =>
+    `${home}admin/${section ? `${section}/` : ""}${page ? `${page}/` : ""}${query ? `?${query}` : ""}`,
 };

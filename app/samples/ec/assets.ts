@@ -1,4 +1,4 @@
-import { type ImageAsset, imagePicker } from "~/samples/shared/images";
+import { type ImageAsset, imagePicker } from "./lib/images";
 
 export const pickImage = imagePicker(
   import.meta.glob<ImageAsset>("./assets/*.{jpg,jpeg,png,webp}", {
@@ -8,4 +8,14 @@ export const pickImage = imagePicker(
   }),
 );
 
+const pickWide = imagePicker(
+  import.meta.glob<ImageAsset>("./assets/{hero,band}.jpg", {
+    eager: true,
+    import: "default",
+    query: "?w=2400&withoutEnlargement&quality=70&progressive&as=metadata",
+  }),
+);
+
 export const image = (name: string) => pickImage(`${name}.jpg`);
+
+export const wideImage = (name: string) => pickWide(`${name}.jpg`);

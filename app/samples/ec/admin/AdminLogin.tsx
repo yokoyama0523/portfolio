@@ -1,9 +1,13 @@
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
+import { wideImage } from "../assets";
+import { Img } from "../components/Img";
 import { adminPage } from "../content/admin";
+import { shop } from "../content/catalog";
 import { paths } from "../content/paths";
 import { useShop } from "../store/ShopContext";
-import { alert, btn, control, label, note, softLink } from "../ui";
+import { BackIcon } from "./Icons";
+import { control, eyebrow, mute, primary, quiet } from "./ui";
 
 const text = adminPage.login;
 
@@ -21,56 +25,53 @@ export function AdminLogin() {
     setMessage(text.wrong);
   };
   return (
-    <div className="grid min-h-screen place-items-center p-5">
-      <form className="w-login border border-line bg-w p-8" noValidate onSubmit={submit}>
-        <h1 className="mb-1.5 text-16 font-medium">{text.title}</h1>
-        <p className={`${note} mb-3.5`}>
-          {text.demo.label}
-          {text.demo.id}
-          <b className="font-medium">{text.credentials.id}</b>
-          {text.demo.password}
-          <b className="font-medium">{text.credentials.password}</b>
+    <div className="grid min-h-screen grid-cols-login max-md:grid-cols-one">
+      <div className="relative overflow-hidden bg-ink max-md:hidden">
+        <Img className="absolute inset-0 size-full object-cover" image={wideImage(text.image)} />
+        <div className="absolute inset-0 bg-linear-to-t from-veil to-veil-soft" />
+        <p className="absolute bottom-10 left-10 -mr-logo font-display text-28 leading-none font-medium tracking-20 text-w opsz-28">
+          {shop.name}
         </p>
-        <div className="grid grid-cols-one gap-x-4.5 gap-y-3.5">
-          <div>
-            <label className={label} htmlFor="aid">
-              {text.id}
-            </label>
+      </div>
+      <div className="grid place-items-center bg-w px-6 py-12">
+        <form className="grid w-login gap-5" noValidate onSubmit={submit}>
+          <div className="grid gap-2">
+            <p className={eyebrow}>{adminPage.brand}</p>
+            <h1 className="text-18 font-normal tracking-4">{text.title}</h1>
+            <p className={`${mute} leading-cozy`}>{text.lead}</p>
+          </div>
+          <label className="grid gap-1.5">
+            <span className={mute}>{text.id}</span>
             <input
-              className={control}
+              className={`${control} h-11`}
               type="text"
-              id="aid"
+              autoComplete="username"
               value={id}
               onChange={(event) => setId(event.target.value)}
             />
-          </div>
-          <div>
-            <label className={label} htmlFor="apw">
-              {text.password}
-            </label>
+          </label>
+          <label className="grid gap-1.5">
+            <span className={mute}>{text.password}</span>
             <input
-              className={control}
+              className={`${control} h-11`}
               type="password"
-              id="apw"
+              autoComplete="current-password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-          </div>
-          <div className={alert} role="alert">
+          </label>
+          <p className="min-h-4 text-12 text-sale" role="alert">
             {message}
-          </div>
-          <div>
-            <button type="submit" className={`${btn()} w-full`}>
-              {text.submit}
-            </button>
-          </div>
-        </div>
-        <p className={`${note} mt-3.5`}>
-          <Link className={softLink} to={paths.home}>
+          </p>
+          <button type="submit" className={`${primary} h-11 w-full`}>
+            {text.submit}
+          </button>
+          <Link className={`${quiet} justify-self-center`} to={paths.home}>
+            <BackIcon className="size-3" />
             {text.back}
           </Link>
-        </p>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

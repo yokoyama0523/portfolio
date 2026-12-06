@@ -1,4 +1,4 @@
-import type { StepState } from "~/samples/shared/form/StepIndicator";
+import type { StepState } from "../components/form/StepIndicator";
 import { btn } from "../ui";
 
 export const fieldset = "mb-7";

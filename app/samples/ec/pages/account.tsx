@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
+import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router";
 import { AddressBook } from "../account/AddressBook";
 import { AuthForms } from "../account/AuthForms";
 import { OrderHistory } from "../account/OrderHistory";
@@ -8,30 +7,33 @@ import { ProfileForm } from "../account/ProfileForm";
 import { heading } from "../account/ui";
 import { WishList } from "../account/WishList";
 import { Breadcrumb } from "../components/Breadcrumb";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { accountPage as text } from "../content/account";
 import { paths } from "../content/paths";
+import { pageMeta } from "../lib/meta";
 import { useShop } from "../store/ShopContext";
 import { title as titleClass, wrap } from "../ui";
+import type { Route } from "./+types/account";
 
 const tabLink =
   "block border-b border-line py-2.5 text-13 current:font-medium max-md:border max-md:px-3 max-md:py-1.5 max-md:text-12";
 
-export const meta = () => sampleMeta("ec", text.meta);
+export const meta = () => pageMeta(text.meta);
 
-const [firstTab] = text.tabs;
+const [firstTab, ...restTabs] = text.tabs;
+const tabPath = (id: string) => paths.account(id === firstTab.id ? "" : id);
 
-export default function EcAccount() {
+export default function EcAccount({ params }: Route.ComponentProps) {
   const { loaded, auth } = useShop();
   const location = useLocation();
   const navigate = useNavigate();
-  const [params] = useSearchParams();
+  const [search] = useSearchParams();
   const registerEmail = useRef<HTMLInputElement | null>(null);
   const user = auth.user;
   const hash = location.hash.replace("#", "");
-  const tab = text.tabs.find((item) => item.id === hash)?.id ?? firstTab.id;
-  const next = params.get("next");
+  const current = params.tab ? restTabs.find((item) => item.id === params.tab) : firstTab;
+  const tab = current?.id;
+  const next = search.get("next");
 
   useEffect(() => {
     if (loaded && !user && hash === "register") registerEmail.current?.focus();
@@ -42,7 +44,7 @@ export default function EcAccount() {
       navigate(next);
       return;
     }
-    navigate(paths.account(firstTab.id), { replace: true });
+    navigate(paths.account(), { replace: true });
   };
 
   const logout = () => {
@@ -50,11 +52,13 @@ export default function EcAccount() {
     navigate(paths.account(), { replace: true });
   };
 
-  const title = user ? text.memberTitle(user.name) : text.guestTitle;
+  if (!current) return <Navigate to={paths.account()} replace />;
+
+  const title = user ? text.memberTitle : text.guestTitle;
   return (
     <>
       <Header />
-      <main className={wrap}>
+      <main className={`${wrap} pb-foot`}>
         <Breadcrumb items={[{ label: user ? text.memberCrumb : text.guestCrumb }]} />
         <h1 className={titleClass}>{loaded ? title : text.guestTitle}</h1>
         {loaded && !user && (
@@ -75,7 +79,7 @@ export default function EcAccount() {
                 <Link
                   key={item.id}
                   className={tabLink}
-                  to={paths.account(item.id)}
+                  to={tabPath(item.id)}
                   aria-current={item.id === tab ? "page" : undefined}
                 >
                   {item.label}
@@ -91,7 +95,7 @@ export default function EcAccount() {
             </nav>
             <div>
               <section>
-                <h2 className={heading}>{text.tabs.find((item) => item.id === tab)?.label}</h2>
+                <h2 className={heading}>{current.label}</h2>
                 {tab === "orders" && <OrderHistory email={user.email} />}
                 {tab === "addr" && <AddressBook user={user} />}
                 {tab === "wish" && <WishList />}
@@ -101,7 +105,6 @@ export default function EcAccount() {
           </div>
         )}
       </main>
-      <Footer />
     </>
   );
 }

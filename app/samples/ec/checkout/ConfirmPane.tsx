@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
+import { fromYmd } from "../lib/dates";
 import { longDate } from "../store/dates";
 import { yen } from "../store/pricing";
 import { lineLink, note } from "../ui";
@@ -15,7 +16,11 @@ export function ConfirmPane({ form }: { form: Checkout }) {
   const last4 = form.card.values.cno.replace(/\D/g, "").slice(-4);
   const payName =
     form.pay === "card" ? text.confirm.payNames.card(last4) : text.confirm.payNames[form.pay];
-  const date = form.dateMode === "pick" ? longDate(form.pickedDate) : text.delivery.fastest;
+  const date =
+    form.canPick && form.dateMode === "pick"
+      ? longDate(fromYmd(form.pickedDate))
+      : text.delivery.fastest;
+  const time = form.canPick && form.time !== text.delivery.none ? form.time : null;
   const rows = [
     {
       label: text.confirm.address,
@@ -35,7 +40,7 @@ export function ConfirmPane({ form }: { form: Checkout }) {
       step: STEP.delivery,
       body: (
         <>
-          {date}　{form.time}
+          {text.delivery.when(date, time)}
           {form.gift && (
             <>
               <br />

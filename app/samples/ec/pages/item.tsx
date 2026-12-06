@@ -1,15 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Img } from "~/samples/shared/Img";
-import { sampleMeta } from "~/samples/shared/meta";
-import { useHydrated } from "~/samples/shared/useHydrated";
 import { image } from "../assets";
 import { Breadcrumb } from "../components/Breadcrumb";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { Img } from "../components/Img";
 import { type Added, MiniCart } from "../components/item/MiniCart";
 import { Purchase } from "../components/item/Purchase";
-import { Reviews } from "../components/item/Reviews";
 import { SizeGuide } from "../components/item/SizeGuide";
 import { Measurements } from "../components/Measurements";
 import { ProductCard } from "../components/ProductCard";
@@ -17,6 +13,8 @@ import { WishButton } from "../components/WishButton";
 import { type Product, products } from "../content/catalog";
 import { itemPage as text } from "../content/item";
 import { paths } from "../content/paths";
+import { pageMeta } from "../lib/meta";
+import { useHydrated } from "../lib/useHydrated";
 import { categoryName } from "../store/filter";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
@@ -26,17 +24,17 @@ import type { Route } from "./+types/item";
 export const meta = ({ params }: Route.MetaArgs) => {
   const product = productById[params.id];
   return product
-    ? sampleMeta("ec", { title: text.title(product.name), slug: `item/${product.id}/` })
-    : sampleMeta("ec", { title: text.notFound.title, noindex: true });
+    ? pageMeta({ title: text.title(product.name), slug: `item/${product.id}/` })
+    : pageMeta({ title: text.notFound.title, noindex: true });
 };
 
 const wishClasses = {
-  root: "mt-2.5 flex h-11 w-full items-center justify-center gap-2 border border-line text-12.5",
+  root: "mt-2 flex h-12 w-full items-center justify-center gap-2 border border-line text-12 tracking-8 transition-line duration-300 hover:border-ink",
   icon: "size-4.5",
   on: "fill-ink",
 };
-const summary = "flex cursor-pointer list-none justify-between py-3.5 text-13 font-medium";
-const panel = "pb-4 text-12.5 text-body-soft";
+const summary = "flex cursor-pointer list-none justify-between py-4 text-12.5 tracking-8";
+const panel = "pb-5 text-12.5 leading-cozy text-body-soft";
 
 function Toggle() {
   return (
@@ -59,7 +57,6 @@ function ItemView({ product }: { product: Product }) {
   const [size, setSize] = useState<string | null>(
     product.sizes.length === 1 ? product.sizes[0] : null,
   );
-  const [quantity, setQuantity] = useState(1);
   const [soldOutNotice, setSoldOutNotice] = useState(false);
   const [guide, setGuide] = useState(false);
   const [added, setAdded] = useState<Added | null>(null);
@@ -98,154 +95,150 @@ function ItemView({ product }: { product: Product }) {
   };
   const add = () => {
     if (!size) return;
-    cart.add(product.id, variant.color, size, quantity);
-    setAdded({ colorIndex, size, quantity });
+    cart.add(product.id, variant.color, size, 1);
+    setAdded({ colorIndex, size, quantity: 1 });
     setMiniOpen(true);
   };
 
   return (
     <>
       <Header />
-      <main className={wrap}>
-        <Breadcrumb
-          items={[
-            { label: categoryName(product.category), to: paths.list(`cat=${product.category}`) },
-            { label: product.name },
-          ]}
-        />
-        <div className="mt-3 grid grid-cols-item items-start gap-lay max-md:grid-cols-one">
-          <div className="grid grid-cols-two gap-1">
+      <main className="pb-foot">
+        <div className="grid grid-cols-item items-start max-md:grid-cols-one">
+          <div className="grid grid-cols-two gap-1 max-md:grid-flow-col max-md:grid-cols-none max-md:auto-cols-photo max-md:overflow-x-auto max-md:scrollbar-none max-md:snap-x max-md:snap-mandatory max-md:webkit-scrollbar:hidden">
             {variant.images.map((name, i) => (
               <figure
                 key={name}
-                className={`overflow-hidden bg-bg ${i === 0 ? "col-span-full aspect-4/5 max-md:aspect-3/4" : "aspect-3/4"}`}
+                className="aspect-3/4 overflow-hidden bg-stone last:odd:col-span-full max-md:snap-start max-md:last:odd:col-span-1"
               >
                 <Img
                   className="size-full object-cover"
                   image={image(name)}
                   alt={text.imageAlt(product.name, variant.color, i + 1)}
-                  priority={i === 0}
+                  priority={i < 2}
                 />
               </figure>
             ))}
           </div>
-          <div className="sticky top-21 max-md:static">
-            <div className="text-11.5 text-mute">
-              {categoryName(product.category)}
-              {text.separator}
-              {product.madeIn}
-            </div>
-            <h1 className="text-buy leading-relaxed font-medium tracking-3">{product.name}</h1>
-            <div className="mt-2.5 mb-4.5 text-22 font-medium">
-              {product.sale ? (
-                <>
-                  <s className="mr-2 text-15 font-normal text-mute">{yen(product.price)}</s>
-                  <span className="text-sale">{yen(product.sale)}</span>
-                </>
-              ) : (
-                yen(product.price)
-              )}
-              <small className="ml-1.5 text-11 font-normal text-mute">税込</small>
-            </div>
-            <Purchase
-              product={product}
-              colorIndex={colorIndex}
-              size={size}
-              quantity={quantity}
-              soldOutNotice={soldOutNotice}
-              onColor={chooseColor}
-              onSize={(option) => {
-                setSize(option);
-                setSoldOutNotice(false);
-              }}
-              onQuantity={setQuantity}
-              onSoldOut={() => setSoldOutNotice(true)}
-              onAdd={add}
-              onGuide={() => setGuide(true)}
-            />
-            <WishButton id={product.id} classes={wishClasses}>
-              <span>{wish.has(product.id) ? text.wishAdded : text.wishAdd}</span>
-            </WishButton>
-            <div className="mt-4.5 grid gap-1 bg-bg px-3.5 py-3 text-12 text-mute">
-              {text.shipping.map((line) => (
-                <span key={line}>{line}</span>
-              ))}
-            </div>
-            <div className="mt-6 border-t border-line">
-              <details className="group border-b border-line" open>
-                <summary className={summary}>
-                  {text.sections.description}
-                  <Toggle />
-                </summary>
-                <div className={panel}>{product.description}</div>
-              </details>
-              <details className="group border-b border-line">
-                <summary className={summary}>
-                  {text.sections.material}
-                  <Toggle />
-                </summary>
-                <div className={panel}>
-                  {text
-                    .materialLines(product.material, product.madeIn, product.care)
-                    .map((line, i) => (
-                      <span key={line}>
-                        {i > 0 && <br />}
-                        {line}
-                      </span>
-                    ))}
-                </div>
-              </details>
-              <details className="group border-b border-line">
-                <summary className={summary}>
-                  {text.sections.measurements}
-                  <Toggle />
-                </summary>
-                <div className={panel}>
-                  <Measurements product={product} />
-                </div>
-              </details>
-              <details className="group border-b border-line">
-                <summary className={summary}>
-                  {text.sections.delivery}
-                  <Toggle />
-                </summary>
-                <div className={panel}>
-                  {text.delivery[0]}
-                  <br />
-                  {text.delivery[1]}
-                  <Link className={lineLink} to={text.deliveryLink.to}>
-                    {text.deliveryLink.label}
-                  </Link>
-                </div>
-              </details>
+          <div className="sticky top-17 px-lay pb-14 max-md:static max-md:px-gut">
+            <div className="mx-auto max-w-buy">
+              <Breadcrumb
+                items={[
+                  {
+                    label: categoryName(product.category),
+                    to: paths.list(`cat=${product.category}`),
+                  },
+                  { label: product.name },
+                ]}
+              />
+              <p className="mt-10 font-en text-10 tracking-20 text-mute max-md:mt-6">
+                {product.isNew ? text.isNew : categoryName(product.category)}
+              </p>
+              <h1 className="mt-3 font-en text-buy leading-relaxed font-normal tracking-16 uppercase">
+                {product.name}
+              </h1>
+              <p className="mt-2 font-en text-14 tracking-4">
+                {yen(product.price)}
+                <small className="ml-1.5 font-f text-10.5 text-mute">{text.taxIncluded}</small>
+              </p>
+              <Purchase
+                product={product}
+                colorIndex={colorIndex}
+                size={size}
+                soldOutNotice={soldOutNotice}
+                onColor={chooseColor}
+                onSize={(option) => {
+                  setSize(option);
+                  setSoldOutNotice(false);
+                }}
+                onSoldOut={() => setSoldOutNotice(true)}
+                onAdd={add}
+                onGuide={() => setGuide(true)}
+              />
+              <WishButton id={product.id} classes={wishClasses}>
+                <span>{wish.has(product.id) ? text.wishAdded : text.wishAdd}</span>
+              </WishButton>
+              <ul className="mt-6 grid gap-1.5 text-11.5 leading-relaxed text-mute">
+                {text.services.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+              <div className="mt-8 border-t border-line">
+                <details className="group border-b border-line" open>
+                  <summary className={summary}>
+                    {text.sections.description}
+                    <Toggle />
+                  </summary>
+                  <div className={panel}>{product.description}</div>
+                </details>
+                <details className="group border-b border-line">
+                  <summary className={summary}>
+                    {text.sections.material}
+                    <Toggle />
+                  </summary>
+                  <div className={panel}>
+                    {text
+                      .materialLines(product.material, product.madeIn, product.care)
+                      .map((line, i) => (
+                        <span key={line}>
+                          {i > 0 && <br />}
+                          {line}
+                        </span>
+                      ))}
+                  </div>
+                </details>
+                <details className="group border-b border-line">
+                  <summary className={summary}>
+                    {text.sections.measurements}
+                    <Toggle />
+                  </summary>
+                  <div className={panel}>
+                    <Measurements product={product} />
+                  </div>
+                </details>
+                <details className="group border-b border-line">
+                  <summary className={summary}>
+                    {text.sections.delivery}
+                    <Toggle />
+                  </summary>
+                  <div className={panel}>
+                    {text.delivery[0]}
+                    <br />
+                    {text.delivery[1]}
+                    <Link className={lineLink} to={text.deliveryLink.to}>
+                      {text.deliveryLink.label}
+                    </Link>
+                  </div>
+                </details>
+              </div>
             </div>
           </div>
         </div>
-        <Reviews product={product} />
-        <section className={sec}>
-          <div className={secHead}>
-            <h2 className={secTitle}>{text.relatedTitle}</h2>
-          </div>
-          <div className={grid}>
-            {related.slice(0, text.relatedCount).map((other) => (
-              <ProductCard key={other.id} product={other} />
-            ))}
-          </div>
-        </section>
-        {recentIds.length > 0 && (
+        <div className={wrap}>
           <section className={sec}>
             <div className={secHead}>
-              <h2 className={secTitle}>{text.recentTitle}</h2>
+              <h2 className={secTitle}>{text.relatedTitle}</h2>
             </div>
             <div className={grid}>
-              {recentIds.slice(0, text.recentCount).map((id) => (
-                <ProductCard key={id} product={productById[id]} />
+              {related.slice(0, text.relatedCount).map((other) => (
+                <ProductCard key={other.id} product={other} />
               ))}
             </div>
           </section>
-        )}
+          {recentIds.length > 0 && (
+            <section className={sec}>
+              <div className={secHead}>
+                <h2 className={secTitle}>{text.recentTitle}</h2>
+              </div>
+              <div className={grid}>
+                {recentIds.slice(0, text.recentCount).map((id) => (
+                  <ProductCard key={id} product={productById[id]} />
+                ))}
+              </div>
+            </section>
+          )}
+        </div>
       </main>
-      <Footer />
       <SizeGuide product={product} open={guide} onClose={() => setGuide(false)} />
       <MiniCart
         product={product}
@@ -263,11 +256,10 @@ export default function EcItem({ params }: Route.ComponentProps) {
     return (
       <>
         <Header />
-        <main className={wrap}>
+        <main className={`${wrap} pb-foot`}>
           <h1 className={title}>{text.notFound.text}</h1>
           <Link to={paths.list()}>{text.notFound.back}</Link>
         </main>
-        <Footer />
       </>
     );
   }

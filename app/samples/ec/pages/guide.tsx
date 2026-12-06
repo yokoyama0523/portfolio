@@ -1,16 +1,15 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { Breadcrumb } from "../components/Breadcrumb";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
 import { type GuideSection, guidePage as text } from "../content/guide";
+import { pageMeta } from "../lib/meta";
 import { title, wrap } from "../ui";
 
-const heading = "mb-3.5 text-18 font-medium tracking-4";
-const sectionHead = `${heading} pt-10`;
+const heading = "mb-4 font-en text-12 font-normal tracking-20 uppercase";
+const sectionHead = `${heading} pt-12`;
 const paragraph = "max-w-guide";
 const cell = "border border-line px-2.5 py-2 text-left";
 
-export const meta = () => sampleMeta("ec", text.meta);
+export const meta = () => pageMeta(text.meta);
 
 const blockKey = (block: GuideSection["blocks"][number]) =>
   block.kind === "p" ? block.text : block.kind === "list" ? block.items.join() : block.head.join();
@@ -63,7 +62,7 @@ export default function EcGuide() {
   return (
     <>
       <Header />
-      <main className={wrap}>
+      <main className={`${wrap} pb-foot`}>
         <Breadcrumb items={[{ label: text.title }]} />
         <h1 className={title}>{text.title}</h1>
         <div className="mt-3 grid grid-cols-side items-start gap-lay-wide max-md:grid-cols-one">
@@ -74,7 +73,7 @@ export default function EcGuide() {
             {toc.map((item) => (
               <a
                 key={item.id}
-                className="block border-b border-line py-2 text-12.5 max-md:border max-md:px-3 max-md:py-1.5"
+                className="block border-b border-line py-2.5 font-en text-11 tracking-12 uppercase max-md:border max-md:px-3 max-md:py-1.5"
                 href={`#${item.id}`}
               >
                 {item.label}
@@ -92,11 +91,7 @@ export default function EcGuide() {
             ))}
             <section id={text.member.id}>
               <h2 className={sectionHead}>{text.member.title}</h2>
-              <p className={paragraph}>
-                {text.member.before}
-                <b className="font-medium">{text.member.code}</b>
-                {text.member.after}
-              </p>
+              <p className={paragraph}>{text.member.text}</p>
             </section>
             <section id={text.faq.id}>
               <h2 className={sectionHead}>{text.faq.title}</h2>
@@ -113,7 +108,6 @@ export default function EcGuide() {
           </div>
         </div>
       </main>
-      <Footer />
     </>
   );
 }

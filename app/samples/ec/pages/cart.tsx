@@ -1,54 +1,35 @@
-import { useState } from "react";
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
-import { sampleMeta } from "~/samples/shared/meta";
 import { image } from "../assets";
 import { Breadcrumb } from "../components/Breadcrumb";
-import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { Img } from "../components/Img";
 import { ProductCard } from "../components/ProductCard";
 import { cartPage as text } from "../content/cart";
 import { paths } from "../content/paths";
+import { pageMeta } from "../lib/meta";
 import { priceOf, productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import { btn, empty, grid, note, sec, secHead, secTitle, title, wrap } from "../ui";
 
-export const meta = () => sampleMeta("ec", text.meta);
-
-const PERCENT = 100;
+export const meta = () => pageMeta(text.meta);
 
 const row = "flex justify-between";
 const line = `${row} py-1.5 text-13`;
 const step = "h-full w-8.5 text-16";
 const warn = "mt-1.5 text-11.5 text-sale";
-const strong = "font-medium text-ink";
 
 export default function EcCart() {
-  const { cart, stock, settings, recent } = useShop();
-  const [code, setCode] = useState<string | null>(null);
-  const [invalid, setInvalid] = useState(false);
-  const totals = cart.totals();
-  const afterDiscount = totals.sub - totals.discount;
-  const rest = Math.max(0, settings.freeShippingFrom - afterDiscount);
-  const progress = Math.min(
-    PERCENT,
-    Math.round((afterDiscount / settings.freeShippingFrom) * PERCENT),
-  );
-
-  const applyCoupon = () => {
-    const entered = (code ?? cart.coupon).trim().toUpperCase();
-    if (!entered || settings.coupons[entered]) {
-      cart.setCoupon(entered);
-      setInvalid(false);
-      return;
-    }
-    setInvalid(true);
-  };
+  const { cart, stock, settings, recent, auth } = useShop();
+  const addresses = auth.user?.addresses ?? [];
+  const home = addresses.find((address) => address.main) ?? addresses[0] ?? null;
+  const totals = cart.totals({ dest: home });
+  const rest = Math.max(0, settings.freeFrom - totals.sub);
+  const freeHere = !totals.quote?.zone || (totals.quote.zone.free && !totals.quote.island);
 
   return (
     <>
       <Header />
-      <main className={wrap}>
+      <main className={`${wrap} pb-foot`}>
         <Breadcrumb items={[{ label: text.title }]} />
         <h1 className={title}>{text.title}</h1>
         <div className="mt-3 grid grid-cols-cart items-start gap-lay max-md:grid-cols-one">
@@ -70,7 +51,10 @@ export default function EcCart() {
                     />
                   </Link>
                   <div>
-                    <Link className="text-13.5 font-medium" to={paths.item(product.id)}>
+                    <Link
+                      className="font-en text-12 tracking-12 uppercase"
+                      to={paths.item(product.id)}
+                    >
                       {product.name}
                     </Link>
                     <div className="mt-0.5 mb-2.5 text-12 text-mute">
@@ -131,75 +115,39 @@ export default function EcCart() {
           </div>
           {cart.lines.length > 0 && (
             <aside className="sticky top-21 bg-bg p-5.5 max-md:static">
-              <h2 className="mb-3 text-14 font-medium">{text.summaryTitle}</h2>
+              <h2 className="mb-4 font-en text-12 font-normal tracking-20 uppercase">
+                {text.summaryTitle}
+              </h2>
               <div className={line}>
                 <span>{text.subtotal(cart.count)}</span>
                 <span>{yen(totals.sub)}</span>
               </div>
-              {totals.discount > 0 && (
-                <div className={line}>
-                  <span>{text.coupon(totals.code)}</span>
-                  <span className="text-sale">−{yen(totals.discount)}</span>
-                </div>
-              )}
               <div className={line}>
-                <span>{text.shipping}</span>
-                <span>{totals.ship ? yen(totals.ship) : text.free}</span>
+                <span>
+                  {text.shipping}
+                  {home && totals.quote && (
+                    <small className="ml-1.5 text-11.5 text-mute">{text.shipTo(home.pref)}</small>
+                  )}
+                </span>
+                <span>
+                  {totals.quote ? (totals.ship ? yen(totals.ship) : text.free) : text.shipLater}
+                </span>
               </div>
               <div className={`${row} mt-2 border-t border-ink pt-3 pb-1.5 text-16 font-medium`}>
                 <span>{text.total}</span>
                 <span>{yen(totals.total)}</span>
               </div>
-              <div className="mt-1 text-11.5 text-mute">
-                {rest > 0 ? (
-                  <>
-                    {text.remaining.before}
-                    <b className={strong}>{yen(rest)}</b>
-                    {text.remaining.after}
-                  </>
-                ) : (
-                  <>
-                    <b className={strong}>{text.qualified.strong}</b>
-                    {text.qualified.after}
-                  </>
-                )}
-              </div>
-              <div className="mt-1.5 mb-3.5 h-1 bg-track">
-                <i
-                  className="block h-full bg-ink transition-width duration-400"
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
-              <div className="mt-3 mb-1 flex gap-1.5">
-                <input
-                  className="m-0 w-full border border-line bg-w px-2.5 py-2.25 text-13 placeholder:text-placeholder"
-                  type="text"
-                  placeholder={text.couponPlaceholder}
-                  aria-label={text.couponPlaceholder}
-                  value={code ?? cart.coupon}
-                  onChange={(event) => setCode(event.target.value)}
-                />
-                <button
-                  type="button"
-                  className={`${btn("w", "sm")} whitespace-nowrap`}
-                  onClick={applyCoupon}
-                >
-                  {text.apply}
-                </button>
-              </div>
-              <div className="min-h-msg text-11.5">
-                {invalid ? (
-                  <span className="text-sale">{text.invalid}</span>
-                ) : totals.code ? (
-                  <span className="text-ok">
-                    {text.applied(settings.coupons[totals.code].label)}
-                  </span>
-                ) : null}
-              </div>
+              <p className="mt-1 mb-6 text-11.5 leading-cozy text-mute">
+                {rest > 0 && freeHere
+                  ? text.remaining(yen(rest))
+                  : text.services(yen(settings.freeFrom), settings.giftFee)}
+              </p>
               <Link className={`${btn()} w-full`} to={paths.checkout}>
                 {text.checkout}
               </Link>
-              <p className={`${note} mt-2.5`}>{text.methods}</p>
+              <p className={`${note} mt-2.5`}>
+                {totals.overLimit ? text.cardOnly(yen(settings.payLimit)) : text.methods}
+              </p>
             </aside>
           )}
         </div>
@@ -216,7 +164,6 @@ export default function EcCart() {
           </section>
         )}
       </main>
-      <Footer />
     </>
   );
 }

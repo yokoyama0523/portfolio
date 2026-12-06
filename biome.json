@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!build", "!.react-router"]
+    "includes": ["**", "!build", "!.react-router", "!app/samples/*/components/ui"]
   },
   "formatter": {
     "enabled": true,

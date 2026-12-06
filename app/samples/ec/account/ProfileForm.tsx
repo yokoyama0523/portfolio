@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { TextField } from "~/samples/shared/form/TextField";
+import { TextField } from "../components/form/TextField";
 import { accountPage } from "../content/account";
 import { useShop } from "../store/ShopContext";
 import type { User } from "../store/types";

@@ -6,7 +6,6 @@ export type Filters = {
   cat: string;
   q: string;
   isNew: boolean;
-  sale: boolean;
   colors: string[];
   sizes: string[];
   price: string;
@@ -31,7 +30,6 @@ export const readFilters = (params: URLSearchParams): Filters => ({
   cat: params.get("cat") ?? "",
   q: (params.get("q") ?? "").trim(),
   isNew: params.get("new") === "1",
-  sale: params.get("sale") === "1",
   colors: list(params.get("color")),
   sizes: list(params.get("size")),
   price: params.get("price") ?? "",
@@ -45,7 +43,6 @@ export const writeFilters = (filters: Filters) => {
   if (filters.cat) params.set("cat", filters.cat);
   if (filters.q) params.set("q", filters.q);
   if (filters.isNew) params.set("new", "1");
-  if (filters.sale) params.set("sale", "1");
   if (filters.colors.length) params.set("color", filters.colors.join(","));
   if (filters.sizes.length) params.set("size", filters.sizes.join(","));
   if (filters.price) params.set("price", filters.price);
@@ -71,7 +68,6 @@ export const applyFilters = (filters: Filters, stock: StockOverrides) => {
     (product) =>
       (!filters.cat || product.category === filters.cat) &&
       (!filters.isNew || product.isNew) &&
-      (!filters.sale || product.sale) &&
       (!filters.colors.length || product.variants.some((v) => filters.colors.includes(v.color))) &&
       (!filters.sizes.length || product.sizes.some((size) => filters.sizes.includes(size))) &&
       (!filters.inStock || productStock(stock, product) > 0),
@@ -84,6 +80,7 @@ export const applyFilters = (filters: Filters, stock: StockOverrides) => {
         product.description,
         product.material,
         categoryName(product.category),
+        categories.find((category) => category.id === product.category)?.ja,
         product.variants.map((v) => v.color).join(),
       ]
         .join("")

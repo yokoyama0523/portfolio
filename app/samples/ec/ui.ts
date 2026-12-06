@@ -1,4 +1,4 @@
-import type { FieldClasses } from "~/samples/shared/form/TextField";
+import type { FieldClasses } from "./components/form/TextField";
 
 export const wrap = "mx-auto max-w-wrap px-gut";
 export const hidden = "absolute size-px overflow-hidden whitespace-nowrap clip-hidden";
@@ -6,16 +6,14 @@ export const note = "text-12 text-mute";
 export const alert = "text-12 text-sale";
 export const small = "text-11.5 text-mute";
 export const lineLink = "border-b border-ink";
-export const softLink = "border-b border-line";
-export const title = "mt-4.5 mb-1.5 text-ttl font-medium tracking-4";
+export const title = "mt-6 mb-2 font-en text-ttl font-normal tracking-20 uppercase";
 export const empty = "py-15 text-center text-mute";
 export const sec = "py-sec";
 export const secHead = "mb-5.5 flex items-baseline justify-between";
-export const smallTitle = "text-16 font-medium";
-export const secTitle = `${smallTitle} tracking-6`;
+export const secTitle = "font-en text-12 font-normal tracking-20 uppercase";
 export const icon = "size-5.5";
 export const logo =
-  "-mr-logo font-display text-24 leading-none font-medium tracking-20 opsz-28 max-md:-mr-logo-md max-md:text-19 max-md:tracking-22";
+  "-mr-logo font-display text-28 leading-none font-medium tracking-20 opsz-28 max-md:-mr-logo-md max-md:text-22 max-md:tracking-22";
 export const reveal = "motion-safe:scroll-driven:view-in";
 export const revealChildren = "*:motion-safe:scroll-driven:view-in";
 export const grid = `grid grid-cols-four gap-x-5 gap-y-12 stagger-4 ${revealChildren} max-md:grid-cols-two max-md:gap-x-3 max-md:gap-y-8`;
@@ -24,8 +22,8 @@ type Tone = "ink" | "w" | "g";
 type Size = "md" | "sm";
 
 const tones: Record<Tone, string> = {
-  ink: "border-ink bg-ink text-w hover:border-asagi hover:bg-asagi disabled:hover:border-ink disabled:hover:bg-ink",
-  w: "border-ink bg-w text-ink hover:border-asagi disabled:hover:border-ink",
+  ink: "border-ink bg-ink text-w hover:bg-w hover:text-ink disabled:hover:bg-ink disabled:hover:text-w",
+  w: "border-ink bg-w text-ink hover:bg-ink hover:text-w disabled:hover:bg-w disabled:hover:text-ink",
   g: "border-line text-ink",
 };
 
@@ -50,12 +48,7 @@ export const selectField = { label, select: control };
 
 export const options = "grid grid-cols-options gap-2.5";
 export const option =
-  "relative block cursor-pointer border border-line bg-w px-3.5 py-3 input-checked:border-ink input-checked:shadow-picked input-focus:outline-2 input-focus:outline-offset-2 input-focus:outline-ink";
+  "relative block cursor-pointer border border-line bg-w px-3.5 py-3 input-checked:border-ink input-checked:shadow-picked input-focus:outline-2 input-focus:outline-offset-2 input-focus:outline-ink has-disabled:cursor-not-allowed has-disabled:opacity-50";
 export const optionInput = "absolute size-0 opacity-0";
 export const optionTitle = "block font-medium";
 export const optionNote = "block text-11.5 text-mute";
-
-export const table = "w-full text-12.5";
-export const cell = "border-b border-line p-2.5 text-left align-middle";
-export const head =
-  "border-b border-ink p-2.5 text-left align-middle text-11.5 font-normal text-mute";

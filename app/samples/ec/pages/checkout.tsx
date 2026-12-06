@@ -1,5 +1,3 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
 import { AddressPane } from "../checkout/AddressPane";
 import { ConfirmPane } from "../checkout/ConfirmPane";
 import { DeliveryPane } from "../checkout/DeliveryPane";
@@ -8,12 +6,13 @@ import { PaymentPane } from "../checkout/PaymentPane";
 import { Summary } from "../checkout/Summary";
 import { step as stepItem, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
-import { Footer } from "../components/Footer";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { Header } from "../components/Header";
 import { checkoutPage as text } from "../content/checkout";
+import { pageMeta } from "../lib/meta";
 import { title, wrap } from "../ui";
 
-export const meta = () => sampleMeta("ec", text.meta);
+export const meta = () => pageMeta(text.meta);
 
 const panes = {
   [STEP.address]: AddressPane,
@@ -28,7 +27,7 @@ export default function EcCheckout() {
   return (
     <>
       <Header minimal />
-      <main className={wrap}>
+      <main className={`${wrap} pb-foot`}>
         {form.placed ? (
           <DonePane order={form.placed} form={form} />
         ) : (
@@ -52,7 +51,6 @@ export default function EcCheckout() {
           </>
         )}
       </main>
-      <Footer />
     </>
   );
 }

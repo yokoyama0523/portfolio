@@ -1,6 +1,8 @@
-import { Choice } from "~/samples/shared/form/Choice";
-import { TextField } from "~/samples/shared/form/TextField";
+import { Choice } from "../components/form/Choice";
+import { TextField } from "../components/form/TextField";
 import { checkoutPage as text } from "../content/checkout";
+import { yen } from "../store/pricing";
+import { codFeeFor } from "../store/shipping";
 import type { Payment } from "../store/types";
 import {
   field as fieldClasses,
@@ -16,7 +18,16 @@ import { back, fieldset, legend, nav, next } from "./ui";
 import { type Checkout, STEP } from "./useCheckout";
 
 export function PaymentPane({ form }: { form: Checkout }) {
-  const { card } = form;
+  const { card, totals, settings } = form;
+  const base = totals.sub - totals.discount + totals.ship + totals.gift;
+  const codFee = codFeeFor(settings, base);
+  const noteFor = (value: Payment) => {
+    if (value !== "card" && totals.overLimit) return text.payment.overLimit(yen(settings.payLimit));
+    if (value === "cod" && codFee !== null) return text.payment.codNote(yen(codFee));
+    if (value === "card") return text.payment.notes.card(settings.brands);
+    if (value === "cvs") return text.payment.notes.cvs(settings.cvsDays);
+    return text.payment.notes.cod();
+  };
   const field = (id: "cno" | "cname" | "cexp" | "ccvc", className?: string) => (
     <TextField
       id={id}
@@ -35,7 +46,7 @@ export function PaymentPane({ form }: { form: Checkout }) {
       <fieldset className={fieldset}>
         <legend className={legend}>{text.payment.legend}</legend>
         <div className={options}>
-          {text.payment.methods.map((method) => (
+          {form.methods.map((method) => (
             <Choice
               className={option}
               inputClassName={optionInput}
@@ -44,10 +55,11 @@ export function PaymentPane({ form }: { form: Checkout }) {
               name="pay"
               value={method.value}
               checked={form.pay === method.value}
+              disabled={method.value !== "card" && totals.overLimit}
               onChange={() => form.setPay(method.value as Payment)}
             >
               <b className={optionTitle}>{method.title}</b>
-              <small className={optionNote}>{method.note}</small>
+              <small className={optionNote}>{noteFor(method.value as Payment)}</small>
             </Choice>
           ))}
         </div>

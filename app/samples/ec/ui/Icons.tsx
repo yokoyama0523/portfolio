@@ -11,7 +11,7 @@ const stroke = {
   strokeLinejoin: "round",
 } as const;
 
-function Icon({ className = icon, children }: Props & { children: ReactNode }) {
+export function Icon({ className = icon, children }: Props & { children: ReactNode }) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} {...stroke}>
       {children}

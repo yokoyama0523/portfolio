@@ -9,8 +9,8 @@ export default prefix(ecBase, [
     route("item/:id", "samples/ec/pages/item.tsx"),
     route("cart", "samples/ec/pages/cart.tsx"),
     route("checkout", "samples/ec/pages/checkout.tsx"),
-    route("account", "samples/ec/pages/account.tsx"),
+    route("account/:tab?", "samples/ec/pages/account.tsx"),
     route("guide", "samples/ec/pages/guide.tsx"),
-    route("admin", "samples/ec/pages/admin.tsx"),
+    route("admin/:section?/:page?", "samples/ec/pages/admin.tsx"),
   ]),
 ]);

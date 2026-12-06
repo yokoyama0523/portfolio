@@ -1,9 +1,10 @@
-import { Img } from "~/samples/shared/Img";
 import { image } from "../assets";
+import { Img } from "../components/Img";
 import { checkoutPage as text } from "../content/checkout";
 import { priceOf, productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
-import type { Checkout } from "./useCheckout";
+import { CouponForm } from "./CouponForm";
+import { type Checkout, STEP } from "./useCheckout";
 
 const row = "flex justify-between py-1.25 text-12.5";
 
@@ -22,29 +23,37 @@ export function Summary({ form }: { form: Checkout }) {
             className="grid grid-cols-summary-line gap-2.5 border-b border-line py-2 text-12"
           >
             <Img className="aspect-3/4 object-cover" image={image(variant.images[0])} />
-            <div>
+            <div className="font-en tracking-4">
               {product.name}
               <small className="block text-smaller text-mute">
-                {line.color}／{line.size}　×{line.qty}
+                {line.color} / {line.size} / ×{line.qty}
               </small>
             </div>
             <div>{yen(priceOf(product) * line.qty)}</div>
           </div>
         );
       })}
+      {form.step < STEP.done && <CouponForm form={form} />}
       <div className={`${row} mt-2`}>
         <span>{text.summary.subtotal}</span>
         <span>{yen(t.sub)}</span>
       </div>
-      {t.discount > 0 && (
-        <div className={row}>
-          <span>{text.summary.coupon(t.code)}</span>
+      {t.discount > 0 && form.coupon && (
+        <div className={`${row} text-sale`}>
+          <span>{text.summary.discount(form.coupon.code)}</span>
           <span>−{yen(t.discount)}</span>
         </div>
       )}
       <div className={row}>
-        <span>{text.summary.shipping}</span>
-        <span>{t.ship ? yen(t.ship) : text.summary.free}</span>
+        <span>
+          {text.summary.shipping}
+          {t.quote?.zone && (
+            <small className="ml-1.5 text-11 text-mute">
+              {text.summary.shipTo(t.quote.zone.name, t.quote.island)}
+            </small>
+          )}
+        </span>
+        <span>{t.quote ? (t.ship ? yen(t.ship) : text.summary.free) : text.summary.shipLater}</span>
       </div>
       {t.cod > 0 && (
         <div className={row}>

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { checkoutPage as text } from "../content/checkout";
 import { paths } from "../content/paths";
-import { longDate } from "../store/dates";
+import { deliveryWhen } from "../store/dates";
 import { yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order } from "../store/types";
@@ -69,12 +69,14 @@ function GuestRegister({ order, form }: { order: Order; form: Checkout }) {
 export function DonePane({ order, form }: { order: Order; form: Checkout }) {
   const [placedAsGuest] = useState(!form.user);
   const fastest = form.fastest;
+  const time = order.delivery.time === text.delivery.none ? null : order.delivery.time;
   const when =
-    order.delivery.date === text.delivery.none
-      ? fastest
-        ? text.delivery.fastestNote(fastest.getMonth() + 1, fastest.getDate())
-        : ""
-      : longDate(order.delivery.date);
+    order.delivery.date === text.delivery.none && fastest
+      ? text.delivery.when(
+          text.delivery.fastestNote(fastest.getMonth() + 1, fastest.getDate()),
+          time,
+        )
+      : deliveryWhen(order.delivery);
   return (
     <section className="py-7.5 text-center">
       <h1 className="text-22 font-medium">{text.done.title}</h1>
@@ -88,15 +90,15 @@ export function DonePane({ order, form }: { order: Order; form: Checkout }) {
       <div className={box}>
         <b className="font-medium">{text.done.when}</b>
         <br />
-        {when}　{order.delivery.time}
+        {when}
         <b className={boxHead}>{text.done.payment}</b>
-        {text.done.payMessages[order.pay](yen(order.total))}
+        {text.done.payMessages[order.pay](yen(order.total), form.settings.cvsDays)}
         <b className={boxHead}>{text.done.shipped}</b>
         {text.done.shippedText}
       </div>
       {placedAsGuest && <GuestRegister order={order} form={form} />}
       <p className="mt-6 flex flex-wrap justify-center gap-2.5">
-        <Link className={btn("g")} to={paths.account("orders")}>
+        <Link className={btn("g")} to={paths.account()}>
           {text.done.history}
         </Link>
         <Link className={btn()} to={paths.home}>
