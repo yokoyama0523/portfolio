@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, LabelList, XAxis, YAxis } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
@@ -12,23 +12,24 @@ type Props = {
   data: BarPoint[];
   name: string;
   format: (value: number) => string;
-  axis?: (value: number) => string;
   label: string;
 };
 
-export function BarsChart({ data, name, format, axis = format, label }: Props) {
+export function BarsChart({ data, name, format, label }: Props) {
   const config = { value: { label: name, color: "var(--chart-1)" } } satisfies ChartConfig;
   return (
-    <ChartContainer config={config} className="aspect-auto h-chart w-full" aria-label={label}>
-      <BarChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
-        <CartesianGrid vertical={false} />
-        <XAxis dataKey="label" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
+    <ChartContainer config={config} className="aspect-auto h-bars w-full" aria-label={label}>
+      <BarChart data={data} layout="vertical" margin={{ left: 0, right: 40, top: 0, bottom: 0 }}>
+        <CartesianGrid horizontal={false} />
+        <XAxis type="number" hide />
         <YAxis
-          width={48}
+          dataKey="label"
+          type="category"
+          width={104}
+          interval={0}
           tickLine={false}
           axisLine={false}
-          tickMargin={4}
-          tickFormatter={(value) => axis(Number(value))}
+          tickMargin={8}
         />
         <ChartTooltip
           cursor={false}
@@ -44,7 +45,16 @@ export function BarsChart({ data, name, format, axis = format, label }: Props) {
             />
           }
         />
-        <Bar dataKey="value" fill="var(--color-value)" radius={3} />
+        <Bar dataKey="value" fill="var(--color-value)" radius={3} maxBarSize={20}>
+          <LabelList
+            dataKey="value"
+            position="right"
+            offset={8}
+            className="fill-foreground font-en tabular-nums"
+            fontSize={12}
+            formatter={(value) => format(Number(value))}
+          />
+        </Bar>
       </BarChart>
     </ChartContainer>
   );
