@@ -77,14 +77,18 @@ const columns = helper.columns([
   helper.accessor("no", {
     header: head.no,
     enableSorting: true,
-    cell: ({ getValue }) => (
-      <RowLink to={paths.admin("orders", "detail", getValue())}>{getValue()}</RowLink>
+    cell: ({ row, getValue }) => (
+      <span className="grid">
+        <RowLink to={paths.admin("orders", "detail", getValue())}>{getValue()}</RowLink>
+        <span className="text-xs text-muted-foreground md:hidden">{row.original.name}</span>
+      </span>
     ),
   }),
   helper.accessor("at", {
     header: head.at,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => (
       <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
         {timeStamp(getValue())}
@@ -93,11 +97,13 @@ const columns = helper.columns([
   }),
   helper.accessor("name", {
     header: head.customer,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => <Person name={getValue()} />,
   }),
   helper.display({
     id: "items",
     header: head.items,
+    meta: { hideBelow: "xl" },
     cell: ({ row }) => <Thumbs order={row.original} />,
   }),
   helper.accessor("total", {
@@ -116,6 +122,7 @@ const columns = helper.columns([
   }),
   helper.accessor("pay", {
     header: head.pay,
+    meta: { hideBelow: "xl" },
     cell: ({ row }) => (
       <span className="flex items-center gap-2 whitespace-nowrap text-muted-foreground">
         {adminPage.payShort[row.original.pay]}

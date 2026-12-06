@@ -78,6 +78,7 @@ const staffColumns = (now: Date, roleName: (id: string) => string, open: (member
     }),
     helper.accessor("twoFactor", {
       header: head.twoFactor,
+      meta: { hideBelow: "xl" },
       cell: ({ getValue }) => (
         <StatusBadge tone={getValue() ? "ok" : "warn"}>
           {getValue() ? text.twoFactorOn : text.twoFactorOff}

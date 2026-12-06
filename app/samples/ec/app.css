@@ -8,6 +8,7 @@
   --breakpoint-md: 901px;
   --breakpoint-lg: 64rem;
   --breakpoint-xl: 80rem;
+  --breakpoint-2xl: 96rem;
 
   --color-*: initial;
   --color-w: #fff;

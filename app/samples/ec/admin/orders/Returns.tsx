@@ -26,35 +26,35 @@ const columns = helper.columns([
   helper.accessor("id", {
     header: head.id,
     enableSorting: true,
-    cell: ({ getValue }) => (
-      <RowLink className="font-en" to={paths.admin("orders", "returns", getValue())}>
-        {getValue()}
-      </RowLink>
+    cell: ({ row, getValue }) => (
+      <span className="grid">
+        <RowLink className="font-en" to={paths.admin("orders", "returns", getValue())}>
+          {getValue()}
+        </RowLink>
+        <span className="font-en text-xs text-muted-foreground tabular-nums">
+          {dateStamp(row.original.at)}
+        </span>
+      </span>
     ),
   }),
-  helper.accessor("at", {
-    header: head.at,
-    enableSorting: true,
-    sortDescFirst: true,
-    cell: ({ getValue }) => (
-      <span className="font-en text-muted-foreground tabular-nums">{dateStamp(getValue())}</span>
-    ),
+  helper.accessor("name", {
+    header: head.customer,
+    cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
   }),
-  helper.accessor("name", { header: head.customer }),
   helper.accessor("kind", {
     header: head.kind,
-    cell: ({ getValue }) => <span className="whitespace-nowrap">{text.kinds[getValue()]}</span>,
-  }),
-  helper.accessor("reason", {
-    header: head.reason,
-    cell: ({ getValue }) => (
-      <span className="whitespace-nowrap text-muted-foreground">{reasonOf(getValue())}</span>
+    meta: { hideBelow: "md" },
+    cell: ({ row, getValue }) => (
+      <span className="grid whitespace-nowrap">
+        {text.kinds[getValue()]}
+        <span className="text-xs text-muted-foreground">{reasonOf(row.original.reason)}</span>
+      </span>
     ),
   }),
   helper.accessor("refund", {
     header: head.amount,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "md" },
     cell: ({ getValue }) => <span className="font-en">{getValue() ? yen(getValue()) : "—"}</span>,
   }),
   helper.accessor("status", {

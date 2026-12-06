@@ -56,6 +56,7 @@ const recentColumns = helper.columns([
   }),
   helper.accessor("name", {
     header: head.customer,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => <Person name={getValue()} />,
   }),
   helper.accessor("total", {

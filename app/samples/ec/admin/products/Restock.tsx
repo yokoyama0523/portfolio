@@ -87,7 +87,7 @@ const restockColumns = (users: Record<string, User>, notify: (group: RestockGrou
     helper.accessor("left", {
       header: head.stock,
       enableSorting: true,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "xl" },
       cell: ({ getValue }) =>
         getValue() === 0 ? (
           <StatusBadge tone="sale">0</StatusBadge>
@@ -99,6 +99,7 @@ const restockColumns = (users: Record<string, User>, notify: (group: RestockGrou
       header: head.last,
       enableSorting: true,
       sortDescFirst: true,
+      meta: { hideBelow: "xl" },
       cell: ({ getValue }) => (
         <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
           {dateStamp(getValue())}

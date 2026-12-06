@@ -51,7 +51,7 @@ const stockColumns = (setStock: SetStock) =>
       id: "price",
       header: head.price,
       enableSorting: true,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "xl" },
       cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
     }),
     helper.display({

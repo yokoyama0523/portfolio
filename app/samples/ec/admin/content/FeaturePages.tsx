@@ -40,6 +40,7 @@ const pageColumns = (edit: (page: FeaturePage) => void) =>
     }),
     helper.accessor("slug", {
       header: head.slug,
+      meta: { hideBelow: "md" },
       cell: ({ getValue }) => (
         <span className="font-en whitespace-nowrap text-muted-foreground">
           {text.url(getValue())}
@@ -48,6 +49,7 @@ const pageColumns = (edit: (page: FeaturePage) => void) =>
     }),
     helper.accessor("updated", {
       header: head.updated,
+      meta: { hideBelow: "md" },
       enableSorting: true,
       sortDescFirst: true,
       cell: ({ getValue }) => (

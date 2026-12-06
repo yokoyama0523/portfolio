@@ -26,6 +26,7 @@ const segmentColumns = (total: number, exportCsv: Export) =>
     }),
     helper.accessor("rule", {
       header: head.rule,
+      meta: { wrap: true },
       cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>,
     }),
     helper.accessor((row) => row.list.length, {
@@ -39,7 +40,7 @@ const segmentColumns = (total: number, exportCsv: Export) =>
     helper.accessor((row) => row.list.length, {
       id: "share",
       header: head.share,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "xl" },
       cell: ({ getValue }) => ratio(getValue(), total),
     }),
     helper.display({
@@ -55,7 +56,7 @@ const segmentColumns = (total: number, exportCsv: Export) =>
             onClick={() => exportCsv(row.original)}
           >
             <DownloadIcon />
-            <span className="max-md:sr-only">{text.csv}</span>
+            <span className="max-xl:sr-only">{text.csv}</span>
           </Button>
           <Button variant="outline" size="sm" asChild>
             <Link
