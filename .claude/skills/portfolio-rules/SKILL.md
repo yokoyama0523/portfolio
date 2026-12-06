@@ -104,6 +104,14 @@ description: このリポジトリ（ポートフォリオと制作サンプル�
 - localStorage を使うサンプル（ec など）は、初期データを変えたら保存キーの版（例：`asagi_v5_`）を上げる。
 - 整形は Biome に任せる。
 
+### コミット
+
+- コミットメッセージは英語で、Conventional Commits 1.0 に従う。1行目は `type(scope): subject`（72文字以内、subject は小文字で始め、最後にピリオドを付けない）。type は `feat`・`fix`・`docs`・`style`・`refactor`・`perf`・`test`・`build`・`ci`・`chore`・`revert`。scope はサンプルの id（`ec`・`dental` など）か `site`・`rules`・`deps` など。
+- 本文は1行目のあと空行を1つ置き、何をなぜ変えたかを箇条書きで書く（1行100文字以内）。互換を壊す変更は `!` と `BREAKING CHANGE:` を付ける。
+- 1つのコミットには1つの関心だけを入れる。
+- Claude や Anthropic の名前を入れない（作者・共同作者・本文のどれにも）。
+- `.githooks/commit-msg`（`npm install` で `core.hooksPath` に入る）が `scripts/check-commit.ts` でコミットのたびに確かめ、CI がプルリクエストのコミットをすべて確かめる。
+
 ## 確かめる
 
 ```
