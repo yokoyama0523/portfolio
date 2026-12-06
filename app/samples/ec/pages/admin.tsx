@@ -5,12 +5,15 @@ import { AdminShell } from "../admin/shell/AdminShell";
 import { adminPage as text } from "../content/admin";
 import { officeSections } from "../content/office/nav";
 import { paths } from "../content/paths";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { useOffice } from "../store/office/OfficeContext";
 import { useShop } from "../store/ShopContext";
 import type { Route } from "./+types/admin";
 
 export const meta = () => pageMeta(text.meta);
+
+export const handle: ChromeHandle = { credit: false };
 
 export default function EcAdmin({ params }: Route.ComponentProps) {
   const { loaded, admin } = useShop();
