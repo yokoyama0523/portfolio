@@ -1,6 +1,9 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("dental");
+const home = site.home;
+
+export const newsSlug = (category = "", page = 1) =>
+  `news/${category ? `category/${category}/` : ""}${page > 1 ? `page/${page}/` : ""}`;
 
 export const clinic = {
   name: "まどべ歯科",
@@ -15,8 +18,10 @@ export const clinic = {
     home,
     treatment: `${home}treatment/`,
     news: `${home}news/`,
+    newsList: (category = "", page = 1) => `${home}${newsSlug(category, page)}`,
     reserve: `${home}reserve/`,
     admin: `${home}admin/`,
+    adminView: (view: string) => (view === "day" ? `${home}admin/` : `${home}admin/${view}/`),
     section: (id: string) => `${home}#${id}`,
   },
 };

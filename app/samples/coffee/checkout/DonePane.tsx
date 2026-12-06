@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { checkout } from "../content/checkout";
 import { store, yen } from "../content/store";
-import { ghost } from "./ui";
+import { CheckoutButton } from "./CheckoutButton";
 import type { Checkout } from "./useCheckout";
 
 export function DonePane({ form }: { form: Checkout }) {
@@ -22,9 +22,9 @@ export function DonePane({ form }: { form: Checkout }) {
         {mode.doneText}
       </div>
       <p className="mt-6.5 mb-p">
-        <Link className={ghost} to={store.paths.home}>
-          {checkout.backToShop}
-        </Link>
+        <CheckoutButton asChild tone="ghost">
+          <Link to={store.paths.home}>{checkout.backToShop}</Link>
+        </CheckoutButton>
       </p>
     </section>
   );

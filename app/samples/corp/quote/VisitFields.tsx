@@ -1,5 +1,10 @@
+import { Checkbox } from "../components/ui/checkbox";
+import { Label } from "../components/ui/label";
+import { RadioGroup, RadioGroupItem } from "../components/ui/radio-group";
 import { quote } from "../content/quote";
-import { control, fieldset, hidden, hint, legend, option, options } from "./ui";
+import { ChoiceChip } from "./ChoiceChip";
+import { QuoteFieldset } from "./QuoteFieldset";
+import { QuoteSelect } from "./QuoteSelect";
 import type { QuoteForm } from "./useQuoteForm";
 
 const text = quote.visit;
@@ -7,60 +12,64 @@ const text = quote.visit;
 export function VisitFields({ form }: { form: QuoteForm }) {
   return (
     <div>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.slotLegend}</legend>
-        <p className={hint}>{text.slotHint}</p>
-        <div className="grid grid-cols-slots gap-2">
-          {form.slots.map((slot) => (
-            <label
-              key={slot.label}
-              className="relative cursor-pointer border border-line bg-white p-3 has-checked:outline-2 has-checked:-outline-offset-1 has-checked:outline-ink has-disabled:cursor-not-allowed has-disabled:opacity-50"
-            >
-              <input
-                className={hidden}
-                type="radio"
-                name="slot"
-                value={slot.label}
-                disabled={slot.full}
-                checked={form.slot === slot.label}
-                onChange={() => form.setSlot(slot.label)}
-              />
-              <b className="block font-medium">{slot.title}</b>
-              <small className="text-11 text-mute">{slot.full ? text.full : text.open}</small>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.interestLegend}</legend>
-        <div className={options}>
-          {text.interests.map((interest) => (
-            <label key={interest} className={option}>
-              <input
-                className={hidden}
-                type="checkbox"
-                value={interest}
-                checked={form.interests.includes(interest)}
-                onChange={() => form.toggleInterest(interest)}
-              />
-              {interest}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.peopleLegend}</legend>
-        <select
-          className={`${control} max-w-people`}
-          aria-label={text.peopleLegend}
-          value={form.people}
-          onChange={(event) => form.setPeople(event.target.value)}
+      <QuoteFieldset legend={text.slotLegend} hint={text.slotHint}>
+        <RadioGroup
+          name="slot"
+          aria-label={text.slotLegend}
+          value={form.slot}
+          onValueChange={form.setSlot}
+          className="grid-cols-slots gap-2"
         >
-          {text.people.map((choice) => (
-            <option key={choice}>{choice}</option>
-          ))}
-        </select>
-      </fieldset>
+          {form.slots.map((slot, i) => {
+            const id = `slot-${i}`;
+            return (
+              <Label
+                key={slot.label}
+                htmlFor={id}
+                className="relative block cursor-pointer border border-line bg-white p-3 text-13.5 leading-body font-normal has-aria-checked:outline-2 has-aria-checked:-outline-offset-1 has-aria-checked:outline-ink has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue"
+              >
+                <RadioGroupItem
+                  id={id}
+                  value={slot.label}
+                  disabled={slot.full}
+                  className="sr-only"
+                />
+                <b className="block font-medium">{slot.title}</b>
+                <small className="text-11 text-mute">{slot.full ? text.full : text.open}</small>
+              </Label>
+            );
+          })}
+        </RadioGroup>
+      </QuoteFieldset>
+      <QuoteFieldset legend={text.interestLegend}>
+        <div className="flex flex-wrap gap-2.5">
+          {text.interests.map((interest, i) => {
+            const id = `interest-${i}`;
+            return (
+              <ChoiceChip key={interest} htmlFor={id}>
+                <Checkbox
+                  id={id}
+                  value={interest}
+                  checked={form.interests.includes(interest)}
+                  onCheckedChange={() => form.toggleInterest(interest)}
+                  className="sr-only"
+                />
+                {interest}
+              </ChoiceChip>
+            );
+          })}
+        </div>
+      </QuoteFieldset>
+      <QuoteFieldset legend={text.peopleLegend}>
+        <QuoteSelect
+          id="people"
+          label={text.peopleLegend}
+          options={text.people}
+          value={form.people}
+          onChange={form.setPeople}
+          className="max-w-people"
+        />
+      </QuoteFieldset>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared";
 
 @theme {
   --breakpoint-*: initial;
@@ -102,14 +101,8 @@
   --transition-property-right: right;
 }
 
-@import "../shared/credit.css";
-
 @utility lift-* {
   transform: translateY(--value(--lift-*));
-}
-
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
 }
 
 @layer base {

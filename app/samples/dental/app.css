@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
+@import "tw-animate-css";
 @source "./";
-@source "../shared";
+@source inline("row-start-{1..60} row-span-{1..24} col-start-{1..6}");
 
 @theme {
   --breakpoint-*: initial;
@@ -11,6 +12,7 @@
   --breakpoint-xl: 1360px;
 
   --color-*: initial;
+  --color-black: #000;
   --color-white: #fff;
   --color-paper: #fff;
   --color-mist: #f2f6f8;
@@ -36,6 +38,12 @@
   --font-got: "Zen Kaku Gothic New", "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
 
   --text-*: initial;
+  --text-xs: 12px;
+  --text-xs--line-height: 16px;
+  --text-sm: 14px;
+  --text-sm--line-height: 20px;
+  --text-base: 16px;
+  --text-base--line-height: 24px;
   --text-10: 10px;
   --text-11: 11px;
   --text-12: 12px;
@@ -95,6 +103,10 @@
   --radius-circle: 50%;
 
   --shadow-*: initial;
+  --shadow-xs: 0 1px 2px 0 rgb(21 57 90 / 0.05);
+  --shadow-sm: 0 1px 3px 0 rgb(21 57 90 / 0.1), 0 1px 2px -1px rgb(21 57 90 / 0.1);
+  --shadow-md: 0 4px 6px -1px rgb(21 57 90 / 0.1), 0 2px 4px -2px rgb(21 57 90 / 0.1);
+  --shadow-lg: 0 10px 15px -3px rgb(21 57 90 / 0.1), 0 4px 6px -4px rgb(21 57 90 / 0.1);
   --shadow-float: 0 10px 30px -12px var(--color-shade);
   --shadow-pop: 0 18px 40px -16px var(--color-shade);
   --shadow-focus: 0 0 0 3px var(--color-glow);
@@ -106,8 +118,9 @@
   --spacing-gutter: clamp(20px, 5vw, 64px);
   --spacing-safe: env(safe-area-inset-bottom);
   --spacing-safe-12: calc(12px + env(safe-area-inset-bottom));
+  --spacing-safe-62: calc(62px + env(safe-area-inset-bottom));
   --spacing-safe-74: calc(74px + env(safe-area-inset-bottom));
-  --spacing-tcy: 0.16em;
+  --spacing-safe-124: calc(124px + env(safe-area-inset-bottom));
   --spacing-bar-shift: 4.25px;
   --spacing-hair: 1.5px;
   --spacing-tag: 6.4em;
@@ -150,6 +163,8 @@
   --container-reserve: 800px;
   --container-list-table: 680px;
   --container-week-table: 560px;
+  --container-admin: 1200px;
+  --container-drawer: 480px;
 
   --border-width-hair: 1.5px;
 
@@ -173,6 +188,12 @@
   --transition-property-bg-color: background, color;
   --transition-property-choice: border-color, background;
 
+  --grid-template-columns-day-1: 4.5em repeat(1, minmax(0, 1fr));
+  --grid-template-columns-day-2: 4.5em repeat(2, minmax(0, 1fr));
+  --grid-template-columns-day-3: 4.5em repeat(3, minmax(0, 1fr));
+  --grid-template-columns-day-4: 4.5em repeat(4, minmax(0, 1fr));
+  --grid-template-columns-day-5: 4.5em repeat(5, minmax(0, 1fr));
+  --grid-auto-rows-slot: 56px;
   --grid-template-columns-cta: 1fr auto;
   --grid-template-columns-footer: 1.1fr 1fr 0.7fr;
   --grid-template-columns-bar: 1fr 1.3fr 1fr;
@@ -229,9 +250,9 @@
   }
 }
 
-@import "../shared/credit.css";
-
-@custom-variant bad (&[aria-invalid="true"]);
+@custom-variant dark (&:is(.dark *));
+@custom-variant on (&[data-state="on"]);
+@custom-variant legend (&[data-variant="legend"]);
 
 @utility break-phrase {
   word-break: auto-phrase;
@@ -257,10 +278,6 @@
   text-orientation: upright;
 }
 
-@utility tcy {
-  text-combine-upright: all;
-}
-
 @utility select-chevron-* {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%2315395a' stroke-width='1.4'/%3E%3C/svg%3E");
   background-position: right --spacing(--value(number)) center;
@@ -278,23 +295,83 @@
   );
 }
 
-@utility credit-space {
-  --sample-wrap: var(--container-content);
-  --sample-gutter: var(--spacing-gutter);
-  --sample-credit-offset: 72px;
-
-  @variant max-md {
-    --sample-credit-offset: 62px;
-
-    &:has([data-bar]) {
-      --sample-credit-offset: 124px;
-    }
-  }
-}
-
 @layer base {
   :focus-visible {
     outline: 2px solid var(--color-sky);
     outline-offset: 3px;
+  }
+}
+
+:root {
+  --radius: 8px;
+  --background: #fff;
+  --foreground: #15395a;
+  --card: #fff;
+  --card-foreground: #15395a;
+  --popover: #fff;
+  --popover-foreground: #15395a;
+  --primary: #15395a;
+  --primary-foreground: #fff;
+  --secondary: #f2f6f8;
+  --secondary-foreground: #15395a;
+  --muted: #f2f6f8;
+  --muted-foreground: #5b7286;
+  --accent: #f2f6f8;
+  --accent-foreground: #15395a;
+  --destructive: #b5574b;
+  --border: #d5dfe6;
+  --input: #d5dfe6;
+  --ring: #86aac8;
+  --sidebar: #fff;
+  --sidebar-foreground: #15395a;
+  --sidebar-primary: #15395a;
+  --sidebar-primary-foreground: #fff;
+  --sidebar-accent: #f2f6f8;
+  --sidebar-accent-foreground: #15395a;
+  --sidebar-border: #d5dfe6;
+  --sidebar-ring: #86aac8;
+}
+
+@theme inline {
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+}
+
+@layer base {
+  [data-slot],
+  [data-slot="sidebar-wrapper"] *,
+  [data-slot="sheet-content"] *,
+  [data-slot="alert-dialog-content"] * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply text-foreground;
   }
 }

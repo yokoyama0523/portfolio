@@ -1,7 +1,6 @@
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
-import { cover } from "../../ui";
-import { section } from "./ui";
+import { Photo } from "../Photo";
+import { Section } from "./Section";
 
 const { gallery } = home;
 
@@ -16,18 +15,14 @@ const areas: Record<string, string> = {
 
 export function Gallery() {
   return (
-    <section className={section} id={gallery.id} aria-label={gallery.label}>
+    <Section id={gallery.id} label={gallery.label}>
       <div className="grid auto-rows-gallery grid-cols-six gap-2 max-md:auto-rows-gallery-md max-md:grid-cols-two">
         {gallery.items.map((item) => (
           <figure key={item.area} className={`overflow-hidden ${areas[item.area]}`}>
-            <Img
-              className={cover}
-              image={item.image}
-              style={item.focus ? { objectPosition: item.focus } : undefined}
-            />
+            <Photo image={item.image} focus={item.focus} />
           </figure>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

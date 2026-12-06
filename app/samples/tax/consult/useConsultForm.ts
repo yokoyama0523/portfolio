@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { addDays, mondayOf, startOfToday } from "~/samples/shared/dates";
 import { consult } from "../content/consult";
+import { addDays, mondayOf, startOfToday } from "../lib/dates";
 import { calendar, type RequiredField, receiptNumber, validators } from "./booking";
 
 const fieldInitial = (id: string) =>

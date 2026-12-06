@@ -119,7 +119,7 @@ npm run dev
 | コマンド | すること |
 |---|---|
 | `npm run dev` | 開発サーバーを起動する |
-| `npm run check` | Biome で整形とリントを確かめる |
+| `npm run check` | Biome の整形とリント、コーディングルール（`scripts/check-rules.ts`）、個人情報を確かめる |
 | `npm run format` | Biome で整形し、安全な修正をかける |
 | `npm run typecheck` | ルートの型を作って、TypeScript で確かめる |
 | `npm run build` | 全ページを `build/client` にプリレンダーし、サイトマップ・`robots.txt`・`_headers`・`_redirects` を作る |
@@ -138,13 +138,12 @@ portfolio/
 │   ├── site/                ポートフォリオ
 │   │   ├── app.css          デザイントークンと独自のユーティリティ
 │   │   ├── components/      部品（orbit/ はトップの動き）
-│   │   ├── data/            文言・パス・画像
+│   │   ├── data/            文言・パス・画像と、各サンプルから読む制作事例の一覧（samples.ts）
 │   │   └── routes/          トップ・制作事例・サービス・運営者情報
 │   ├── samples/
-│   │   ├── <id>/            サンプル1件：case.json・app.css・content/・pages/・routes.ts・assets/・media/
-│   │   └── shared/          サンプルどうしで使う部品・フォーム・入力チェック・制作サンプルのフッター（credit.css）
+│   │   └── <id>/            サンプル1件。単独で動く：case.json・app.css・components/・lib/・content/・pages/・routes.ts・assets/・media/
 │   └── shared/              meta タグとアクセス解析
-├── scripts/                 ビルドの後処理（サイトマップ・_headers・_redirects）
+├── scripts/                 ビルドの後処理（サイトマップ・_headers・_redirects）とルールのチェック
 └── public/                  そのまま配るファイル
 ```
 
@@ -152,7 +151,9 @@ portfolio/
 
 ## しくみ
 
-- **ルート：** `app/routes.ts` で、ポートフォリオのルートと各サンプルの `routes.ts` をまとめています。サンプルごとに、レイアウト・フォント・Tailwind の入口（`app.css`）を持ち、`app.css` は自分のフォルダと `samples/shared` だけを読みます。ポートフォリオとサンプル、サンプルどうしのリンクはふつうの `<a>` なので、ページを開くたびにそのサイトのCSSだけが読み込まれます。
+- **ルート：** `app/routes.ts` で、ポートフォリオのルートと各サンプルの `routes.ts` をまとめています。サンプルごとに、レイアウト・フォント・Tailwind の入口（`app.css`）を持ち、`app.css` は自分のフォルダだけを読みます。ポートフォリオとサンプル、サンプルどうしのリンクはふつうの `<a>` なので、ページを開くたびにそのサイトのCSSだけが読み込まれます。
+- **サンプルの独立：** サンプルは自分のフォルダの外を読み込みません。部品・フォームの道具・meta タグ（`lib/meta.ts`）・サイトの情報（`content/site.ts`）・制作者のクレジット帯（`components/Credit.tsx`、そのサイトのデザインで作る）をすべて中に持つので、どのサンプルも取り出して単独で動かせます。ポートフォリオがサンプルを読むのは制作事例の一覧（`site/data/samples.ts`：`case.json` と画面写真）だけで、ポートフォリオを読むものはありません。
+- **ルールのチェック：** `scripts/check-rules.ts` で、style 属性・Tailwind の任意値・`app.css` 以外のCSSファイル・コード内のコメント・境界をまたぐ読み込みを見つけたら失敗にします。`.claude/` のフックが、編集のたびと作業を終える前に同じチェックを動かします。
 - **描画：** `ssr: false` とプリレンダーです。URLのクエリで中身が変わるところは、ハイドレーションのあとに読むようにして、プリレンダーのHTMLと最初の描画を合わせています。
 - **状態：** 通販のサンプルは、`localStorage` に保存する React のコンテキストで状態を持ち、サンプルごとに別のキーを使っています。
 - **文言：** サンプルの文言は `content/`、ポートフォリオの文言は `site/data/` にあります。`case.json` から、制作事例の一覧・フッター・ページ数・サイトマップ・旧URLの転送が作られます。
@@ -185,6 +186,7 @@ portfolio/
 - 見た目は Tailwind だけで書く。トークン・独自のバリアント・`@utility` はポートフォリオかサンプルの `app.css` に置き、ほかのCSSファイルは作らない
 - デザイントークンを使い、Tailwind の任意値（`[...]`）は使わない。足りないときはトークンか `@utility` を足す
 - 同じ名前を `--spacing-*` と `--container-*` の両方に置かない（`max-w-*` は余白のトークンを先に探す）。`prose`・`full`・`screen` など Tailwind にもとからある名前も使わない
+- サンプルは自分のフォルダの中だけを読み込む。ほかのサンプルに同じものがあっても、そのサンプルの中に書く
 - アプリの中の別のサイト（ポートフォリオとサンプル）へのリンクは、`<Link>` ではなく `<a>` で書く
 - 文言・パス・画像は、部品ではなく `data/`・`content/`・`config.ts` に置く
 - コードにコメントを書かない。名前で意味が分かるようにする

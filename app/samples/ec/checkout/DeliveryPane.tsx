@@ -1,108 +1,90 @@
-import { addDays, jpDate, ymd } from "~/samples/shared/dates";
-import { Choice } from "~/samples/shared/form/Choice";
+import { CheckTile } from "../components/form/CheckTile";
+import { ChoiceGroup } from "../components/form/ChoiceGroup";
+import { ChoiceTile } from "../components/form/ChoiceTile";
+import { ShopSelect } from "../components/form/ShopSelect";
+import { Note } from "../components/Note";
+import { NativeSelectOption } from "../components/ui/native-select";
 import { checkoutPage as text } from "../content/checkout";
-import { control, option, optionInput, optionNote, options, optionTitle } from "../ui";
-import { back, fieldset, legend, nav, next } from "./ui";
+import { fromYmd, jpDate } from "../lib/dates";
+import { yen } from "../store/pricing";
+import { CheckoutSection } from "./CheckoutSection";
+import { StepNav } from "./StepNav";
 import { type Checkout, STEP } from "./useCheckout";
 
-const dateChoices = (fastest: Date) =>
-  Array.from({ length: text.delivery.pickDays }, (_, i) => {
-    const date = addDays(fastest, i + 1);
-    return { value: ymd(date), label: jpDate(date) };
-  });
-
 export function DeliveryPane({ form }: { form: Checkout }) {
-  const { fastest } = form;
+  const { fastest, quote } = form;
+  const giftFee = form.settings.giftFee;
+  const dateMode = !form.canPick ? "none" : form.dateMode;
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.delivery.dateLegend}</legend>
-        <div className={options}>
-          <Choice
-            className={option}
-            inputClassName={optionInput}
-            type="radio"
-            name="ddate"
-            value="none"
-            checked={form.dateMode === "none"}
-            onChange={() => form.setDateMode("none")}
-          >
-            <b className={optionTitle}>{text.delivery.fastest}</b>
-            <small className={optionNote}>
-              {fastest ? text.delivery.fastestNote(fastest.getMonth() + 1, fastest.getDate()) : ""}
-            </small>
-          </Choice>
-          <Choice
-            className={option}
-            inputClassName={optionInput}
-            type="radio"
-            name="ddate"
-            value="pick"
-            checked={form.dateMode === "pick"}
-            onChange={() => form.setDateMode("pick")}
-          >
-            <b className={optionTitle}>{text.delivery.pick}</b>
-            <small className={optionNote}>
-              <select
-                className={control}
-                aria-label={text.delivery.pickLabel}
-                value={form.pickedDate}
-                onFocus={() => form.setDateMode("pick")}
-                onChange={(event) => form.setPickedDate(event.target.value)}
-              >
-                {fastest &&
-                  dateChoices(fastest).map((choice) => (
-                    <option key={choice.value} value={choice.value}>
-                      {choice.label}
-                    </option>
-                  ))}
-              </select>
-            </small>
-          </Choice>
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.delivery.timeLegend}</legend>
-        <div className={options}>
-          {text.delivery.times.map((time) => (
-            <Choice
-              className={option}
-              inputClassName={optionInput}
-              key={time}
-              type="radio"
-              name="dtime"
-              value={time}
-              checked={form.time === time}
-              onChange={() => form.setTime(time)}
-            >
-              <b className={optionTitle}>{time}</b>
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.delivery.giftLegend}</legend>
-        <Choice
-          className={option}
-          inputClassName={optionInput}
-          type="checkbox"
-          name="gift"
-          value="gift"
-          checked={form.gift}
-          onChange={() => form.setGift(!form.gift)}
+      {quote?.zone && (
+        <Note className="mb-4">
+          {text.delivery.zone(
+            quote.zone.name,
+            quote.island,
+            quote.fee ? yen(quote.fee) : text.summary.free,
+          )}
+        </Note>
+      )}
+      <CheckoutSection legend={text.delivery.dateLegend}>
+        <ChoiceGroup
+          value={dateMode}
+          onValueChange={(value) => form.setDateMode(value === "pick" ? "pick" : "none")}
         >
-          <b className={optionTitle}>{text.delivery.gift}</b>
-          <small className={optionNote}>{text.delivery.giftNote}</small>
-        </Choice>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={back} onClick={() => form.go(STEP.address)}>
-          {text.back}
-        </button>
-        <button type="button" className={next} onClick={form.next}>
-          {text.delivery.next}
-        </button>
-      </div>
+          <ChoiceTile
+            value="none"
+            title={text.delivery.fastest}
+            note={
+              fastest ? text.delivery.fastestNote(fastest.getMonth() + 1, fastest.getDate()) : ""
+            }
+          />
+          {form.canPick && (
+            <ChoiceTile
+              value="pick"
+              title={text.delivery.pick}
+              note={
+                <ShopSelect
+                  className="mt-1.5"
+                  aria-label={text.delivery.pickLabel}
+                  value={form.pickedDate}
+                  onFocus={() => form.setDateMode("pick")}
+                  onChange={(event) => form.setPickedDate(event.target.value)}
+                >
+                  {form.dates.map((value) => (
+                    <NativeSelectOption key={value} value={value}>
+                      {jpDate(fromYmd(value))}
+                    </NativeSelectOption>
+                  ))}
+                </ShopSelect>
+              }
+            />
+          )}
+        </ChoiceGroup>
+        {quote?.island && <Note className="mt-2.5">{text.delivery.island(quote.island)}</Note>}
+      </CheckoutSection>
+      {form.canPick && (
+        <CheckoutSection legend={text.delivery.timeLegend}>
+          <ChoiceGroup value={form.time} onValueChange={form.setTime}>
+            {form.times.map((time) => (
+              <ChoiceTile key={time} value={time} title={time} />
+            ))}
+          </ChoiceGroup>
+        </CheckoutSection>
+      )}
+      <CheckoutSection legend={text.delivery.giftLegend}>
+        <CheckTile
+          id="gift"
+          checked={form.gift}
+          onChange={form.setGift}
+          title={text.delivery.gift(giftFee ? yen(giftFee) : text.summary.free)}
+          note={text.delivery.giftNote}
+        />
+      </CheckoutSection>
+      <StepNav
+        back={{ label: text.back, onClick: () => form.go(STEP.address) }}
+        next={text.delivery.next}
+        onNext={form.next}
+      />
     </section>
   );
 }

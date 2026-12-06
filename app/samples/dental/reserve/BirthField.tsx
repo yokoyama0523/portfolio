@@ -1,7 +1,9 @@
-import { cx } from "~/samples/shared/cx";
-import { startOfToday } from "~/samples/shared/dates";
+import { CalendarIcon } from "lucide-react";
 import { DatePicker } from "../components/DatePicker";
-import { errorText, input, label as labelClass, required as requiredClass } from "./ui";
+import { Button } from "../components/ui/button";
+import { startOfToday } from "../lib/dates";
+import { ReserveField } from "./ReserveField";
+import { ReserveInput } from "./ReserveInput";
 
 type Props = {
   id: string;
@@ -31,9 +33,6 @@ const parse = (value: string) => {
 const format = (date: Date) =>
   `${date.getFullYear()}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}`;
 
-const openButton =
-  "absolute top-1/2 right-1.5 grid size-10 -translate-y-1/2 cursor-pointer place-items-center rounded-box text-ink hover:bg-mist focus-visible:shadow-focus focus-visible:outline-none aria-expanded:bg-mist";
-
 export function BirthField({
   id,
   label,
@@ -49,32 +48,24 @@ export function BirthField({
 }: Props) {
   const today = startOfToday();
   return (
-    <div className="relative">
-      <label className={labelClass} htmlFor={id}>
-        {label}
-        {required && <em className={requiredClass}>{required}</em>}
-      </label>
+    <ReserveField id={id} label={label} required={required} error={error} invalid={invalid}>
       <div className="relative">
-        <input
+        <ReserveInput
           ref={inputRef}
-          type="text"
           id={id}
           name={id}
           inputMode="numeric"
           autoComplete="bday"
           required={Boolean(required)}
           aria-invalid={invalid}
-          aria-describedby={`${id}-error`}
-          className={`${input} pr-14`}
+          aria-describedby={invalid ? `${id}-error` : undefined}
+          className="pr-14"
           placeholder={placeholder}
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
         <DatePicker
-          className={openButton}
-          iconClassName="size-5 fill-none stroke-current stroke-icon"
-          rootClassName="static"
-          label={open}
+          align="end"
           dialogLabel={calendar}
           selected={parse(value)}
           onSelect={(date) => onChange(format(date))}
@@ -83,11 +74,18 @@ export function BirthField({
           endMonth={today}
           disabled={{ after: today }}
           years
-        />
+        >
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={open}
+            className="absolute top-1/2 right-1.5 size-10 -translate-y-1/2 rounded-box text-ink hover:bg-mist aria-expanded:bg-mist"
+          >
+            <CalendarIcon className="size-5" />
+          </Button>
+        </DatePicker>
       </div>
-      <div className={cx(errorText, invalid ? "block" : "hidden")} id={`${id}-error`}>
-        {error}
-      </div>
-    </div>
+    </ReserveField>
   );
 }

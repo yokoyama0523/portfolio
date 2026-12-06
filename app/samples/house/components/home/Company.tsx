@@ -1,14 +1,14 @@
 import { Fragment } from "react";
 import { home } from "../../content/home";
 import { Head } from "./Head";
-import { section } from "./ui";
+import { Section } from "./Section";
 
 const { company } = home;
 const cell = "border-t border-line py-2.25";
 
 export function Company() {
   return (
-    <section className={section} id={company.id}>
+    <Section id={company.id}>
       <Head title={company.title} />
       <div className="grid grid-cols-co gap-col-wide max-md:grid-cols-one">
         <div>
@@ -24,6 +24,6 @@ export function Company() {
           ))}
         </dl>
       </div>
-    </section>
+    </Section>
   );
 }

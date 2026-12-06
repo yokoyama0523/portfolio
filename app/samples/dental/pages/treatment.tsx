@@ -1,17 +1,25 @@
-import { sampleMeta } from "~/samples/shared/meta";
 import { Cta } from "../components/Cta";
 import { Footer } from "../components/Footer";
 import { Header } from "../components/Header";
+import { Heading } from "../components/Heading";
 import { MobileBar } from "../components/MobileBar";
 import { PageHead } from "../components/PageHead";
+import { Prose } from "../components/Prose";
 import { ReserveTab } from "../components/ReserveTab";
 import { Sentences } from "../components/Sentences";
-import { h2, heading, prose } from "../components/ui";
+import { Table, TableBody, TableCell, TableHead, TableRow } from "../components/ui/table";
 import { treatmentPage as page, type Treatment, treatments } from "../content/treatments";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("dental", page.meta);
+export const meta = () => pageMeta(page.meta);
 
-const subTitle = `${heading} mt-11 mb-3.5 text-17 leading-relaxed`;
+function SubTitle({ children }: { children: string }) {
+  return (
+    <Heading as="h3" size="free" className="mt-11 mb-3.5 text-17 leading-relaxed">
+      {children}
+    </Heading>
+  );
+}
 
 function TreatmentSection({ treatment }: { treatment: Treatment }) {
   return (
@@ -20,16 +28,16 @@ function TreatmentSection({ treatment }: { treatment: Treatment }) {
       id={treatment.id}
       aria-labelledby={`${treatment.id}-title`}
     >
-      <h2 id={`${treatment.id}-title`} className={`${h2} mb-2.5`}>
+      <Heading id={`${treatment.id}-title`} className="mb-2.5">
         {treatment.title}
-      </h2>
+      </Heading>
       <p className="mb-6 font-min text-17 font-medium leading-body tracking-10">
         <Sentences text={treatment.summary} />
       </p>
-      <p className={prose}>
+      <Prose>
         <Sentences text={treatment.text.join("")} />
-      </p>
-      <h3 className={subTitle}>{page.flowTitle}</h3>
+      </Prose>
+      <SubTitle>{page.flowTitle}</SubTitle>
       <ol className="border-b border-line">
         {treatment.steps.map((step, i) => (
           <li
@@ -49,27 +57,29 @@ function TreatmentSection({ treatment }: { treatment: Treatment }) {
           </li>
         ))}
       </ol>
-      <h3 className={subTitle}>{page.feeTitle}</h3>
-      <table className="w-full border-collapse text-14 leading-note">
-        <tbody>
-          {treatment.fees.map((fee) => (
-            <tr key={fee.item} className="border-t border-line last:border-b">
-              <th
-                scope="row"
-                className="py-3.5 pr-6 text-left font-normal max-md:block max-md:py-0 max-md:pr-0 max-md:pt-3.5"
-              >
-                {fee.item}
-              </th>
-              <td className="py-3.5 text-right tabular-nums max-md:block max-md:py-0 max-md:pb-3.5 max-md:text-left max-md:font-medium">
-                {fee.price}
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <SubTitle>{page.feeTitle}</SubTitle>
+      <div className="border-y border-line">
+        <Table className="text-14 leading-note">
+          <TableBody>
+            {treatment.fees.map((fee) => (
+              <TableRow key={fee.item} className="border-line hover:bg-transparent">
+                <TableHead
+                  scope="row"
+                  className="h-auto px-0 py-3.5 pr-6 font-normal whitespace-normal text-ink max-md:block max-md:py-0 max-md:pt-3.5 max-md:pr-0"
+                >
+                  {fee.item}
+                </TableHead>
+                <TableCell className="px-0 py-3.5 text-right tabular-nums max-md:block max-md:py-0 max-md:pb-3.5 max-md:text-left max-md:font-medium">
+                  {fee.price}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
       {treatment.risks && (
         <>
-          <h3 className={subTitle}>{page.riskTitle}</h3>
+          <SubTitle>{page.riskTitle}</SubTitle>
           <ul className="rounded-box bg-mist px-6 py-5 text-14 leading-body">
             {treatment.risks.map((risk) => (
               <li

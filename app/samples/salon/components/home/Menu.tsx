@@ -1,43 +1,41 @@
 import { Fragment } from "react";
 import { home } from "../../content/home";
-import { wide } from "../../ui";
-import { h2, section } from "./ui";
+import { Table, TableBody, TableCell, TableRow } from "../ui/table";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { menu } = home;
 const lastColumn = menu.columns.length - 1;
-const cell = "border-b border-rule py-3 align-top";
 
 export function Menu() {
   return (
-    <section className={`${section} bg-sage`} id={menu.id}>
-      <h2 className={h2}>{menu.title}</h2>
+    <Section id={menu.id} tinted>
+      <SectionTitle>{menu.title}</SectionTitle>
       <div className="mt-list grid grid-cols-two gap-menu max-md:grid-cols-one max-md:gap-3">
         {menu.columns.map((groups, column) => (
           <div key={groups[0].title}>
             {groups.map((group) => (
               <Fragment key={group.title}>
-                <h3 className={`${wide} mt-8 mb-1.5 text-13 tracking-2 first:mt-0`}>
+                <h3 className="mt-8 mb-1.5 font-en text-13 font-bold font-stretch-125% tracking-2 first:mt-0">
                   {group.title}
                 </h3>
-                <table className="w-full border-collapse">
-                  <tbody>
+                <Table className="text-12.5">
+                  <TableBody>
                     {group.items.map((item) => (
-                      <tr key={item.name}>
-                        <td className={cell}>
+                      <TableRow key={item.name} className="border-0 hover:bg-transparent">
+                        <TableCell className="border-b border-rule px-0 py-3 align-top whitespace-normal">
                           {item.name}
                           {item.note && (
                             <small className="block text-11 text-sage-ink">{item.note}</small>
                           )}
-                        </td>
-                        <td
-                          className={`${cell} text-right font-en text-14 tracking-none whitespace-nowrap`}
-                        >
+                        </TableCell>
+                        <TableCell className="border-b border-rule px-0 py-3 text-right align-top font-en text-14 tracking-none">
                           {item.price}
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ))}
-                  </tbody>
-                </table>
+                  </TableBody>
+                </Table>
               </Fragment>
             ))}
             {column === lastColumn && (
@@ -46,6 +44,6 @@ export function Menu() {
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

@@ -1,9 +1,9 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { addDays, receiptSerial, startOfToday, ymd } from "~/samples/shared/dates";
-import { useFields } from "~/samples/shared/form/useFields";
-import { useStepper } from "~/samples/shared/form/useStepper";
-import { isEmail, isFilled, isKana, isPhone } from "~/samples/shared/validation";
+import { useFields } from "../components/form/useFields";
+import { useStepper } from "../components/form/useStepper";
 import { reserve } from "../content/reserve";
+import { addDays, receiptSerial, startOfToday, ymd } from "../lib/dates";
+import { isEmail, isFilled, isKana, isPhone } from "../lib/validation";
 import { calendar, sundayOf } from "./calendar";
 
 export const STEP = { menu: 1, stylist: 2, date: 3, contact: 4, confirm: 5, done: 6 } as const;

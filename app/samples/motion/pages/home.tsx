@@ -1,6 +1,5 @@
 import Lenis from "lenis";
 import { useCallback, useEffect, useState } from "react";
-import { sampleMeta } from "~/samples/shared/meta";
 import { gsap, ScrollTrigger, useMediaFlags } from "../animation";
 import { Caps } from "../components/Caps";
 import { Contact } from "../components/Contact";
@@ -13,8 +12,9 @@ import { Manifesto } from "../components/Manifesto";
 import { Numbers } from "../components/Numbers";
 import { Works } from "../components/Works";
 import { studio } from "../content/studio";
+import { pageMeta } from "../lib/meta";
 
-export const meta = () => sampleMeta("motion", studio.meta);
+export const meta = () => pageMeta(studio.meta);
 
 function useSmoothScroll(enabled: boolean) {
   useEffect(() => {

@@ -1,9 +1,16 @@
+import { ArrowLeftIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
+import { wideImage } from "../assets";
+import { Img } from "../components/Img";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../components/ui/field";
+import { Input } from "../components/ui/input";
 import { adminPage } from "../content/admin";
+import { shop } from "../content/catalog";
 import { paths } from "../content/paths";
 import { useShop } from "../store/ShopContext";
-import { alert, btn, control, label, note, softLink } from "../ui";
 
 const text = adminPage.login;
 
@@ -21,56 +28,61 @@ export function AdminLogin() {
     setMessage(text.wrong);
   };
   return (
-    <div className="grid min-h-screen place-items-center p-5">
-      <form className="w-login border border-line bg-w p-8" noValidate onSubmit={submit}>
-        <h1 className="mb-1.5 text-16 font-medium">{text.title}</h1>
-        <p className={`${note} mb-3.5`}>
-          {text.demo.label}
-          {text.demo.id}
-          <b className="font-medium">{text.credentials.id}</b>
-          {text.demo.password}
-          <b className="font-medium">{text.credentials.password}</b>
+    <div className="grid min-h-svh grid-cols-login bg-muted max-md:grid-cols-one">
+      <div className="relative overflow-hidden bg-primary max-md:hidden">
+        <Img className="absolute inset-0 size-full object-cover" image={wideImage(text.image)} />
+        <div className="absolute inset-0 bg-linear-to-t from-veil to-veil-soft" />
+        <p className="absolute bottom-10 left-10 font-display text-28 leading-none font-medium tracking-20 text-primary-foreground">
+          {shop.name}
         </p>
-        <div className="grid grid-cols-one gap-x-4.5 gap-y-3.5">
-          <div>
-            <label className={label} htmlFor="aid">
-              {text.id}
-            </label>
-            <input
-              className={control}
-              type="text"
-              id="aid"
-              value={id}
-              onChange={(event) => setId(event.target.value)}
-            />
-          </div>
-          <div>
-            <label className={label} htmlFor="apw">
-              {text.password}
-            </label>
-            <input
-              className={control}
-              type="password"
-              id="apw"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </div>
-          <div className={alert} role="alert">
-            {message}
-          </div>
-          <div>
-            <button type="submit" className={`${btn()} w-full`}>
-              {text.submit}
-            </button>
-          </div>
+      </div>
+      <div className="grid place-items-center px-6 py-12">
+        <div className="grid w-login gap-4">
+          <Card className="shadow-xs">
+            <CardHeader>
+              <CardDescription>{adminPage.brand}</CardDescription>
+              <CardTitle className="text-lg">{text.title}</CardTitle>
+              <CardDescription>{text.lead}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form noValidate onSubmit={submit}>
+                <FieldGroup className="gap-4">
+                  <Field>
+                    <FieldLabel htmlFor="admin-id">{text.id}</FieldLabel>
+                    <Input
+                      id="admin-id"
+                      autoComplete="username"
+                      value={id}
+                      onChange={(event) => setId(event.target.value)}
+                    />
+                  </Field>
+                  <Field data-invalid={message ? true : undefined}>
+                    <FieldLabel htmlFor="admin-password">{text.password}</FieldLabel>
+                    <Input
+                      id="admin-password"
+                      type="password"
+                      autoComplete="current-password"
+                      aria-invalid={message ? true : undefined}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                    <FieldError>{message}</FieldError>
+                  </Field>
+                  <Button type="submit" className="w-full">
+                    {text.submit}
+                  </Button>
+                </FieldGroup>
+              </form>
+            </CardContent>
+          </Card>
+          <Button variant="link" asChild className="justify-self-center text-muted-foreground">
+            <Link to={paths.home}>
+              <ArrowLeftIcon />
+              {text.back}
+            </Link>
+          </Button>
         </div>
-        <p className={`${note} mt-3.5`}>
-          <Link className={softLink} to={paths.home}>
-            {text.back}
-          </Link>
-        </p>
-      </form>
+      </div>
     </div>
   );
 }

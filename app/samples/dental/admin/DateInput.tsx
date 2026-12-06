@@ -1,61 +1,43 @@
-import { useId } from "react";
-import { cx } from "~/samples/shared/cx";
-import { jpDate, ymd } from "~/samples/shared/dates";
+import { CalendarIcon } from "lucide-react";
 import { DatePicker } from "../components/DatePicker";
+import { Button } from "../components/ui/button";
 import { adminPage } from "../content/admin";
-import { fieldName } from "./ui";
+import { fromYmd, jpDate, ymd } from "../lib/dates";
+import { cn } from "../lib/utils";
 
 const text = adminPage.datePicker;
 
-const parse = (value: string) => {
-  if (!value) return undefined;
-  const [y, m, d] = value.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
-
-const trigger =
-  "flex min-h-9.5 w-full min-w-picker cursor-pointer items-center justify-between gap-2.5 rounded-box border bg-paper px-2.5 text-left text-ink focus-visible:shadow-focus focus-visible:outline-none aria-expanded:shadow-focus";
-
-export function DateInput({
-  label,
-  value,
-  onChange,
-  invalid = false,
-  hideLabel = false,
-  className,
-}: {
+type Props = {
+  id?: string;
   label: string;
   value: string;
   onChange: (value: string) => void;
   invalid?: boolean;
-  hideLabel?: boolean;
   className?: string;
-}) {
-  const id = useId();
-  const date = parse(value);
+};
+
+export function DateInput({ id, label, value, onChange, invalid = false, className }: Props) {
+  const date = value ? fromYmd(value) : undefined;
   return (
-    <div className={className}>
-      <span id={id} className={hideLabel ? "sr-only" : fieldName}>
-        {label}
-      </span>
-      <DatePicker
-        className={cx(
-          trigger,
-          invalid
-            ? "border-sun"
-            : "border-line hover:border-sky focus-visible:border-ink aria-expanded:border-ink",
+    <DatePicker
+      dialogLabel={text.calendar(label)}
+      selected={date}
+      onSelect={(picked) => onChange(ymd(picked))}
+    >
+      <Button
+        id={id}
+        type="button"
+        variant="outline"
+        aria-invalid={invalid || undefined}
+        className={cn(
+          "w-full min-w-picker justify-between font-normal",
+          !date && "text-muted-foreground",
+          className,
         )}
-        iconClassName="size-4.5 flex-none fill-none stroke-current stroke-icon"
-        labelledBy={`${id} ${id}-value`}
-        dialogLabel={text.calendar(label)}
-        selected={date}
-        onSelect={(picked) => onChange(ymd(picked))}
-        markToday={false}
       >
-        <span id={`${id}-value`} className={date ? undefined : "text-ink-2"}>
-          {date ? `${date.getFullYear()}年${jpDate(date)}` : text.empty}
-        </span>
-      </DatePicker>
-    </div>
+        {date ? `${date.getFullYear()}年${jpDate(date)}` : text.empty}
+        <CalendarIcon className="text-muted-foreground" />
+      </Button>
+    </DatePicker>
   );
 }

@@ -1,6 +1,7 @@
-import { StepIndicator } from "~/samples/shared/form/StepIndicator";
-import { sampleMeta } from "~/samples/shared/meta";
+import { StepIndicator } from "../components/form/StepIndicator";
 import { openhouse } from "../content/openhouse";
+import type { ChromeHandle } from "../lib/chrome";
+import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../openhouse/ConfirmPane";
 import { ContactPane } from "../openhouse/ContactPane";
 import { DonePane } from "../openhouse/DonePane";
@@ -8,12 +9,11 @@ import { EventCard } from "../openhouse/EventCard";
 import { FamilyPane } from "../openhouse/FamilyPane";
 import { Header } from "../openhouse/Header";
 import { SchedulePane } from "../openhouse/SchedulePane";
-import { step, steps } from "../openhouse/ui";
 import { STEP, useOpenhouseForm } from "../openhouse/useOpenhouseForm";
 
-export const meta = () => sampleMeta("house", openhouse.meta);
+export const meta = () => pageMeta(openhouse.meta);
 
-export const handle = { root: "text-13.5 leading-loose font-light" };
+export const handle: ChromeHandle = { text: "form" };
 
 const panes = {
   [STEP.schedule]: SchedulePane,
@@ -33,12 +33,7 @@ export default function HouseOpenhouse() {
         <h1 className="mb-1.5 font-min text-h1 font-normal tracking-8">{openhouse.title}</h1>
         <p className="mb-7.5 text-mute">{openhouse.lead}</p>
         <EventCard />
-        <StepIndicator
-          labels={openhouse.steps}
-          step={form.step}
-          className={steps}
-          itemClassName={step}
-        />
+        <StepIndicator labels={openhouse.steps} step={form.step} />
         <form noValidate onSubmit={form.submit}>
           <Pane form={form} />
         </form>

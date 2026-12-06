@@ -1,12 +1,15 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { company } from "../content/company";
 import { quote } from "../content/quote";
-import { ghost } from "./ui";
+import { QuoteButton } from "./QuoteButton";
 import type { QuoteForm } from "./useQuoteForm";
 
 const text = quote.done;
 
-const boxTitle = "mb-1.5 block font-min text-15";
+function BoxTitle({ children }: { children: ReactNode }) {
+  return <b className="mb-1.5 block font-min text-15">{children}</b>;
+}
 
 export function DonePane({ form }: { form: QuoteForm }) {
   const summary =
@@ -26,7 +29,7 @@ export function DonePane({ form }: { form: QuoteForm }) {
       <div className="mx-auto mt-6.5 max-w-box border border-ink bg-white px-5.5 py-4.5 text-left text-12.5">
         {form.mode === "quote" ? (
           <>
-            <b className={boxTitle}>{text.quote.title}</b>
+            <BoxTitle>{text.quote.title}</BoxTitle>
             <ol className="list-decimal pl-list">
               {text.quote.steps.map((item) => (
                 <li key={item}>{item}</li>
@@ -35,15 +38,15 @@ export function DonePane({ form }: { form: QuoteForm }) {
           </>
         ) : (
           <>
-            <b className={boxTitle}>{text.visit.title}</b>
+            <BoxTitle>{text.visit.title}</BoxTitle>
             {text.visit.text}
           </>
         )}
       </div>
       <p className="mt-7 mb-p">
-        <Link className={ghost} to={company.paths.home}>
-          {text.back}
-        </Link>
+        <QuoteButton asChild tone="ghost">
+          <Link to={company.paths.home}>{text.back}</Link>
+        </QuoteButton>
       </p>
     </section>
   );

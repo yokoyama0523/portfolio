@@ -2,7 +2,6 @@ import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
-import { jp, serif } from "../ui";
 import { Words } from "./Words";
 
 const { hero } = studio;
@@ -39,10 +38,10 @@ export function Hero({ start }: { start: boolean }) {
       aria-label={hero.label}
     >
       <h1 className="max-w-title text-title leading-title font-bold tracking-n3">
-        <Words words={hero.title} wrap italicClassName={`${serif} tracking-none`} />
+        <Words words={hero.title} wrap tight />
       </h1>
       <p
-        className={`${jp} absolute top-1/2 left-gut max-w-lead -translate-y-1/2 text-13 leading-loose text-ink-2 max-md:static max-md:mt-6 max-md:translate-none max-md:text-left`}
+        className={`font-jp tracking-4 absolute top-1/2 left-gut max-w-lead -translate-y-1/2 text-13 leading-loose text-ink-2 max-md:static max-md:mt-6 max-md:translate-none max-md:text-left`}
         data-intro
       >
         {hero.lead}
@@ -57,14 +56,14 @@ export function Hero({ start }: { start: boolean }) {
             {line}
           </span>
         ))}
-        <span className={`${jp} block`}>{hero.side.award}</span>
+        <span className={`font-jp tracking-4 block`}>{hero.side.award}</span>
       </div>
       <div
         className="-mx-bleed lift-mark text-mark leading-mark font-black tracking-n5 whitespace-nowrap opacity-0 motion-reduce:opacity-100"
         data-mark
       >
         {hero.mark.start}
-        <i className={`${serif} tracking-n2`}>{hero.mark.slash}</i>
+        <i className={`font-serif font-normal italic tracking-n2`}>{hero.mark.slash}</i>
         {hero.mark.end}
       </div>
       <div className="absolute right-gut bottom-7 text-11 tracking-20 text-ink-2" data-intro>

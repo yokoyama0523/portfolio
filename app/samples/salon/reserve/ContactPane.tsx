@@ -1,19 +1,10 @@
-import { SelectField } from "~/samples/shared/form/SelectField";
-import { TextField } from "~/samples/shared/form/TextField";
+import { Textarea } from "../components/ui/textarea";
 import { reserve } from "../content/reserve";
-import {
-  field,
-  fieldset,
-  ghost,
-  grid,
-  label,
-  legend,
-  nav,
-  primary,
-  selectField,
-  textarea,
-  wide,
-} from "./ui";
+import { ReserveField } from "./ReserveField";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { ReserveInput } from "./ReserveInput";
+import { ReserveSelect } from "./ReserveSelect";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.contact;
@@ -29,60 +20,66 @@ export function ContactPane({ form }: { form: ReserveForm }) {
   const { fields } = form;
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <div className={grid}>
-          {inputs.map(({ id, type, required }) => (
-            <TextField
-              key={id}
-              id={id}
-              type={type}
-              {...text[id]}
-              required={required ? reserve.required : undefined}
-              invalid={fields.isInvalid(id)}
-              inputRef={fields.register(id)}
-              value={fields.values[id]}
-              onChange={(value) => fields.update(id, value)}
-              classes={field}
+      <ReserveFieldset legend={text.legend}>
+        <div className="grid grid-cols-two gap-x-5 gap-y-4 max-sm:grid-cols-one">
+          {inputs.map(({ id, type, required }) => {
+            const invalid = fields.isInvalid(id);
+            return (
+              <ReserveField
+                key={id}
+                id={id}
+                label={text[id].label}
+                required={required ? reserve.required : undefined}
+                error={text[id].error}
+                invalid={invalid}
+              >
+                <ReserveInput
+                  ref={fields.register(id)}
+                  type={type}
+                  id={id}
+                  name={id}
+                  required={required}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? `${id}-error` : undefined}
+                  placeholder={text[id].placeholder}
+                  value={fields.values[id]}
+                  onChange={(event) => fields.update(id, event.target.value)}
+                />
+              </ReserveField>
+            );
+          })}
+          <ReserveField id="visit" label={text.visit.label}>
+            <ReserveSelect
+              id="visit"
+              options={text.visit.options}
+              value={fields.values.visit}
+              onChange={(value) => fields.update("visit", value)}
             />
-          ))}
-          <SelectField
-            id="visit"
-            {...text.visit}
-            value={fields.values.visit}
-            onChange={(value) => fields.update("visit", value)}
-            classes={selectField}
-          />
-          <SelectField
-            id="hair"
-            {...text.hair}
-            value={fields.values.hair}
-            onChange={(value) => fields.update("hair", value)}
-            classes={selectField}
-          />
-          <div className={wide}>
-            <label className={label} htmlFor="note">
-              {text.note.label}
-            </label>
-            <textarea
+          </ReserveField>
+          <ReserveField id="hair" label={text.hair.label}>
+            <ReserveSelect
+              id="hair"
+              options={text.hair.options}
+              value={fields.values.hair}
+              onChange={(value) => fields.update("hair", value)}
+            />
+          </ReserveField>
+          <ReserveField id="note" label={text.note.label} className="col-span-full">
+            <Textarea
               id="note"
-              className={textarea}
               name="note"
+              className="min-h-22.5 resize-y rounded-none border-0 border-b border-ink bg-transparent px-0 py-2.5 text-13.5 font-light text-ink shadow-none placeholder:text-placeholder md:text-13.5"
               placeholder={text.note.placeholder}
               value={fields.values.note}
               onChange={(event) => fields.update("note", event.target.value)}
             />
-          </div>
+          </ReserveField>
         </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghost} onClick={() => form.go(STEP.date)}>
-          {reserve.back}
-        </button>
-        <button type="button" className={primary} onClick={form.leaveContact}>
-          {text.next}
-        </button>
-      </div>
+      </ReserveFieldset>
+      <StepNav
+        back={{ label: reserve.back, onClick: () => form.go(STEP.date) }}
+        next={{ label: text.next, onClick: form.leaveContact }}
+      />
     </section>
   );
 }

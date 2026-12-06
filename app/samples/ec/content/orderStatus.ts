@@ -6,7 +6,9 @@ export const orderStatus = {
   cancelled: "キャンセル",
 } as const;
 
+export type StatusTone = keyof typeof orderStatus;
+
 export const orderStatuses = Object.values(orderStatus);
 
-export const statusKey = (status: string) =>
-  Object.entries(orderStatus).find(([, label]) => label === status)?.[0] ?? "";
+export const statusKey = (status: string): StatusTone =>
+  (Object.entries(orderStatus).find(([, label]) => label === status)?.[0] as StatusTone) ?? "done";

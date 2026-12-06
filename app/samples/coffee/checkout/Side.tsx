@@ -1,16 +1,43 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
+import { CountStepper } from "../components/CountStepper";
 import { checkout } from "../content/checkout";
 import { store, yen } from "../content/store";
-import { plainButton } from "./ui";
 import type { Checkout } from "./useCheckout";
 
 const text = checkout.side;
 
-const item = "grid grid-cols-line gap-x-3 gap-y-0.5 border-t border-line py-2.5 text-12.5";
-const name = "font-en text-15 font-medium";
-const note = "text-smaller text-fg-2";
-const qtyButton = `${plainButton} size-6.5`;
-const row = "flex justify-between";
+function Item({
+  name,
+  note,
+  price,
+  children,
+}: {
+  name: string;
+  note: string;
+  price: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="grid grid-cols-line gap-x-3 gap-y-0.5 border-t border-line py-2.5 text-12.5">
+      <div>
+        <b className="font-en text-15 font-medium">{name}</b>
+        <small className="block text-smaller text-fg-2">{note}</small>
+        {children}
+      </div>
+      <div>{price}</div>
+    </div>
+  );
+}
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between py-1 text-12.5">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
 
 export function Side({ form }: { form: Checkout }) {
   const lines = form.placed?.lines ?? form.cart.lines;
@@ -21,43 +48,28 @@ export function Side({ form }: { form: Checkout }) {
       <h2 className="mb-2.5 font-en text-22 font-medium">{text.title}</h2>
       <div>
         {form.plan && (
-          <div className={item}>
-            <div>
-              <b className={name}>{form.plan.name}</b>
-              <small className={note}>{checkout.subscription.sideNote}</small>
-            </div>
-            <div>{yen(form.plan.price)}</div>
-          </div>
+          <Item
+            name={form.plan.name}
+            note={checkout.subscription.sideNote}
+            price={yen(form.plan.price)}
+          />
         )}
         {lines.map((line) => (
-          <div key={line.id} className={item}>
-            <div>
-              <b className={name}>{line.name}</b>
-              <small className={note}>
-                {line.jp}　{store.bagSize}
-              </small>
-              {editable && (
-                <div className="mt-1 inline-flex items-center rounded-pill border border-line">
-                  <button
-                    type="button"
-                    className={qtyButton}
-                    onClick={() => form.cart.change(line.id, -1)}
-                  >
-                    −
-                  </button>
-                  <span className="min-w-5 text-center text-12">{line.count}</span>
-                  <button
-                    type="button"
-                    className={qtyButton}
-                    onClick={() => form.cart.change(line.id, 1)}
-                  >
-                    ＋
-                  </button>
-                </div>
-              )}
-            </div>
-            <div>{yen(line.price * line.count)}</div>
-          </div>
+          <Item
+            key={line.id}
+            name={line.name}
+            note={`${line.jp}　${store.bagSize}`}
+            price={yen(line.price * line.count)}
+          >
+            {editable && (
+              <CountStepper
+                count={line.count}
+                size="side"
+                labels={text}
+                onChange={(delta) => form.cart.change(line.id, delta)}
+              />
+            )}
+          </Item>
         ))}
         {!form.subscribing && lines.length === 0 && (
           <div className="py-2.5 text-12.5 text-fg-2">
@@ -68,21 +80,10 @@ export function Side({ form }: { form: Checkout }) {
           </div>
         )}
         <div>
-          <div className={`${row} py-1 text-12.5`}>
-            <span>{text.subtotal}</span>
-            <span>{yen(totals.subtotal)}</span>
-          </div>
-          <div className={`${row} py-1 text-12.5`}>
-            <span>{text.shipping}</span>
-            <span>{totals.shipping ? yen(totals.shipping) : text.free}</span>
-          </div>
-          {totals.fee > 0 && (
-            <div className={`${row} py-1 text-12.5`}>
-              <span>{text.fee}</span>
-              <span>{yen(totals.fee)}</span>
-            </div>
-          )}
-          <div className={`${row} mt-2 border-t border-fg pt-2.5 pb-1 font-en text-20`}>
+          <Row label={text.subtotal} value={yen(totals.subtotal)} />
+          <Row label={text.shipping} value={totals.shipping ? yen(totals.shipping) : text.free} />
+          {totals.fee > 0 && <Row label={text.fee} value={yen(totals.fee)} />}
+          <div className="mt-2 flex justify-between border-t border-fg pt-2.5 pb-1 font-en text-20">
             <span>{text.total}</span>
             <span>{yen(totals.total)}</span>
           </div>

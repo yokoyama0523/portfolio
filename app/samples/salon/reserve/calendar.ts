@@ -1,4 +1,4 @@
-import { addDays } from "~/samples/shared/dates";
+import { addDays } from "../lib/dates";
 
 export const calendar = {
   dayNames: ["日", "月", "火", "水", "木", "金", "土"],

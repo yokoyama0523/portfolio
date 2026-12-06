@@ -9,15 +9,17 @@ import { PillButton } from "./PillButton";
 import { ResponsiveImg } from "./ResponsiveImg";
 import { SectionTitle } from "./SectionTitle";
 
-const STACK_SIZE = 4;
+const LAYERS = [
+  "z-4 top-3/10 left-3/50",
+  "z-3 top-17/50 left-1/10",
+  "z-2 top-19/50 left-7/50",
+  "z-1 top-21/50 left-9/50",
+];
 const WORD_STAGGER = 0.25;
 const LAYER_RISE = 70;
 const LAYER_DIM = 0.6;
-const LAYER_TOP = 30;
-const LAYER_LEFT = 6;
-const LAYER_STEP = 4;
 
-const stack = cases.slice(0, STACK_SIZE);
+const stack = cases.slice(0, LAYERS.length);
 
 export function WhatIDo() {
   const root = useRef<HTMLElement>(null);
@@ -87,12 +89,7 @@ export function WhatIDo() {
                 data-layer
                 image={c.media.thumb}
                 sizes="(min-width: 768px) 36vw, 78vw"
-                style={{
-                  zIndex: stack.length - i,
-                  top: `${LAYER_TOP + i * LAYER_STEP}%`,
-                  left: `${LAYER_LEFT + i * LAYER_STEP}%`,
-                }}
-                className="absolute w-39/50 rotate-x-52 -rotate-z-38 shadow-float-soft"
+                className={`absolute w-39/50 rotate-x-52 -rotate-z-38 shadow-float-soft ${LAYERS[i]}`}
               />
             ))}
           </div>

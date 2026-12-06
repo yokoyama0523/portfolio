@@ -2,9 +2,6 @@ import { useEffect, useRef } from "react";
 import { themeColor } from "~/site/hooks/themeColor";
 import { reducedMotion } from "~/site/hooks/useMotion";
 import { startOrbit } from "./orbit/renderer";
-import { LIFT } from "./orbit/timeline";
-
-const hidden = { transform: `translate3d(0, ${LIFT}%, 0)` };
 
 const setDarkMv = (dark: boolean) => {
   if (dark) document.documentElement.dataset.mv = "dark";
@@ -41,8 +38,7 @@ export function OrbitCanvas({ message, tagline }: { message: string; tagline: re
                 ref={(el) => {
                   words.current[i] = el;
                 }}
-                className="block opacity-0 will-change-transform"
-                style={hidden}
+                className="block translate-y-11/10 opacity-0 will-change-transform"
               >
                 {w}
               </span>
@@ -50,7 +46,7 @@ export function OrbitCanvas({ message, tagline }: { message: string; tagline: re
           ))}
         </span>
       </h1>
-      <p className="pointer-events-none absolute inset-0 grid place-items-center px-5 text-center text-sm font-medium leading-relaxed tracking-14 text-white [-webkit-text-stroke:0.22em_var(--color-charcoal)] [paint-order:stroke_fill] md:text-3xl md:tracking-16">
+      <p className="pointer-events-none absolute inset-0 grid place-items-center px-5 text-center text-sm font-medium leading-relaxed tracking-14 text-white text-outline md:text-3xl md:tracking-16">
         <span className="block">
           {tagline.map((l, i) => (
             <span key={l} className="block overflow-hidden">
@@ -58,8 +54,7 @@ export function OrbitCanvas({ message, tagline }: { message: string; tagline: re
                 ref={(el) => {
                   lines.current[i] = el;
                 }}
-                className="block opacity-0 will-change-transform"
-                style={hidden}
+                className="block translate-y-11/10 opacity-0 will-change-transform"
               >
                 {l}
               </span>

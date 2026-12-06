@@ -1,6 +1,6 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("tax");
+const home = site.home;
 
 export const office = {
   name: "税理士法人あさひ会計",

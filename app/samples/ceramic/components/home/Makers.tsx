@@ -1,24 +1,21 @@
-import { Img } from "~/samples/shared/Img";
-import { Reveal } from "~/samples/shared/Reveal";
 import { home } from "../../content/home";
-import { photo, reveal } from "../../ui";
-import { head, headText, headTitle, sec } from "./ui";
+import { Img } from "../Img";
+import { Reveal } from "../Reveal";
+import { Section } from "./Section";
+import { SectionHead } from "./SectionHead";
 
 const { makers } = home;
 
 export function Makers() {
   return (
-    <section className={`${sec} bg-ash`} id={makers.id}>
-      <Reveal className={head}>
-        <h2 className={headTitle}>{makers.title}</h2>
-        <p className={`${headText} mt-2.5 text-12`}>{makers.text}</p>
-      </Reveal>
+    <Section id={makers.id} tone="ash">
+      <SectionHead title={makers.title} text={makers.text} size="small" />
       <div className="grid grid-cols-three gap-makers max-md:grid-cols-two max-sm:grid-cols-one">
         {makers.items.map((maker) => (
-          <Reveal key={maker.name} className={reveal}>
+          <Reveal key={maker.name}>
             <figure>
               <div className="aspect-4/5 overflow-hidden">
-                <Img image={maker.image} className={`${photo} saturate-85`} />
+                <Img image={maker.image} className="size-full object-cover saturate-85" />
               </div>
               <figcaption className="mt-4.5">
                 <h3 className="font-min text-20 leading-normal font-normal tracking-20">
@@ -33,6 +30,6 @@ export function Makers() {
           </Reveal>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

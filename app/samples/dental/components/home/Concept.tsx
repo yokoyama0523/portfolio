@@ -1,8 +1,9 @@
-import { Img } from "~/samples/shared/Img";
-import { Lines } from "~/samples/shared/Lines";
 import { home } from "../../content/home";
+import { Img } from "../Img";
+import { Lines } from "../Lines";
+import { Prose } from "../Prose";
+import { SectionTitle } from "../SectionTitle";
 import { Sentences } from "../Sentences";
-import { prose, secTitle } from "../ui";
 
 const { concept, family } = home;
 const photo = "w-full rounded-box aspect-3/2 object-cover";
@@ -22,9 +23,9 @@ export function Concept() {
           <Lines lines={concept.title} />
         </h2>
         <div className="col-start-2 row-start-1 pt-2 max-lg:col-start-1 max-md:row-start-2">
-          <p className={prose}>
+          <Prose>
             <Lines lines={concept.text} />
-          </p>
+          </Prose>
           <dl className="mt-10 border-b border-line">
             {concept.points.map((point) => (
               <div
@@ -54,12 +55,12 @@ export function Concept() {
           <Img className={photo} image={family.image} alt={family.alt} />
         </figure>
         <div className="col-start-1 row-start-1">
-          <h2 id="family-title" className={secTitle}>
+          <SectionTitle id="family-title">
             <Lines lines={family.title} />
-          </h2>
-          <p className={prose}>
+          </SectionTitle>
+          <Prose>
             <Lines lines={family.text} />
-          </p>
+          </Prose>
         </div>
       </section>
     </>

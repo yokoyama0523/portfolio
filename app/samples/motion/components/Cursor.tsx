@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { cx } from "~/samples/shared/cx";
 import { gsap } from "../animation";
+import { cx } from "../lib/cx";
 
 const FOLLOW_SECONDS = 0.15;
 

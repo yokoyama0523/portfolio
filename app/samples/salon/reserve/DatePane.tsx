@@ -1,102 +1,126 @@
-import { cx } from "~/samples/shared/cx";
-import { jpDate, ymd } from "~/samples/shared/dates";
+import { TextButton } from "../components/TextButton";
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import { reserve } from "../content/reserve";
-import { availability, calendar, dayRange, rangeLabel, slotsFor } from "./calendar";
-import { fieldset, ghost, hint, legend, nav, primary, uaButton } from "./ui";
+import { jpDate, ymd } from "../lib/dates";
+import { cn } from "../lib/utils";
+import {
+  type Availability,
+  availability,
+  calendar,
+  dayRange,
+  rangeLabel,
+  slotsFor,
+} from "./calendar";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.date;
-const headClass = (i: number) =>
-  cx(
-    "text-center text-11",
-    i === 0 ? "text-err" : i === calendar.dayNames.length - 1 ? "text-ink" : "text-mute",
-  );
-const mark = {
-  ok: "after:content-ok after:text-10 after:text-ink",
-  few: "after:content-few after:text-10 after:text-mute",
+
+const dayNameColor = (i: number) =>
+  i === 0 ? "text-err" : i === calendar.dayNames.length - 1 ? "text-ink" : "text-mute";
+
+const mark: Record<Availability, string> = {
+  ok: "after:content-ok after:text-10 after:text-ink on:after:text-paper",
+  few: "after:content-few after:text-10 after:text-mute on:after:text-paper",
   x: "",
 };
-const picked = "border border-ink bg-ink text-paper";
-const box = "border border-soft-line bg-white";
-const headButton = `${uaButton} font-jp text-11 tracking-14 text-mute`;
+
+function WeekButton(props: { label: string; disabled: boolean; onClick: () => void }) {
+  return (
+    <TextButton
+      type="button"
+      className="font-jp text-11 tracking-14"
+      disabled={props.disabled}
+      onClick={props.onClick}
+    >
+      {props.label}
+    </TextButton>
+  );
+}
 
 function Calendar({ form }: { form: ReserveForm }) {
   const { today, weekStart, date } = form;
   if (!today || !weekStart) return null;
+  const days = dayRange(weekStart);
   return (
-    <>
-      <div className="mb-2 flex max-w-cal items-center justify-between font-en text-18">
-        <button
-          type="button"
-          className={headButton}
+    <div className="max-w-cal">
+      <div className="mb-2 flex items-center justify-between font-en text-18">
+        <WeekButton
+          label={text.prev}
           disabled={!form.canGoBack}
           onClick={() => form.moveWeek(-1)}
-        >
-          {text.prev}
-        </button>
+        />
         <span>{rangeLabel(weekStart)}</span>
-        <button
-          type="button"
-          className={headButton}
+        <WeekButton
+          label={text.next}
           disabled={!form.canGoForward}
           onClick={() => form.moveWeek(1)}
-        >
-          {text.next}
-        </button>
+        />
       </div>
-      <div className="grid max-w-cal grid-cols-week gap-1">
+      <div className="mb-1 grid grid-cols-week gap-1" aria-hidden="true">
         {calendar.dayNames.map((day, i) => (
-          <div key={day} className={headClass(i)}>
+          <span key={day} className={cn("text-center text-11", dayNameColor(i))}>
             {day}
-          </div>
+          </span>
         ))}
-        {dayRange(weekStart).map((day) => {
+      </div>
+      <ToggleGroup
+        type="single"
+        spacing={1}
+        aria-label={text.legend}
+        value={date ? ymd(date) : ""}
+        onValueChange={(value) => {
+          const picked = days.find((day) => ymd(day) === value);
+          if (picked) form.pickDate(picked);
+        }}
+        className="grid w-full grid-cols-week gap-1"
+      >
+        {days.map((day) => {
           const state = availability(day, today);
-          const on = date && ymd(date) === ymd(day);
           return (
-            <button
+            <ToggleGroupItem
               key={ymd(day)}
-              type="button"
+              value={ymd(day)}
               disabled={state === "x"}
-              className={cx(
-                uaButton,
-                "flex aspect-square flex-col items-center justify-center text-14 leading-none",
-                on ? picked : box,
-                "disabled:cursor-not-allowed disabled:bg-transparent disabled:text-off",
+              aria-label={`${jpDate(day)} ${text.availability[state]}`}
+              className={cn(
+                "aspect-square h-auto flex-col gap-0 rounded-none border border-soft-line bg-white px-0 py-0 text-14 leading-none font-light text-ink hover:bg-white hover:text-ink disabled:bg-transparent disabled:text-off disabled:opacity-100 on:border-ink on:bg-ink on:text-paper",
                 mark[state],
               )}
-              onClick={() => form.pickDate(day)}
             >
               {day.getDate()}
-            </button>
+            </ToggleGroupItem>
           );
         })}
-      </div>
-    </>
+      </ToggleGroup>
+    </div>
   );
 }
 
 function Slots({ form }: { form: ReserveForm }) {
   const { date } = form;
-  if (!date) return <p className={hint}>{text.pickDayFirst}</p>;
+  if (!date) return <p className="mb-3 text-12 text-mute">{text.pickDayFirst}</p>;
   return (
-    <>
+    <ToggleGroup
+      type="single"
+      spacing={2}
+      aria-label={text.timeLegend}
+      value={form.time ?? ""}
+      onValueChange={(value) => value && form.setTime(value)}
+      className="mt-4 grid w-full max-w-cal grid-cols-slots gap-2"
+    >
       {slotsFor(date, form.totals.minutes).map((slot) => (
-        <button
+        <ToggleGroupItem
           key={slot.time}
-          type="button"
+          value={slot.time}
           disabled={!slot.open}
-          className={cx(
-            "cursor-pointer py-2.25 text-13",
-            form.time === slot.time ? picked : box,
-            "disabled:bg-transparent disabled:text-off disabled:line-through",
-          )}
-          onClick={() => form.setTime(slot.time)}
+          className="h-auto rounded-none border border-soft-line bg-white py-2.25 text-13 font-light text-ink hover:bg-white hover:text-ink disabled:bg-transparent disabled:text-off disabled:line-through disabled:opacity-100 on:border-ink on:bg-ink on:text-paper"
         >
           {slot.time}
-        </button>
+        </ToggleGroupItem>
       ))}
-    </>
+    </ToggleGroup>
   );
 }
 
@@ -107,34 +131,24 @@ export function DatePane({ form }: { form: ReserveForm }) {
     : text.nothingPicked;
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <p className={hint}>{text.hint}</p>
+      <ReserveFieldset legend={text.legend} hint={text.hint}>
         <Calendar form={form} />
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.timeLegend}</legend>
-        <div className="mt-4 grid max-w-cal grid-cols-slots gap-2">
-          <Slots form={form} />
-        </div>
-        <div className="mt-3.5 text-12.5 text-mute">
+      </ReserveFieldset>
+      <ReserveFieldset legend={text.timeLegend}>
+        <Slots form={form} />
+        <div className="mt-3.5 text-12.5 text-mute" aria-live="polite">
           {text.picked}
           <b className="ml-2 font-normal text-ink">{choice}</b>
         </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghost} onClick={() => form.go(STEP.stylist)}>
-          {reserve.back}
-        </button>
-        <button
-          type="button"
-          className={primary}
-          disabled={!(date && time)}
-          onClick={() => form.go(STEP.contact)}
-        >
-          {text.nextStep}
-        </button>
-      </div>
+      </ReserveFieldset>
+      <StepNav
+        back={{ label: reserve.back, onClick: () => form.go(STEP.stylist) }}
+        next={{
+          label: text.nextStep,
+          disabled: !(date && time),
+          onClick: () => form.go(STEP.contact),
+        }}
+      />
     </section>
   );
 }

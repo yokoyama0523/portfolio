@@ -1,21 +1,19 @@
 import type { Ref } from "react";
 import { home } from "../../content/home";
-import { lead, short, title, value } from "./ui";
+import { Panel } from "./Panel";
+import { PanelHead } from "./PanelHead";
+import { Stat } from "./Stat";
 
 const { brew } = home;
 
 export function Brew({ sectionRef }: { sectionRef: Ref<HTMLElement> }) {
   return (
-    <section ref={sectionRef} id={brew.id} className={short}>
+    <Panel id={brew.id} sectionRef={sectionRef} size="short">
       <div>
-        <h3 className={title}>{brew.title}</h3>
-        <div className={lead}>{brew.lead}</div>
+        <PanelHead title={brew.title} lead={brew.lead} />
         <div className="mb-4.5 flex flex-wrap gap-8 text-11.5 text-fg-2">
           {brew.recipe.map((item) => (
-            <div key={item.label}>
-              <b className={`${value} text-24`}>{item.value}</b>
-              {item.label}
-            </div>
+            <Stat key={item.label} value={item.value} label={item.label} size="recipe" />
           ))}
         </div>
         <ol>
@@ -33,6 +31,6 @@ export function Brew({ sectionRef }: { sectionRef: Ref<HTMLElement> }) {
           ))}
         </ol>
       </div>
-    </section>
+    </Panel>
   );
 }

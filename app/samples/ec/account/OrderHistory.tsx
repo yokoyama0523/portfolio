@@ -1,36 +1,36 @@
 import { useState } from "react";
-import { Img } from "~/samples/shared/Img";
 import { image } from "../assets";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { EmptyState } from "../components/EmptyState";
+import { Img } from "../components/Img";
+import { ShopButton } from "../components/ShopButton";
 import { StatusPill } from "../components/StatusPill";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../components/ui/collapsible";
 import { accountPage } from "../content/account";
-import { longDate } from "../store/dates";
+import { useToast } from "../hooks/useToast";
+import { deliveryWhen, longDate } from "../store/dates";
 import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order } from "../store/types";
-import { btn, empty } from "../ui";
-import { useToast } from "../ui/ToastContext";
 
 const text = accountPage.orders;
-
-const action = btn("g", "sm");
 
 function OrderCard({ order }: { order: Order }) {
   const { orders } = useShop();
   const toast = useToast();
-  const [open, setOpen] = useState(false);
+  const [confirming, setConfirming] = useState(false);
   const cancel = () => {
-    if (!window.confirm(text.cancelConfirm)) return;
     orders.cancel(order.no);
     toast(text.cancelled);
   };
   const a = order.addr;
   return (
-    <div className="mb-3 border border-line">
+    <Collapsible className="mb-3 border border-line">
       <div className="grid grid-cols-head items-center gap-x-4 gap-y-2 bg-bg px-4 py-3 text-12">
         <div>
           <b className="font-en text-13 font-medium tracking-3">{order.no}</b>
           {"　"}
-          <span>{longDate(order.at)}</span>
+          <span>{longDate(new Date(order.at))}</span>
         </div>
         <StatusPill status={order.status} />
       </div>
@@ -48,10 +48,10 @@ function OrderCard({ order }: { order: Order }) {
             ) : (
               <span />
             )}
-            <div>
+            <div className="font-en tracking-4">
               {product ? product.name : item.id}
               <small className="block text-smaller text-mute">
-                {item.color}／{item.size}　×{item.qty}
+                {item.color} / {item.size} / ×{item.qty}
               </small>
             </div>
             <div>{yen(item.price * item.qty)}</div>
@@ -71,55 +71,58 @@ function OrderCard({ order }: { order: Order }) {
           )}
         </span>
         <div className="flex gap-2">
-          <button type="button" className={action} onClick={() => setOpen(!open)}>
-            {text.detail}
-          </button>
+          <CollapsibleTrigger asChild>
+            <ShopButton type="button" tone="g" size="sm">
+              {text.detail}
+            </ShopButton>
+          </CollapsibleTrigger>
           {order.status === text.cancellable ? (
-            <button type="button" className={action} onClick={cancel}>
+            <ShopButton type="button" tone="g" size="sm" onClick={() => setConfirming(true)}>
               {text.cancel}
-            </button>
+            </ShopButton>
           ) : text.returnable.includes(order.status) ? (
-            <button type="button" className={action} onClick={() => toast(text.returned)}>
+            <ShopButton type="button" tone="g" size="sm" onClick={() => toast(text.returned)}>
               {text.returnLabel}
-            </button>
+            </ShopButton>
           ) : null}
         </div>
       </div>
-      <div
-        className={`${open ? "grid" : "hidden"} grid-cols-detail gap-x-3 gap-y-1 border-t border-line px-4 py-3 text-12.5`}
-      >
+      <CollapsibleContent className="grid grid-cols-detail gap-x-3 gap-y-1 border-t border-line px-4 py-3 text-12.5">
         <b className="font-medium">{text.labels.address}</b>
         <span>
           {a.name}　〒{a.zip} {a.pref}
           {a.addr1} {a.addr2}
         </span>
         <b className="font-medium">{text.labels.delivery}</b>
-        <span>
-          {order.delivery.date === text.noDate ? text.noDate : longDate(order.delivery.date)}
-          {"　"}
-          {order.delivery.time}
-        </span>
+        <span>{deliveryWhen(order.delivery)}</span>
         <b className="font-medium">{text.labels.payment}</b>
         <span>{text.payNames[order.pay]}</span>
         <b className="font-medium">{text.labels.breakdown}</b>
         <span>
           {text.breakdown.sub}
           {yen(order.sub)}
-          {order.discount > 0 && `${text.breakdown.coupon}${yen(order.discount)}`}
           {text.breakdown.ship}
           {yen(order.ship)}
           {order.cod > 0 && `${text.breakdown.cod}${yen(order.cod)}`}
           {order.gift > 0 && `${text.breakdown.gift}${yen(order.gift)}`}
         </span>
-      </div>
-    </div>
+      </CollapsibleContent>
+      <ConfirmDialog
+        open={confirming}
+        onOpenChange={setConfirming}
+        title={text.cancelConfirm}
+        confirm={text.cancelAction}
+        cancel={text.keep}
+        onConfirm={cancel}
+      />
+    </Collapsible>
   );
 }
 
 export function OrderHistory({ email }: { email: string }) {
   const { orders } = useShop();
   const mine = orders.mine(email);
-  if (mine.length === 0) return <div className={empty}>{text.empty}</div>;
+  if (mine.length === 0) return <EmptyState>{text.empty}</EmptyState>;
   return (
     <>
       {mine.map((order) => (

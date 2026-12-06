@@ -1,32 +1,32 @@
 import { Fragment } from "react";
-import { cx } from "~/samples/shared/cx";
-import { Img } from "~/samples/shared/Img";
 import { home } from "../../content/home";
+import { cn } from "../../lib/utils";
+import { Img } from "../Img";
 import { Head } from "./Head";
-import { cover, section } from "./ui";
+import { Section } from "./Section";
 
 const { works } = home;
+const framing: Record<string, string> = { eaves: "object-eaves" };
 
 export function Works() {
   return (
-    <section className={section} id={works.id}>
+    <Section id={works.id}>
       <Head title={works.title} text={works.text} />
       {works.items.map((item, i) => {
         const flip = i % 2 === 1;
         return (
           <article
             key={item.no}
-            className={cx(
+            className={cn(
               "grid items-end gap-col border-t border-line py-work max-md:grid-cols-one",
               flip ? "grid-cols-work-flip" : "grid-cols-work",
             )}
           >
-            <div className={cx("aspect-3/2 overflow-hidden", flip && "order-2 max-md:order-0")}>
+            <div className={cn("aspect-3/2 overflow-hidden", flip && "order-2 max-md:order-0")}>
               <Img
-                className={cover}
+                className={cn("size-full object-cover", item.focus && framing[item.focus])}
                 image={item.image}
                 alt={item.alt}
-                style={item.focus ? { objectPosition: item.focus } : undefined}
               />
             </div>
             <div className="grid grid-cols-title items-end gap-6 max-md:grid-cols-one max-md:gap-2.5">
@@ -49,6 +49,6 @@ export function Works() {
           </article>
         );
       })}
-    </section>
+    </Section>
   );
 }

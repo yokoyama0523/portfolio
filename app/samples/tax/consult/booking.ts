@@ -1,5 +1,5 @@
-import { addDays, isWeekend, receiptSerial, ymd } from "~/samples/shared/dates";
-import { isEmail, isFilled, isPhone } from "~/samples/shared/validation";
+import { addDays, isWeekend, receiptSerial, ymd } from "../lib/dates";
+import { isEmail, isFilled, isPhone } from "../lib/validation";
 
 export const calendar = {
   weekdays: ["月", "火", "水", "木", "金"],

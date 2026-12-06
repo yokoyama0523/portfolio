@@ -1,39 +1,42 @@
 import { measurementLabels, type Product } from "../content/catalog";
 import { itemPage } from "../content/item";
-import { note } from "../ui";
+import { Note } from "./Note";
+import { Table, TableBody, TableCell, TableHead, TableRow } from "./ui/table";
 
-const cell = "border border-line px-2 py-1.5 text-center";
-const head = `${cell} bg-bg font-medium`;
+const cell = "h-auto border border-line px-2 py-1.5 text-center whitespace-normal";
+const head = `${cell} bg-bg font-medium text-ink`;
 
 const SKIP = "-";
 
 export function Measurements({ product }: { product: Product }) {
   const labels = measurementLabels[product.category] ?? [];
   const rows = Object.entries(product.measurements);
-  if (rows.length === 0) return <p className={note}>{itemPage.shoesNote}</p>;
+  if (rows.length === 0) return <Note>{itemPage.shoesNote}</Note>;
   const shown = labels.map((label, i) => ({ label, i })).filter((column) => column.label !== SKIP);
   return (
-    <table className="w-full text-12">
-      <tbody>
-        <tr>
-          <th className={head}>{itemPage.sizeColumn}</th>
+    <Table className="text-12">
+      <TableBody>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className={head}>{itemPage.sizeColumn}</TableHead>
           {shown.map((column) => (
-            <th key={column.label} className={head}>
+            <TableHead key={column.label} className={head}>
               {column.label}
-            </th>
+            </TableHead>
           ))}
-        </tr>
+        </TableRow>
         {rows.map(([size, values]) => (
-          <tr key={size}>
-            <th className={head}>{size}</th>
+          <TableRow key={size} className="hover:bg-transparent">
+            <TableHead scope="row" className={head}>
+              {size}
+            </TableHead>
             {shown.map((column) => (
-              <td key={column.label} className={cell}>
+              <TableCell key={column.label} className={cell}>
                 {values[column.i]}
-              </td>
+              </TableCell>
             ))}
-          </tr>
+          </TableRow>
         ))}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
