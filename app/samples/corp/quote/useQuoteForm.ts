@@ -1,5 +1,4 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
 import { type Mode, quote } from "../content/quote";
 import {
   addDays,
@@ -58,9 +57,7 @@ const visitSlots = (today: Date) => {
 const isRequired = (field: ContactField): field is RequiredField =>
   (requiredFields as string[]).includes(field);
 
-export function useQuoteForm() {
-  const [params, setParams] = useSearchParams();
-  const [mode, setModeState] = useState<Mode>("quote");
+export function useQuoteForm(mode: Mode) {
   const [step, setStep] = useState<number>(STEP.content);
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const nextId = useRef(1);
@@ -77,17 +74,10 @@ export function useQuoteForm() {
   const fieldRefs = useRef<Partial<Record<RequiredField, HTMLInputElement | null>>>({});
 
   useEffect(() => {
-    setModeState(params.get("mode") === "visit" ? "visit" : "quote");
-  }, [params]);
-
-  useEffect(() => {
     const list = visitSlots(startOfToday());
     setSlots(list);
     setSlot(list.find((s) => !s.full)?.label ?? "");
   }, []);
-
-  const setMode = (next: Mode) =>
-    setParams(next === "visit" ? { mode: next } : {}, { replace: true, preventScrollReset: true });
 
   const go = (next: number) => {
     setStep(next);
@@ -164,7 +154,6 @@ export function useQuoteForm() {
 
   return {
     mode,
-    setMode,
     step,
     go,
     drawings,

@@ -55,7 +55,7 @@ export function Contact() {
           <ContactLink tone="solid" to={company.paths.quote}>
             {contact.quote}
           </ContactLink>
-          <ContactLink tone="outline" to={`${company.paths.quote}?mode=visit`}>
+          <ContactLink tone="outline" to={company.paths.visit}>
             {contact.visit}
           </ContactLink>
           <div className="mt-2 text-center text-11.5 text-on-dark-4">
