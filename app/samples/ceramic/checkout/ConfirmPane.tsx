@@ -9,27 +9,27 @@ import { type Checkout, STEP } from "./useCheckout";
 const text = checkout.confirm;
 const { labels } = text;
 
-type Row = { label: string; value: string; step: number };
+type Row = { label: string; value: string; step?: number };
 
 function SummaryList({ rows, onEdit }: { rows: Row[]; onEdit: (step: number) => void }) {
   return (
     <dl className="grid grid-cols-sum border-t border-line">
-      {rows.map((row) => (
-        <Fragment key={row.label}>
-          <dt className="border-b border-line py-2.5 text-11 tracking-18 text-sumi-2">
-            {row.label}
-          </dt>
+      {rows.map(({ label, value, step }) => (
+        <Fragment key={label}>
+          <dt className="border-b border-line py-2.5 text-11 tracking-18 text-sumi-2">{label}</dt>
           <dd className="border-b border-line py-2.5 whitespace-pre-line">
-            {row.value}
-            <Button
-              type="button"
-              variant="ghost"
-              className="ml-2.5 h-auto rounded-none border-b border-line px-1.5 py-px text-10.5 font-light text-sumi-2 hover:bg-transparent hover:text-sumi"
-              aria-label={text.editLabel(row.label)}
-              onClick={() => onEdit(row.step)}
-            >
-              {text.edit}
-            </Button>
+            {value}
+            {step !== undefined && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="ml-2.5 h-auto rounded-none border-b border-line px-1.5 py-px text-10.5 font-light text-sumi-2 hover:bg-transparent hover:text-sumi"
+                aria-label={text.editLabel(label)}
+                onClick={() => onEdit(step)}
+              >
+                {text.edit}
+              </Button>
+            )}
           </dd>
         </Fragment>
       ))}
@@ -66,7 +66,6 @@ export function ConfirmPane({ form }: { form: Checkout }) {
     {
       label: labels.total,
       value: `${yen(form.totals.total)}${text.totalNote}`,
-      step: STEP.delivery,
     },
   ];
   return (
