@@ -4,10 +4,12 @@ import { site } from "~/config";
 import { absoluteUrl } from "~/shared/meta";
 import { Breadcrumb } from "~/site/components/Breadcrumb";
 import { CtaPanels } from "~/site/components/CtaPanels";
+import { FadeUp } from "~/site/components/FadeUp";
 import { Lines } from "~/site/components/Lines";
-import { fadeUpClass, RiseText, ScrubLetters } from "~/site/components/MotionText";
 import { PillButton } from "~/site/components/PillButton";
+import { RiseText } from "~/site/components/RiseText";
 import { SakuraPetals } from "~/site/components/SakuraMark";
+import { ScrubLetters } from "~/site/components/ScrubLetters";
 import { aboutPageCopy as text } from "~/site/data/aboutPage";
 import { cases } from "~/site/data/cases";
 import { about, links } from "~/site/data/copy";
@@ -163,9 +165,9 @@ export default function About() {
       <section className="relative px-5 pt-36 pb-16 md:px-12 md:pb-24 lg:pt-50 lg:pb-25">
         <div className="mx-auto max-w-content">
           <h1>
-            <span className={`block text-base font-medium tracking-12 text-ink ${fadeUpClass}`}>
+            <FadeUp as="span" className="block text-base font-medium tracking-12 text-ink">
               {text.title.jp}
-            </span>
+            </FadeUp>
             <span className="mt-4 block font-latin text-display-about font-light leading-none -tracking-2 text-ink md:mt-6">
               <RiseText text={text.title.en} delay={TITLE_DELAY_MS} />
             </span>
