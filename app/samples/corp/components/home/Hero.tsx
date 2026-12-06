@@ -1,7 +1,6 @@
 import type { Ref } from "react";
 import { home } from "../../content/home";
 import { Img } from "../Img";
-import { photo } from "./ui";
 
 const { hero } = home;
 
@@ -16,7 +15,7 @@ export function Hero({ ref }: { ref: Ref<HTMLElement> }) {
       aria-label={hero.label}
     >
       <div className="absolute inset-0 after:absolute after:inset-0 after:bg-hero-fade">
-        <Img image={hero.image} priority className={photo} />
+        <Img image={hero.image} priority className="size-full object-cover" />
       </div>
       <div className="relative px-gut pb-hero">
         <h1 className="font-min text-hero leading-hero font-bold tracking-6">

@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import { company } from "../../content/company";
 import { home } from "../../content/home";
-import { cx } from "../../lib/cx";
+import { cn } from "../../lib/utils";
 import { Logo } from "./Logo";
 
 export function Header({ solid }: { solid: boolean }) {
   return (
     <header
-      className={cx(
+      className={cn(
         "fixed inset-x-0 top-0 z-30 flex items-center justify-between px-gut py-4.5 transition-header duration-300",
         solid
           ? "bg-veil text-ink text-shadow-none backdrop-blur-sm"
