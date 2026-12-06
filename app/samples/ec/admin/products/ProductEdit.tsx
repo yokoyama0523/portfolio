@@ -74,7 +74,7 @@ export function ProductEdit({ id = "" }: ScreenProps) {
           )
         }
       />
-      <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+      <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
         <div className="grid gap-4">
           <BasicsPanel editor={editor} />
           <MediaPanel id={id} />

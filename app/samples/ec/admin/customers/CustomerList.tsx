@@ -52,12 +52,14 @@ const columns = helper.columns([
   }),
   helper.accessor("pref", {
     header: head.area,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue() || text.none}</span>,
   }),
   helper.accessor("since", {
     header: head.since,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "xl" },
     cell: ({ getValue }) => (
       <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
         {getValue() ? getValue().replace(/-/g, "/") : text.none}
@@ -68,20 +70,21 @@ const columns = helper.columns([
     header: head.orders,
     enableSorting: true,
     sortDescFirst: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
     cell: ({ getValue }) => text.times(getValue()),
   }),
   helper.accessor("total", {
     header: head.total,
     enableSorting: true,
     sortDescFirst: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "md" },
     cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
   }),
   helper.accessor("last", {
     header: head.last,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => (
       <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
         {getValue() ? dateStamp(getValue()) : text.none}

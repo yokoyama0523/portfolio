@@ -49,7 +49,7 @@ function Editor({ letter, preset, now }: EditorProps) {
     : undefined;
 
   return (
-    <div className="grid grid-cols-page items-start gap-4 max-lg:grid-cols-one">
+    <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
       <NewsletterForm draft={draft} reach={reach} now={now} onAction={act} onRemove={remove} />
       <NewsletterPreview subject={draft.subject} body={draft.body} />
     </div>

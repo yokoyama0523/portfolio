@@ -49,7 +49,7 @@ const columns = helper.columns([
   }),
   helper.accessor("share", {
     header: head.share,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
     cell: ({ getValue }) => percent(getValue()),
   }),
   helper.accessor("returns", {

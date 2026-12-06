@@ -35,7 +35,7 @@ const sourceColumns = sourceHelper.columns([
   sourceHelper.accessor("orders", {
     header: head.orders,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
   }),
   sourceHelper.accessor((row) => (row.visits ? row.orders / row.visits : 0), {
     id: "cvr",
