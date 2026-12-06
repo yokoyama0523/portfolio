@@ -252,6 +252,7 @@
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant on (&[data-state="on"]);
+@custom-variant legend (&[data-variant="legend"]);
 
 @utility break-phrase {
   word-break: auto-phrase;
