@@ -1,4 +1,5 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { type Mode, quote } from "../content/quote";
 import {
   addDays,
@@ -71,6 +72,7 @@ export function useQuoteForm(mode: Mode) {
   const [contact, setContact] = useState(initialContact);
   const [invalid, setInvalid] = useState<RequiredField[]>([]);
   const [receipt, setReceipt] = useState("");
+  const [askingSkip, setAskingSkip] = useState(false);
   const fieldRefs = useRef<Partial<Record<RequiredField, HTMLInputElement | null>>>({});
 
   useEffect(() => {
@@ -94,7 +96,7 @@ export function useQuoteForm(mode: Mode) {
     const accepted: Drawing[] = [];
     for (const file of Array.from(list)) {
       if (file.size > quote.drawings.maxBytes) {
-        window.alert(quote.drawings.tooLarge(file.name));
+        toast(quote.drawings.tooLarge(file.name));
         continue;
       }
       accepted.push({ id: takeId(), name: file.name, size: file.size });
@@ -130,8 +132,15 @@ export function useQuoteForm(mode: Mode) {
   };
 
   const leaveContent = () => {
-    if (mode === "quote" && drawings.length === 0 && !window.confirm(quote.drawings.missing))
+    if (mode === "quote" && drawings.length === 0) {
+      setAskingSkip(true);
       return;
+    }
+    go(STEP.contact);
+  };
+
+  const confirmSkip = () => {
+    setAskingSkip(false);
     go(STEP.contact);
   };
 
@@ -179,6 +188,9 @@ export function useQuoteForm(mode: Mode) {
     invalid,
     fieldRefs,
     leaveContent,
+    askingSkip,
+    setAskingSkip,
+    confirmSkip,
     leaveContact,
     receipt,
     submit,

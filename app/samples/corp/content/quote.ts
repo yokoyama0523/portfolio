@@ -30,6 +30,7 @@ export const quote = {
     },
   },
   steps: ["内容", "会社と連絡先", "確認"],
+  stepLabel: (n: number, label: string) => `${n}　${label}`,
   back: "戻る",
   required: "必須",
   empty: "—",
@@ -41,8 +42,15 @@ export const quote = {
     drop: "ここに図面をドロップ、またはクリックして選ぶ",
     multiple: "複数ファイル可",
     remove: "削除",
+    removeLabel: (name: string) => `${name} を削除`,
+    size: (bytes: number) => `${(bytes / 1024).toFixed(0)} KB`,
     tooLarge: (name: string) => `${name} は50MBを超えています`,
-    missing: "図面が選ばれていません。図面なしで進みますか？",
+    skip: {
+      title: "図面が選ばれていません",
+      text: "図面なしで、会社と連絡先の入力へ進みますか？",
+      confirm: "図面なしで進む",
+      cancel: "図面を選ぶ",
+    },
   },
   parts: {
     legend: "部品の内容",
@@ -128,6 +136,7 @@ export const quote = {
   confirm: {
     legend: "この内容で送ります",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     labels: {
       drawings: "図面",
       parts: "部品",

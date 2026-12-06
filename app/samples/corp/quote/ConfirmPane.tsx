@@ -1,40 +1,50 @@
-import { Summary } from "../components/form/Summary";
+import { Fragment } from "react";
+import { Button } from "../components/ui/button";
 import { quote } from "../content/quote";
-import { summaryRows } from "./summary";
-import { fieldset, ghostButton, hint, legend, nav, plainButton, primary } from "./ui";
+import { QuoteFieldset } from "./QuoteFieldset";
+import { StepNav } from "./StepNav";
+import { type SummaryRow, summaryRows } from "./summary";
 import { type QuoteForm, STEP } from "./useQuoteForm";
 
-const cell = "border-b border-line px-4 py-3";
-const summary = {
-  root: "border border-ink bg-white",
-  list: "grid grid-cols-sum",
-  term: `${cell} text-11 tracking-14 text-mute`,
-  detail: `${cell} whitespace-pre-line`,
-  edit: `${plainButton} ml-2.5 border-b border-line text-11 text-mute`,
-};
+const text = quote.confirm;
+
+function SummaryList({ rows, onEdit }: { rows: SummaryRow[]; onEdit: (step: number) => void }) {
+  return (
+    <dl className="grid grid-cols-sum border border-ink bg-white">
+      {rows.map(({ label, value, step }) => (
+        <Fragment key={label}>
+          <dt className="border-b border-line px-4 py-3 text-11 tracking-14 text-mute">{label}</dt>
+          <dd className="border-b border-line px-4 py-3 whitespace-pre-line">
+            {value}
+            <Button
+              type="button"
+              variant="ghost"
+              className="ml-2.5 h-auto rounded-none border-b border-line px-1.5 py-px text-11 font-normal text-mute hover:bg-transparent hover:text-ink"
+              aria-label={text.editLabel(label)}
+              onClick={() => onEdit(step)}
+            >
+              {text.edit}
+            </Button>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
 export function ConfirmPane({ form }: { form: QuoteForm }) {
   const mode = quote.modes[form.mode];
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{quote.confirm.legend}</legend>
-        <Summary
-          rows={summaryRows(form)}
-          editLabel={quote.confirm.edit}
-          onEdit={form.go}
-          classes={summary}
-        />
-        <p className={`${hint} mt-3`}>{mode.confirmNote}</p>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.contact)}>
-          {quote.back}
-        </button>
-        <button type="submit" className={primary}>
-          {mode.submit}
-        </button>
-      </div>
+      <QuoteFieldset legend={text.legend}>
+        <SummaryList rows={summaryRows(form)} onEdit={form.go} />
+        <p className="mt-3 mb-3 text-12 text-mute">{mode.confirmNote}</p>
+      </QuoteFieldset>
+      <StepNav
+        back={{ label: quote.back, onClick: () => form.go(STEP.contact) }}
+        next={{ label: mode.submit }}
+        submit
+      />
     </section>
   );
 }

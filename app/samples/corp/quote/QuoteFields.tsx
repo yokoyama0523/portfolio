@@ -1,24 +1,26 @@
-import { type DragEvent, useState } from "react";
-import { quote } from "../content/quote";
-import { cx } from "../lib/cx";
+import { type DragEvent, type ReactNode, useState } from "react";
+import { Button } from "../components/ui/button";
+import { Input } from "../components/ui/input";
+import { Label } from "../components/ui/label";
+import { RadioGroup, RadioGroupItem } from "../components/ui/radio-group";
 import {
-  cellControl,
-  control,
-  fieldset,
-  hidden,
-  hint,
-  legend,
-  option,
-  options,
-  plainButton,
-} from "./ui";
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../components/ui/table";
+import { Textarea } from "../components/ui/textarea";
+import { quote } from "../content/quote";
+import { cn } from "../lib/utils";
+import { ChoiceChip } from "./ChoiceChip";
+import { QuoteFieldset } from "./QuoteFieldset";
+import { QuoteInput } from "./QuoteInput";
+import { QuoteSelect } from "./QuoteSelect";
 import type { QuoteForm } from "./useQuoteForm";
 
 const text = quote.parts;
-
-const th = "bg-steel px-2.5 py-2 text-left text-10.5 font-normal tracking-14 text-mute";
-const td = "border-t border-line px-2 py-1.5";
-const hide = "max-sm:hidden";
 
 function Drawings({ form }: { form: QuoteForm }) {
   const [over, setOver] = useState(false);
@@ -31,12 +33,10 @@ function Drawings({ form }: { form: QuoteForm }) {
     setOver(false);
   };
   return (
-    <fieldset className={fieldset}>
-      <legend className={legend}>{quote.drawings.legend}</legend>
-      <p className={hint}>{quote.drawings.hint}</p>
-      <label
-        className={cx(
-          "relative block cursor-pointer border border-ink px-5 py-8 text-center transition-bg duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue",
+    <QuoteFieldset legend={quote.drawings.legend} hint={quote.drawings.hint}>
+      <Label
+        className={cn(
+          "relative block cursor-pointer border border-ink px-5 py-8 text-center leading-body font-normal transition-bg duration-200 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-blue",
           over ? "border-solid bg-drop" : "border-dashed bg-white",
         )}
         onDragEnter={hold}
@@ -47,8 +47,8 @@ function Drawings({ form }: { form: QuoteForm }) {
           form.addDrawings(event.dataTransfer.files);
         }}
       >
-        <input
-          className={hidden}
+        <Input
+          className="sr-only"
           type="file"
           multiple
           accept={quote.drawings.accept}
@@ -59,7 +59,7 @@ function Drawings({ form }: { form: QuoteForm }) {
         />
         <b className="block text-15 font-medium">{quote.drawings.drop}</b>
         <small className="text-12 text-mute">{quote.drawings.multiple}</small>
-      </label>
+      </Label>
       <ul className="mt-3 grid gap-1.5">
         {form.drawings.map((drawing) => (
           <li
@@ -69,69 +69,87 @@ function Drawings({ form }: { form: QuoteForm }) {
             <span>
               {drawing.name}
               <small className="ml-2.5 text-smaller text-mute">
-                {(drawing.size / 1024).toFixed(0)} KB
+                {quote.drawings.size(drawing.size)}
               </small>
             </span>
-            <button
+            <Button
               type="button"
-              className={`${plainButton} text-12 text-mute`}
+              variant="ghost"
+              className="h-auto rounded-none px-1.5 py-px text-12 font-normal text-mute hover:bg-transparent hover:text-ink"
+              aria-label={quote.drawings.removeLabel(drawing.name)}
               onClick={() => form.removeDrawing(drawing.id)}
             >
               {quote.drawings.remove}
-            </button>
+            </Button>
           </li>
         ))}
       </ul>
-    </fieldset>
+    </QuoteFieldset>
+  );
+}
+
+function HeadCell({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <TableHead
+      className={cn(
+        "h-auto bg-steel px-2.5 py-2 text-10.5 font-normal tracking-14 whitespace-normal text-mute",
+        className,
+      )}
+    >
+      {children}
+    </TableHead>
+  );
+}
+
+function BodyCell({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <TableCell className={cn("border-t border-line px-2 py-1.5 whitespace-normal", className)}>
+      {children}
+    </TableCell>
   );
 }
 
 function Parts({ form }: { form: QuoteForm }) {
   return (
-    <fieldset className={fieldset}>
-      <legend className={legend}>{text.legend}</legend>
-      <p className={hint}>{text.hint}</p>
+    <QuoteFieldset legend={text.legend} hint={text.hint}>
       <div className="border border-ink bg-white">
-        <table className="w-full text-12.5">
-          <thead>
-            <tr>
-              <th className={th}>{text.columns.name}</th>
-              <th className={th}>{text.columns.material}</th>
-              <th className={th}>{text.columns.quantity}</th>
-              <th className={cx(th, hide)}>{text.columns.finish}</th>
-              <th className={th}>
+        <Table className="text-12.5">
+          <TableHeader>
+            <TableRow className="border-0 hover:bg-transparent">
+              <HeadCell>{text.columns.name}</HeadCell>
+              <HeadCell>{text.columns.material}</HeadCell>
+              <HeadCell>{text.columns.quantity}</HeadCell>
+              <HeadCell className="max-sm:hidden">{text.columns.finish}</HeadCell>
+              <HeadCell>
                 <span className="sr-only">{text.removeLabel}</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
+              </HeadCell>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {form.parts.map((part) => (
-              <tr key={part.id}>
-                <td className={td}>
-                  <input
-                    className={cellControl}
+              <TableRow key={part.id} className="border-0 hover:bg-transparent">
+                <BodyCell>
+                  <QuoteInput
+                    density="cell"
                     type="text"
                     aria-label={text.columns.name}
                     placeholder={text.namePlaceholder}
                     value={part.name}
                     onChange={(event) => form.updatePart(part.id, "name", event.target.value)}
                   />
-                </td>
-                <td className={td}>
-                  <select
-                    className={cellControl}
-                    aria-label={text.columns.material}
+                </BodyCell>
+                <BodyCell>
+                  <QuoteSelect
+                    density="cell"
+                    label={text.columns.material}
+                    options={text.materials}
                     value={part.material}
-                    onChange={(event) => form.updatePart(part.id, "material", event.target.value)}
-                  >
-                    {text.materials.map((material) => (
-                      <option key={material}>{material}</option>
-                    ))}
-                  </select>
-                </td>
-                <td className={`${td} w-22.5`}>
-                  <input
-                    className={cellControl}
+                    onChange={(value) => form.updatePart(part.id, "material", value)}
+                  />
+                </BodyCell>
+                <BodyCell className="w-22.5">
+                  <QuoteInput
+                    density="cell"
                     type="text"
                     inputMode="numeric"
                     aria-label={text.columns.quantity}
@@ -139,42 +157,42 @@ function Parts({ form }: { form: QuoteForm }) {
                     value={part.quantity}
                     onChange={(event) => form.updatePart(part.id, "quantity", event.target.value)}
                   />
-                </td>
-                <td className={cx(td, hide)}>
-                  <select
-                    className={cellControl}
-                    aria-label={text.columns.finish}
+                </BodyCell>
+                <BodyCell className="max-sm:hidden">
+                  <QuoteSelect
+                    density="cell"
+                    label={text.columns.finish}
+                    options={text.finishes}
                     value={part.finish}
-                    onChange={(event) => form.updatePart(part.id, "finish", event.target.value)}
-                  >
-                    {text.finishes.map((finish) => (
-                      <option key={finish}>{finish}</option>
-                    ))}
-                  </select>
-                </td>
-                <td className={`${td} w-10`}>
-                  <button
+                    onChange={(value) => form.updatePart(part.id, "finish", value)}
+                  />
+                </BodyCell>
+                <BodyCell className="w-10">
+                  <Button
                     type="button"
-                    className={`${plainButton} text-mute`}
+                    variant="ghost"
+                    className="h-auto rounded-none px-1.5 py-px text-12.5 font-normal text-mute hover:bg-transparent hover:text-ink"
                     aria-label={text.removeLabel}
+                    disabled={form.parts.length === 1}
                     onClick={() => form.removePart(part.id)}
                   >
                     {text.remove}
-                  </button>
-                </td>
-              </tr>
+                  </Button>
+                </BodyCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
-        <button
+          </TableBody>
+        </Table>
+        <Button
           type="button"
-          className="cursor-pointer p-2.5 text-12 text-blue"
+          variant="ghost"
+          className="h-auto rounded-none p-2.5 text-12 font-normal text-blue hover:bg-transparent hover:text-blue"
           onClick={form.addPart}
         >
           {text.add}
-        </button>
+        </Button>
       </div>
-    </fieldset>
+    </QuoteFieldset>
   );
 }
 
@@ -183,34 +201,34 @@ export function QuoteFields({ form }: { form: QuoteForm }) {
     <div>
       <Drawings form={form} />
       <Parts form={form} />
-      <fieldset className={fieldset}>
-        <legend className={legend}>{quote.due.legend}</legend>
-        <div className={options}>
-          {quote.due.options.map((due) => (
-            <label key={due} className={option}>
-              <input
-                className={hidden}
-                type="radio"
-                name="due"
-                value={due}
-                checked={form.due === due}
-                onChange={() => form.setDue(due)}
-              />
-              {due}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{quote.note.legend}</legend>
-        <textarea
-          className={`${control} min-h-22.5 resize-y`}
+      <QuoteFieldset legend={quote.due.legend}>
+        <RadioGroup
+          name="due"
+          aria-label={quote.due.legend}
+          value={form.due}
+          onValueChange={form.setDue}
+          className="flex flex-wrap gap-2.5"
+        >
+          {quote.due.options.map((due, i) => {
+            const id = `due-${i}`;
+            return (
+              <ChoiceChip key={due} htmlFor={id}>
+                <RadioGroupItem id={id} value={due} className="sr-only" />
+                {due}
+              </ChoiceChip>
+            );
+          })}
+        </RadioGroup>
+      </QuoteFieldset>
+      <QuoteFieldset legend={quote.note.legend}>
+        <Textarea
+          className="min-h-22.5 resize-y rounded-none border-line bg-white px-3 py-2.5 text-13.5 tracking-normal text-ink shadow-none placeholder:text-placeholder focus-visible:border-ink md:text-13.5"
           aria-label={quote.note.legend}
           placeholder={quote.note.placeholder}
           value={form.note}
           onChange={(event) => form.setNote(event.target.value)}
         />
-      </fieldset>
+      </QuoteFieldset>
     </div>
   );
 }

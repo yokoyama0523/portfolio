@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { type Mode, quote } from "../content/quote";
-import { cx } from "../lib/cx";
+import { cn } from "../lib/utils";
 
 const modes: Mode[] = ["quote", "visit"];
 
@@ -16,7 +16,7 @@ export function ModeTabs({ mode }: { mode: Mode }) {
           to={quote.modes[item].path}
           preventScrollReset
           aria-current={item === mode ? "page" : undefined}
-          className={cx(
+          className={cn(
             "flex-1 p-3 text-center text-13 tracking-8",
             item === mode && "bg-ink text-white",
           )}
