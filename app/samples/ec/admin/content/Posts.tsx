@@ -33,7 +33,7 @@ const postColumns = (edit: (post: Post) => void) =>
             {getValue()}
           </Button>
           {row.original.body && (
-            <span className="line-clamp-1 text-xs text-muted-foreground">{row.original.body}</span>
+            <span className="truncate text-xs text-muted-foreground">{row.original.body}</span>
           )}
         </span>
       ),
