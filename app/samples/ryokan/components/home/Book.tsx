@@ -67,7 +67,7 @@ export function Book({ sectionRef }: { sectionRef: Ref<HTMLElement> }) {
               id="book-date"
               type="date"
               name="date"
-              className="h-auto rounded-none border-0 border-b border-fg bg-transparent px-0 py-2 text-13.5 font-light tracking-6 text-fg shadow-none datetime:py-px"
+              className="h-auto rounded-none border-0 border-b border-fg bg-transparent px-0 py-2 text-13.5 font-light tracking-6 text-fg shadow-none datetime:py-px md:text-13.5"
             />
           </BookField>
           <BookField id="book-nights" label={book.fields.nights.label}>

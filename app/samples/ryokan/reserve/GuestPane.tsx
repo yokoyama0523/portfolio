@@ -68,7 +68,7 @@ export function GuestPane({ form }: { form: StayForm }) {
             <Textarea
               id="note"
               name="note"
-              className="min-h-22.5 resize-y rounded-none border-0 border-b border-fg bg-transparent px-0 py-2.5 text-13.5 font-light tracking-6 text-fg shadow-none placeholder:text-placeholder"
+              className="min-h-22.5 resize-y rounded-none border-0 border-b border-fg bg-transparent px-0 py-2.5 text-13.5 font-light tracking-6 text-fg shadow-none placeholder:text-placeholder md:text-13.5"
               placeholder={text.note.placeholder}
               value={fields.values.note}
               onChange={(event) => fields.update("note", event.target.value)}
