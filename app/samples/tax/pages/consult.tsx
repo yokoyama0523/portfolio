@@ -8,11 +8,12 @@ import { TopicPane } from "../consult/TopicPane";
 import { step, steps } from "../consult/ui";
 import { STEP, useConsultForm } from "../consult/useConsultForm";
 import { consult } from "../content/consult";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
 export const meta = () => pageMeta(consult.meta);
 
-export const handle = { root: "text-14 leading-body" };
+export const handle: ChromeHandle = { text: "form" };
 
 const panes = {
   [STEP.topic]: TopicPane,

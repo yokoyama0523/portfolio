@@ -9,11 +9,12 @@ import { Price } from "../components/home/Price";
 import { Services } from "../components/home/Services";
 import { Why } from "../components/home/Why";
 import { home } from "../content/home";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
 export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "palt-tnum text-13 leading-loose" };
+export const handle: ChromeHandle = { text: "home" };
 
 export default function TaxHome() {
   return (
