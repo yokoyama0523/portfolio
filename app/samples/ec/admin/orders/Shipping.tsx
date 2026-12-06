@@ -1,272 +1,225 @@
+import { DownloadIcon, PrinterIcon, TruckIcon } from "lucide-react";
 import { useState } from "react";
-import { Link, useSearchParams } from "react-router";
+import { Navigate } from "react-router";
+import { toast } from "sonner";
+import { Button } from "../../components/ui/button";
+import { Textarea } from "../../components/ui/textarea";
 import { adminPage } from "../../content/admin";
 import { checkoutPage } from "../../content/checkout";
 import { ordersPage } from "../../content/office/orders";
 import { paths } from "../../content/paths";
 import { fromYmd, shortDateWithDay, ymd } from "../../lib/dates";
-import { useShop } from "../../store/ShopContext";
 import { islandOf } from "../../store/shipping";
 import type { Order } from "../../store/types";
-import { useToast } from "../../ui/ToastContext";
-import { DownloadIcon, PrintIcon } from "../Icons";
-import { Badge, download, Lead, Panel, Tabs, useNow } from "../kit";
-import { newestFirst, ordersCsv } from "../stats";
-import {
-  above,
-  card,
-  check,
-  control,
-  empty,
-  mute,
-  primary,
-  row,
-  rowLink,
-  secondary,
-  tableBase,
-  tableWrap,
-  td,
-  th,
-} from "../ui";
+import { CommitInput } from "../common/CommitInput";
+import { CountTabs } from "../common/CountTabs";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { RowLink } from "../common/RowLink";
+import { StatusBadge } from "../common/StatusBadge";
+import type { ScreenProps } from "../screens";
+import { newestFirst } from "../stats";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
 import { Slip } from "./Slip";
-import { awaitingPayment, readyToShip, shipByOf } from "./shipment";
 import { useOrderActions } from "./useOrderActions";
+import { useShipping } from "./useShipping";
 
 const text = ordersPage.shipping;
-const c = text.columns;
+const head = text.columns;
 const none = checkoutPage.delivery.none;
+const [readyTab] = text.tabs;
+const tabPath = (tab: string) => paths.admin("orders", "shipping", tab === readyTab.id ? "" : tab);
 
-const slash = (day: string) => day.replace(/-/g, "/");
+type ColumnArgs = {
+  tab: string;
+  today: string;
+  shipBy: (order: Order) => string;
+  trackingOf: (order: Order) => string;
+  setTracking: (no: string, value: string) => void;
+};
 
-const b2Row = (order: Order, shipBy: string) => [
-  order.no,
-  order.pay === "cod" ? text.slipKind.cod : text.slipKind.other,
-  slash(shipBy),
-  order.delivery.date === none ? "" : slash(order.delivery.date),
-  text.timeCodes[order.delivery.time] ?? "",
-  order.addr.tel,
-  order.addr.zip,
-  `${order.addr.pref}${order.addr.addr1}`,
-  order.addr.addr2,
-  order.addr.name,
-  text.itemName,
-  order.pay === "cod" ? order.total : "",
-];
+const helper = columnsOf<Order>();
+const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: ColumnArgs) =>
+  helper.columns([
+    helper.accessor("no", {
+      header: head.no,
+      cell: ({ getValue }) => (
+        <RowLink to={paths.admin("orders", "detail", getValue())}>{getValue()}</RowLink>
+      ),
+    }),
+    helper.accessor((order) => order.addr.name, {
+      id: "name",
+      header: head.name,
+      cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
+    }),
+    helper.accessor((order) => order.addr.pref, {
+      id: "area",
+      header: head.area,
+      cell: ({ row }) => {
+        const island = islandOf(row.original.addr.zip);
+        return (
+          <span className="grid whitespace-nowrap">
+            {row.original.addr.pref}
+            {island && <span className="text-xs text-muted-foreground">{island}</span>}
+          </span>
+        );
+      },
+    }),
+    helper.accessor((order) => (tab === "today" ? order.shippedAt : shipBy(order)), {
+      id: "shipBy",
+      header: head.shipBy,
+      enableSorting: true,
+      cell: ({ getValue }) => {
+        const day = getValue();
+        return (
+          <span className="flex items-center gap-2 font-en whitespace-nowrap tabular-nums">
+            {shortDateWithDay(fromYmd(day))}
+            {tab === readyTab.id && today && day < today && (
+              <StatusBadge tone="sale">{text.late}</StatusBadge>
+            )}
+            {tab === readyTab.id && day === today && (
+              <StatusBadge tone="info">{text.today}</StatusBadge>
+            )}
+          </span>
+        );
+      },
+    }),
+    helper.accessor((order) => order.delivery.date, {
+      id: "delivery",
+      header: head.delivery,
+      cell: ({ row }) => {
+        const { date, time } = row.original.delivery;
+        return (
+          <span className="grid whitespace-nowrap text-muted-foreground">
+            {date === none ? none : shortDateWithDay(fromYmd(date))}
+            {time !== none && <span>{time}</span>}
+          </span>
+        );
+      },
+    }),
+    helper.accessor((order) => order.items.reduce((sum, item) => sum + item.qty, 0), {
+      id: "items",
+      header: head.items,
+      meta: { align: "end" },
+      cell: ({ getValue }) => <span className="font-en">{text.units(getValue())}</span>,
+    }),
+    helper.accessor("pay", {
+      header: head.pay,
+      cell: ({ getValue }) => (
+        <span className="whitespace-nowrap text-muted-foreground">
+          {adminPage.payShort[getValue()]}
+        </span>
+      ),
+    }),
+    helper.display({
+      id: "tracking",
+      header: head.tracking,
+      cell: ({ row }) =>
+        tab === readyTab.id ? (
+          <CommitInput
+            className="relative z-1 h-8 w-36 font-en"
+            aria-label={`${row.original.no} ${head.tracking}`}
+            placeholder={ordersPage.detail.trackingPlaceholder}
+            value={trackingOf(row.original)}
+            onCommit={(value) => setTracking(row.original.no, value)}
+          />
+        ) : (
+          <span className="font-en text-muted-foreground">{row.original.tracking}</span>
+        ),
+    }),
+  ]);
 
-export function Shipping() {
-  const { orders, settings } = useShop();
+function Board({ tab, today }: { tab: string; today: string }) {
   const actions = useOrderActions();
-  const toast = useToast();
-  const now = useNow();
-  const today = now ? ymd(now) : "";
-  const [params] = useSearchParams();
-  const [tab, setTab] = useState(
-    () => text.tabs.find((item) => item.id === params.get("tab"))?.id ?? text.tabs[0].id,
-  );
-  const [picked, setPicked] = useState<string[]>([]);
+  const { lists, shipBy, exportB2, parseTracking } = useShipping(today);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [paste, setPaste] = useState("");
-  const [slip, setSlip] = useState(false);
-
-  const lists: Record<string, Order[]> = {
-    ready: orders.all.filter(readyToShip),
-    waiting: orders.all.filter(awaitingPayment),
-    today: orders.all.filter((order) => order.shippedAt === today),
-  };
-  const shipBy = (order: Order) => shipByOf(settings, order);
-  const rows = [...(lists[tab] ?? [])].sort(
-    (a, b) => shipBy(a).localeCompare(shipBy(b)) || a.at.localeCompare(b.at),
-  );
-  const allPicked = rows.length > 0 && rows.every((order) => picked.includes(order.no));
-  const target = picked.length ? rows.filter((order) => picked.includes(order.no)) : rows;
+  const [slip, setSlip] = useState<Order[]>([]);
+  const rows = lists[tab] ?? [];
   const trackingOf = (order: Order) => drafts[order.no] ?? order.tracking;
   const shippable = lists.ready.filter((order) => trackingOf(order).trim());
 
-  const toggle = (no: string) =>
-    setPicked((list) => (list.includes(no) ? list.filter((item) => item !== no) : [...list, no]));
+  const columns = shippingColumns({
+    tab,
+    today,
+    shipBy,
+    trackingOf,
+    setTracking: (no, value) => setDrafts((current) => ({ ...current, [no]: value })),
+  });
 
   const shipAll = () => {
     for (const order of shippable) actions.ship(order, trackingOf(order).trim());
-    toast(text.shipped(shippable.length));
+    toast.success(text.shipped(shippable.length));
     setDrafts({});
-    setPicked([]);
   };
 
   const importPaste = () => {
-    const found: Record<string, string> = {};
-    for (const line of paste.split("\n")) {
-      const [no, tracking] = line.split(",").map((cell) => cell.replace(/"/g, "").trim());
-      if (no && tracking && lists.ready.some((order) => order.no === no)) found[no] = tracking;
-    }
+    const found = parseTracking(paste);
     const count = Object.keys(found).length;
+    if (!count) {
+      toast.error(text.importNone);
+      return;
+    }
     setDrafts((current) => ({ ...current, ...found }));
-    toast(count ? text.imported(count) : text.importNone);
-    if (count) setPaste("");
+    setPaste("");
+    toast.success(text.imported(count));
   };
 
   return (
     <>
-      <div className="print:hidden">
-        <Lead>{text.lead}</Lead>
-        <section className={card}>
-          <div className="px-5 pt-3">
-            <Tabs
-              items={text.tabs.map((item) => ({ ...item, count: lists[item.id]?.length ?? 0 }))}
-              value={tab}
-              label={adminPage.orders.tabsLabel}
-              onChange={(id) => {
-                setTab(id);
-                setPicked([]);
-              }}
-            />
-            <div className="flex flex-wrap items-center gap-2 py-3.5">
-              {picked.length > 0 && (
-                <b className="mr-2 text-12 font-medium">{text.selected(picked.length)}</b>
-              )}
-              <button
-                type="button"
-                className={secondary}
-                disabled={!target.length}
-                onClick={() =>
-                  download(
-                    text.csvName,
-                    ordersCsv(
-                      text.csvHead,
-                      target.map((order) => b2Row(order, shipBy(order))),
-                    ),
-                  )
-                }
-              >
-                <DownloadIcon className="size-3.5" />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <CountTabs
+          items={text.tabs.map((item) => ({ ...item, count: lists[item.id]?.length ?? 0 }))}
+          value={tab}
+          label={adminPage.orders.tabsLabel}
+          hrefOf={tabPath}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" disabled={!rows.length} onClick={() => exportB2(rows)}>
+            <DownloadIcon />
+            {text.exportB2}
+          </Button>
+          <Button variant="outline" disabled={!rows.length} onClick={() => setSlip(rows)}>
+            <PrinterIcon />
+            {text.printSlips}
+          </Button>
+          {tab === readyTab.id && (
+            <Button disabled={!shippable.length} onClick={shipAll}>
+              <TruckIcon />
+              {text.ship}
+            </Button>
+          )}
+        </div>
+      </div>
+      <Panel flush>
+        <DataTable
+          key={tab}
+          columns={columns}
+          data={rows}
+          rowId={(order) => order.no}
+          empty={text.empty}
+          selectable={(order) => order.no}
+          bulk={(picked) => (
+            <>
+              <Button variant="outline" size="sm" onClick={() => exportB2(picked)}>
+                <DownloadIcon />
                 {text.exportB2}
-              </button>
-              <button
-                type="button"
-                className={secondary}
-                disabled={!target.length}
-                onClick={() => setSlip(true)}
-              >
-                <PrintIcon className="size-3.5" />
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setSlip(picked)}>
+                <PrinterIcon />
                 {text.printSlips}
-              </button>
-              {tab === "ready" && (
-                <button
-                  type="button"
-                  className={`${primary} ml-auto max-md:ml-0`}
-                  disabled={!shippable.length}
-                  onClick={shipAll}
-                >
-                  {text.ship}
-                </button>
-              )}
-            </div>
-          </div>
-          <div className={tableWrap}>
-            <table className={tableBase}>
-              <thead>
-                <tr>
-                  <th className={`${th} w-10 pr-0`}>
-                    <input
-                      className={check}
-                      type="checkbox"
-                      aria-label={text.selectAll}
-                      checked={allPicked}
-                      onChange={() => setPicked(allPicked ? [] : rows.map((order) => order.no))}
-                    />
-                  </th>
-                  <th className={th}>{c.no}</th>
-                  <th className={th}>{c.name}</th>
-                  <th className={th}>{c.area}</th>
-                  <th className={th}>{c.shipBy}</th>
-                  <th className={th}>{c.delivery}</th>
-                  <th className={th}>{c.items}</th>
-                  <th className={th}>{c.pay}</th>
-                  <th className={th}>{c.tracking}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((order) => {
-                  const day = shipBy(order);
-                  const island = islandOf(order.addr.zip);
-                  const units = order.items.reduce((sum, item) => sum + item.qty, 0);
-                  return (
-                    <tr key={order.no} className={row}>
-                      <td className={`${td} pr-0`}>
-                        <input
-                          className={`${check} ${above}`}
-                          type="checkbox"
-                          aria-label={text.select(order.no)}
-                          checked={picked.includes(order.no)}
-                          onChange={() => toggle(order.no)}
-                        />
-                      </td>
-                      <td className={td}>
-                        <Link
-                          className={rowLink}
-                          to={paths.admin("orders", "detail", `no=${order.no}`)}
-                        >
-                          {order.no}
-                        </Link>
-                      </td>
-                      <td className={`${td} whitespace-nowrap`}>{order.addr.name}</td>
-                      <td className={`${td} whitespace-nowrap`}>
-                        {order.addr.pref}
-                        {island && <span className={`${mute} block`}>{island}</span>}
-                      </td>
-                      <td className={`${td} whitespace-nowrap`}>
-                        <span className="flex items-center gap-2 font-en tabular-nums">
-                          {shortDateWithDay(fromYmd(tab === "today" ? order.shippedAt : day))}
-                          {tab === "ready" && today && day < today && (
-                            <Badge tone="sale">{text.late}</Badge>
-                          )}
-                          {tab === "ready" && day === today && (
-                            <Badge tone="info">{text.today}</Badge>
-                          )}
-                        </span>
-                      </td>
-                      <td className={`${td} whitespace-nowrap text-mute`}>
-                        {order.delivery.date === none
-                          ? none
-                          : shortDateWithDay(fromYmd(order.delivery.date))}
-                        {order.delivery.time !== none && (
-                          <span className="block">{order.delivery.time}</span>
-                        )}
-                      </td>
-                      <td className={`${td} font-en tabular-nums`}>{text.units(units)}</td>
-                      <td className={`${td} whitespace-nowrap text-mute`}>
-                        {adminPage.payShort[order.pay]}
-                      </td>
-                      <td className={td}>
-                        {tab === "ready" ? (
-                          <input
-                            className={`${control} ${above} h-8 w-36 font-en`}
-                            aria-label={`${order.no} ${c.tracking}`}
-                            placeholder={ordersPage.detail.trackingPlaceholder}
-                            value={trackingOf(order)}
-                            onChange={(event) =>
-                              setDrafts((current) => ({
-                                ...current,
-                                [order.no]: event.target.value,
-                              }))
-                            }
-                          />
-                        ) : (
-                          <span className="font-en text-mute">{order.tracking}</span>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-            {rows.length === 0 && <p className={empty}>{text.empty}</p>}
-          </div>
-        </section>
-        {tab === "ready" && (
-          <Panel className="mt-4" title={text.importTitle}>
-            <p className={`${mute} mb-3 leading-relaxed`}>{text.importHint}</p>
-            <textarea
-              className={`${control} h-auto min-h-24 w-full py-2 font-en leading-relaxed`}
+              </Button>
+            </>
+          )}
+        />
+      </Panel>
+      {tab === readyTab.id && (
+        <Panel title={text.importTitle} description={text.importHint}>
+          <div className="grid gap-3">
+            <Textarea
+              className="min-h-24 font-en"
               aria-label={text.importTitle}
               placeholder={newestFirst(lists.ready)
                 .slice(0, 2)
@@ -275,20 +228,31 @@ export function Shipping() {
               value={paste}
               onChange={(event) => setPaste(event.target.value)}
             />
-            <div className="mt-3 flex justify-end">
-              <button
-                type="button"
-                className={secondary}
-                disabled={!paste.trim()}
-                onClick={importPaste}
-              >
-                {text.importButton}
-              </button>
-            </div>
-          </Panel>
-        )}
-      </div>
-      <Slip orders={target} open={slip} onClose={() => setSlip(false)} />
+            <Button
+              variant="outline"
+              className="justify-self-end"
+              disabled={!paste.trim()}
+              onClick={importPaste}
+            >
+              {text.importButton}
+            </Button>
+          </div>
+        </Panel>
+      )}
+      <Slip orders={slip} open={slip.length > 0} onOpenChange={(open) => open || setSlip([])} />
+    </>
+  );
+}
+
+export function Shipping({ title, id }: ScreenProps) {
+  const now = useNow();
+  const tab = id ?? readyTab.id;
+  const known = id !== readyTab.id && text.tabs.some((item) => item.id === tab);
+  if (!known) return <Navigate to={tabPath(readyTab.id)} replace />;
+  return (
+    <>
+      <PageHeader title={title} description={text.lead} />
+      {now && <Board tab={tab} today={ymd(now)} />}
     </>
   );
 }
