@@ -1,56 +1,61 @@
-import { useHours } from "../admin/hours";
 import { hours } from "../content/clinic";
-import { cx } from "../lib/cx";
+import { cn } from "../lib/utils";
+import { useHours } from "../store/hours";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "./ui/table";
 
 type Props = { caption?: string; className?: string; headClassName?: string };
 
 export function HoursTable({ caption, className = "text-14", headClassName }: Props) {
   const { rows } = useHours();
   return (
-    <table
-      className={cx("w-full border-collapse text-center leading-relaxed tabular-nums", className)}
-    >
-      {caption && (
-        <caption className="mb-2.5 text-left font-min text-16 font-semibold leading-normal tracking-14 normal-nums">
-          {caption}
-        </caption>
-      )}
-      <thead>
-        <tr>
-          <td className="p-px" />
-          {hours.days.map((day) => (
-            <th key={day} scope="col" className={cx("pb-2.5 font-medium", headClassName)}>
-              {day}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((row) => (
-          <tr key={row.part} className="border-t border-line last:border-b">
-            <th scope="row" className="py-3.5 pr-2 text-left font-normal whitespace-nowrap">
-              {row.time}
-            </th>
-            {row.marks.map((mark, i) => (
-              <td key={hours.days[i]} className={cx("p-px", mark === "closed" && "text-ink-2")}>
-                <span aria-hidden="true">{hours.symbols[mark]}</span>
-                <span className="sr-only">{hours.labels[mark]}</span>
-              </td>
+    <div className="border-b border-line">
+      <Table className={cn("text-center leading-relaxed tabular-nums", className)}>
+        {caption && (
+          <TableCaption className="mt-0 mb-2.5 caption-top text-left font-min text-16 leading-normal font-semibold tracking-14 text-ink normal-nums">
+            {caption}
+          </TableCaption>
+        )}
+        <TableHeader>
+          <TableRow className="border-line hover:bg-transparent">
+            <TableCell className="p-px" />
+            {hours.days.map((day) => (
+              <TableHead
+                key={day}
+                scope="col"
+                className={cn("h-auto px-0 pb-2.5 text-center text-ink", headClassName)}
+              >
+                {day}
+              </TableHead>
             ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
-}
-
-export function HoursNotes() {
-  const { notes } = useHours();
-  return (
-    <ul className="mt-3.5 text-13 leading-body text-ink-2">
-      {notes.map((note) => (
-        <li key={note}>{note}</li>
-      ))}
-    </ul>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.part} className="border-line hover:bg-transparent">
+              <TableHead scope="row" className="h-auto px-0 py-3.5 pr-2 font-normal text-ink">
+                {row.time}
+              </TableHead>
+              {row.marks.map((mark, i) => (
+                <TableCell
+                  key={hours.days[i]}
+                  className={cn("p-px", mark === "closed" && "text-ink-2")}
+                >
+                  <span aria-hidden="true">{hours.symbols[mark]}</span>
+                  <span className="sr-only">{hours.labels[mark]}</span>
+                </TableCell>
+              ))}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
   );
 }

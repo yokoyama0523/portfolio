@@ -4,7 +4,9 @@ import { header } from "../content/chrome";
 import { clinic } from "../content/clinic";
 import { Logo } from "./Logo";
 import { NavLinks } from "./NavLinks";
-import { btn, telNote, telNumber } from "./ui";
+import { PillButton } from "./PillButton";
+import { PlainButton } from "./PlainButton";
+import { TelLink } from "./TelLink";
 
 const bar =
   "max-lg:block max-lg:h-hair max-lg:w-4.5 max-lg:bg-ink max-lg:transition-transform max-lg:duration-250";
@@ -27,8 +29,7 @@ export function Header({ onHome }: { onHome: boolean }) {
       className="group relative z-40 flex items-center justify-between gap-6 px-10 pt-5.5 pb-5 max-lg:px-5 max-lg:py-3.5"
     >
       <Logo className="max-lg:group-data-open:relative max-lg:group-data-open:z-2" />
-      <button
-        type="button"
+      <PlainButton
         className="hidden max-lg:relative max-lg:z-2 max-lg:grid max-lg:size-12 max-lg:cursor-pointer max-lg:place-content-center max-lg:gap-1.75 max-lg:rounded-circle max-lg:border max-lg:border-line max-lg:bg-paper"
         aria-expanded={open}
         aria-controls="dental-nav"
@@ -41,7 +42,7 @@ export function Header({ onHome }: { onHome: boolean }) {
         <span
           className={`${bar} max-lg:group-data-open:-translate-y-bar-shift max-lg:group-data-open:-rotate-45`}
         />
-      </button>
+      </PlainButton>
       <nav
         id="dental-nav"
         className="flex items-center gap-8 max-lg:fixed max-lg:inset-0 max-lg:z-1 max-lg:hidden max-lg:flex-col max-lg:items-stretch max-lg:gap-7 max-lg:overflow-y-auto max-lg:bg-paper max-lg:px-7 max-lg:pt-24 max-lg:pb-10 max-lg:group-data-open:flex"
@@ -54,14 +55,11 @@ export function Header({ onHome }: { onHome: boolean }) {
           linkClassName="underline-offset-8 hover:underline hover:decoration-1 max-lg:block max-lg:border-b max-lg:border-line max-lg:py-4"
         />
         <div className="hidden max-lg:block xl:block">
-          <small className={telNote}>{header.telLabel}</small>
-          <a className={`${telNumber} text-20 max-lg:text-26`} href={clinic.telHref}>
-            {clinic.tel}
-          </a>
+          <TelLink label={header.telLabel} className="text-20 max-lg:text-26" />
         </div>
-        <Link className={`${btn()} max-lg:min-h-14`} to={clinic.paths.reserve}>
-          {header.reserve}
-        </Link>
+        <PillButton asChild className="max-lg:min-h-14">
+          <Link to={clinic.paths.reserve}>{header.reserve}</Link>
+        </PillButton>
       </nav>
     </header>
   );

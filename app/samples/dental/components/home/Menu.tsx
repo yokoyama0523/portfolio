@@ -3,22 +3,24 @@ import { clinic } from "../../content/clinic";
 import { home } from "../../content/home";
 import { treatments } from "../../content/treatments";
 import { Lines } from "../Lines";
+import { PillButton } from "../PillButton";
+import { Prose } from "../Prose";
+import { Section } from "../Section";
+import { SectionHead } from "../SectionHead";
+import { SectionTitle } from "../SectionTitle";
 import { Sentences } from "../Sentences";
-import { btn, prose, secHead, secTitle, section } from "../ui";
 
 const text = home.menu;
 
 export function Menu() {
   return (
-    <section className={section} id={text.id} aria-labelledby="menu-title">
-      <div className={secHead}>
-        <h2 id="menu-title" className={secTitle}>
-          {text.title}
-        </h2>
-        <p className={prose}>
+    <Section id={text.id} aria-labelledby="menu-title">
+      <SectionHead>
+        <SectionTitle id="menu-title">{text.title}</SectionTitle>
+        <Prose>
           <Lines lines={text.lead} />
-        </p>
-      </div>
+        </Prose>
+      </SectionHead>
       <ul className="grid grid-cols-3 border-t border-l border-line max-md:grid-cols-2 max-xs:grid-cols-1">
         {treatments.map((item) => (
           <li key={item.id} className="border-r border-b border-line">
@@ -37,10 +39,10 @@ export function Menu() {
         ))}
       </ul>
       <p className="mt-9">
-        <Link className={btn({ line: true })} to={clinic.paths.treatment}>
-          {text.more}
-        </Link>
+        <PillButton asChild tone="line">
+          <Link to={clinic.paths.treatment}>{text.more}</Link>
+        </PillButton>
       </p>
-    </section>
+    </Section>
   );
 }

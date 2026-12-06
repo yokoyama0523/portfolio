@@ -1,23 +1,24 @@
 import { home } from "../../content/home";
 import { Img } from "../Img";
 import { Lines } from "../Lines";
+import { Prose } from "../Prose";
+import { Section } from "../Section";
+import { SectionHead } from "../SectionHead";
+import { SectionTitle } from "../SectionTitle";
 import { Sentences } from "../Sentences";
-import { prose, secHead, secTitle, section } from "../ui";
 
 const text = home.first;
 const stepTitle = "font-min text-18 font-semibold leading-relaxed tracking-12";
 
 export function First() {
   return (
-    <section className={section} id={text.id} aria-labelledby="first-title">
-      <div className={secHead}>
-        <h2 id="first-title" className={secTitle}>
-          {text.title}
-        </h2>
-        <p className={prose}>
+    <Section id={text.id} aria-labelledby="first-title">
+      <SectionHead>
+        <SectionTitle id="first-title">{text.title}</SectionTitle>
+        <Prose>
           <Lines lines={text.lead} />
-        </p>
-      </div>
+        </Prose>
+      </SectionHead>
       <ol className="grid grid-cols-4 gap-x-8 gap-y-0 max-lg:grid-cols-2 max-lg:gap-y-10 max-xs:grid-cols-1">
         {text.steps.map((step, i) => (
           <li key={step.title} className="border-t border-ink pt-5.5">
@@ -52,6 +53,6 @@ export function First() {
           </ul>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

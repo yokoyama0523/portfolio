@@ -1,13 +1,13 @@
 import { Link } from "react-router";
 import { header } from "../content/chrome";
 import { clinic } from "../content/clinic";
-import { cx } from "../lib/cx";
-import { WindowMark } from "./Icons";
+import { cn } from "../lib/utils";
+import { WindowMark } from "./WindowMark";
 
 export function Logo({ className }: { className?: string }) {
   return (
     <Link
-      className={cx("inline-flex items-center gap-3", className)}
+      className={cn("inline-flex items-center gap-3", className)}
       to={clinic.paths.home}
       aria-label={header.homeLabel}
     >
