@@ -5,9 +5,9 @@ import { Hero } from "../components/home/Hero";
 import { Hour } from "../components/home/Hour";
 import { Rooms } from "../components/home/Rooms";
 import { darkTones, home, type Tone } from "../content/home";
-import { cx } from "../lib/cx";
 import { pageMeta } from "../lib/meta";
 import { useActiveSection } from "../lib/useActiveSection";
+import { cn } from "../lib/utils";
 
 export const meta = () => pageMeta(home.meta);
 
@@ -45,7 +45,7 @@ export default function RyokanHome() {
   );
   return (
     <div
-      className={cx(
+      className={cn(
         "bg-tone text-fg transition-page duration-1400 motion-reduce:transition-none",
         tones[active.tone],
         darkTones.includes(active.tone) && "night",

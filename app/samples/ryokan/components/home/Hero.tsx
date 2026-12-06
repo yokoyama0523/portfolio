@@ -1,5 +1,4 @@
 import { home } from "../../content/home";
-import { cover } from "../../ui";
 import { Img } from "../Img";
 import { Lines } from "../Lines";
 
@@ -12,7 +11,7 @@ export function Hero() {
       aria-label={hero.label}
     >
       <Img
-        className={`${cover} animate-zoom motion-reduce:animate-none`}
+        className="size-full animate-zoom object-cover motion-reduce:animate-none"
         image={hero.image}
         alt={hero.alt}
         priority

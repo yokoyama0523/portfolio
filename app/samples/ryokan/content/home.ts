@@ -144,7 +144,7 @@ export const home = {
     title: "ご予約",
     fields: {
       date: "到着日",
-      nights: { label: "泊数", options: [1, 2, 3], suffix: "泊" },
+      nights: { label: "泊数", options: ["1", "2", "3"], suffix: "泊" },
       adults: { label: "大人の人数", options: ["2", "1", "3", "4"] },
     },
     submit: "空きを確かめる",

@@ -1,7 +1,6 @@
 import type { Ref } from "react";
 import type { home } from "../../content/home";
-import { cx } from "../../lib/cx";
-import { cover, reveal } from "../../ui";
+import { cn } from "../../lib/utils";
 import { Img } from "../Img";
 import { Lines } from "../Lines";
 import { Reveal } from "../Reveal";
@@ -22,19 +21,21 @@ export function Hour({ hour, flip, sectionRef }: Props) {
       id={hour.id}
     >
       <Reveal
-        className={cx(
-          reveal,
+        className={cn(
           "aspect-4/5 max-h-pic overflow-hidden max-lg:aspect-4/3 max-lg:max-h-none",
           flip && "order-2 max-lg:order-0",
         )}
       >
         <Img
-          className={cx(cover, "focus" in hour && hour.focus && framing[hour.focus])}
+          className={cn(
+            "size-full object-cover",
+            "focus" in hour && hour.focus && framing[hour.focus],
+          )}
           image={hour.image}
           alt={hour.alt}
         />
       </Reveal>
-      <Reveal className={`${reveal} max-w-text`}>
+      <Reveal className="max-w-text">
         <div className="mb-4 font-min text-12 tracking-30 text-fg-2">{hour.when}</div>
         <h2 className="mb-5.5 font-min text-hour leading-relaxed font-normal tracking-14">
           <Lines lines={hour.title} />
@@ -61,7 +62,7 @@ export function Hour({ hour, flip, sectionRef }: Props) {
           <div className="mt-5.5 grid grid-cols-two gap-3">
             {hour.photos.map((photo) => (
               <div key={photo.src} className="aspect-square overflow-hidden">
-                <Img className={cover} image={photo} />
+                <Img className="size-full object-cover" image={photo} />
               </div>
             ))}
           </div>

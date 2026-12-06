@@ -1,4 +1,4 @@
-import { cx } from "../../lib/cx";
+import { cn } from "../../lib/utils";
 
 export type ClockFace = { time: string; label: string } | null;
 
@@ -6,7 +6,7 @@ export function Clock({ face, fallback }: { face: ClockFace; fallback: NonNullab
   const shown = face ?? fallback;
   return (
     <div
-      className={cx(
+      className={cn(
         "fixed bottom-11 left-gut z-20 font-min leading-none text-white mix-blend-difference transition-opacity duration-600 max-lg:right-5 max-lg:bottom-5 max-lg:left-auto",
         !face && "opacity-0",
       )}
