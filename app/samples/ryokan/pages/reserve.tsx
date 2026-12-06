@@ -8,7 +8,6 @@ import { GuestPane } from "../reserve/GuestPane";
 import { Header } from "../reserve/Header";
 import { RoomPane } from "../reserve/RoomPane";
 import { StayPane } from "../reserve/StayPane";
-import { step, steps } from "../reserve/ui";
 import { STEP, useStayForm } from "../reserve/useStayForm";
 
 export const meta = () => pageMeta(reserve.meta);
@@ -32,13 +31,7 @@ export default function RyokanReserve() {
       <main className="mx-auto max-w-main px-gut pt-12 pb-30">
         <h1 className="mb-2 font-min text-h1 font-normal tracking-24">{reserve.title}</h1>
         <p className="mb-8.5 text-fg-2">{reserve.lead}</p>
-        <StepIndicator
-          labels={reserve.steps}
-          step={form.step}
-          format={reserve.stepLabel}
-          className={steps}
-          itemClassName={step}
-        />
+        <StepIndicator labels={reserve.steps} step={form.step} format={reserve.stepLabel} />
         <form noValidate onSubmit={form.submit}>
           <Pane form={form} />
         </form>

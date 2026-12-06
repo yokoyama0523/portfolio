@@ -3,7 +3,7 @@ import { inn } from "../content/inn";
 import { reserve } from "../content/reserve";
 import { jpDate } from "../lib/dates";
 import { isoToDate } from "./availability";
-import { ghost } from "./ui";
+import { ReserveButton } from "./ReserveButton";
 import type { StayForm } from "./useStayForm";
 
 const text = reserve.done;
@@ -34,9 +34,9 @@ export function DonePane({ form }: { form: StayForm }) {
         </div>
       ))}
       <p className="mt-7 mb-p">
-        <Link className={ghost} to={inn.paths.home}>
-          {text.back}
-        </Link>
+        <ReserveButton asChild tone="ghost">
+          <Link to={inn.paths.home}>{text.back}</Link>
+        </ReserveButton>
       </p>
     </section>
   );
