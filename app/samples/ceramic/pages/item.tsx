@@ -24,8 +24,6 @@ import { pageMeta } from "../lib/meta";
 import { cn } from "../lib/utils";
 import type { Route } from "./+types/item";
 
-export const handle = { root: "leading-prose" };
-
 export const meta = ({ params }: Route.MetaArgs) =>
   isItemId(params.id)
     ? pageMeta({

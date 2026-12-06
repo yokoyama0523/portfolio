@@ -5,21 +5,22 @@ import "@fontsource/zen-old-mincho/400.css";
 import "@fontsource/zen-old-mincho/500.css";
 import { Outlet, useMatches } from "react-router";
 import { CartProvider } from "./cart/CartContext";
-import { cx } from "./lib/cx";
 import "./app.css";
 import { CartToaster } from "./components/CartToaster";
 import { Credit } from "./components/Credit";
+import { pageLeading } from "./lib/chrome";
+import { cn } from "./lib/utils";
 
-type Handle = { root?: string };
+const leading = { prose: "leading-prose", loose: "leading-loose" };
 
 export default function CeramicLayout() {
-  const page = useMatches().at(-1)?.handle as Handle | undefined;
+  const page = pageLeading(useMatches());
   return (
     <CartProvider>
       <div
-        className={cx(
+        className={cn(
           "bg-clay font-got text-13 font-light tracking-6 text-sumi antialiased",
-          page?.root ?? "leading-prose",
+          leading[page],
         )}
       >
         <Outlet />

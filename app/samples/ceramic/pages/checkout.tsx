@@ -8,11 +8,12 @@ import { STEP, useCheckout } from "../checkout/useCheckout";
 import { StepIndicator } from "../components/form/StepIndicator";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
 export const meta = () => pageMeta(checkout.meta);
 
-export const handle = { root: "leading-loose" };
+export const handle: ChromeHandle = { leading: "loose" };
 
 const panes = {
   [STEP.delivery]: DeliveryPane,
