@@ -7,10 +7,10 @@ const text = shell.demoSwitch;
 export function DemoSwitch() {
   const { pathname } = useLocation();
   const trim = (path: string) => path.replace(/\/$/, "");
-  const admin = trim(pathname).startsWith(trim(paths.admin()));
+  if (trim(pathname).startsWith(trim(paths.admin()))) return null;
   const items = [
-    { to: paths.home, label: text.store, active: !admin },
-    { to: paths.admin(), label: text.admin, active: admin },
+    { to: paths.home, label: text.store, active: true },
+    { to: paths.admin(), label: text.admin, active: false },
   ];
   return (
     <nav

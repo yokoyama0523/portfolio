@@ -259,6 +259,7 @@
   --grid-template-columns-hit: 32px minmax(0, 1fr) auto;
   --grid-template-columns-kpi: repeat(auto-fit, minmax(170px, 1fr));
   --grid-template-columns-tiles: repeat(auto-fill, minmax(260px, 1fr));
+  --grid-template-rows-sheet: auto minmax(0, 1fr) auto;
 
   --grid-auto-columns-rail: calc((100% - 48px) / 4);
   --grid-auto-columns-rail-md: 64%;
@@ -380,6 +381,15 @@
 
 @custom-variant bad (&[aria-invalid="true"]);
 @custom-variant current (&[aria-current]);
+@custom-variant state-open (&[data-state="open"]);
+@custom-variant state-on (&[data-state="on"]);
+@custom-variant print-covered {
+  @media print {
+    body:has([data-print-sheet]) & {
+      @slot;
+    }
+  }
+}
 @custom-variant input-checked (&:has(input:checked));
 @custom-variant input-focus (&:has(input:focus-visible));
 @custom-variant scroll-driven (@supports (animation-timeline: view()));
@@ -546,7 +556,8 @@
     cursor: pointer;
   }
 
-  [data-slot] {
+  [data-slot],
+  [data-slot="sidebar-wrapper"] * {
     @apply border-border outline-ring/50;
   }
 

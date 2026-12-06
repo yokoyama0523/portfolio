@@ -1,13 +1,16 @@
+import { ArrowLeftIcon } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link } from "react-router";
 import { wideImage } from "../assets";
 import { Img } from "../components/Img";
+import { Button } from "../components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/ui/card";
+import { Field, FieldError, FieldGroup, FieldLabel } from "../components/ui/field";
+import { Input } from "../components/ui/input";
 import { adminPage } from "../content/admin";
 import { shop } from "../content/catalog";
 import { paths } from "../content/paths";
 import { useShop } from "../store/ShopContext";
-import { BackIcon } from "./Icons";
-import { control, eyebrow, mute, primary, quiet } from "./ui";
 
 const text = adminPage.login;
 
@@ -25,52 +28,60 @@ export function AdminLogin() {
     setMessage(text.wrong);
   };
   return (
-    <div className="grid min-h-screen grid-cols-login max-md:grid-cols-one">
-      <div className="relative overflow-hidden bg-ink max-md:hidden">
+    <div className="grid min-h-svh grid-cols-login bg-muted max-md:grid-cols-one">
+      <div className="relative overflow-hidden bg-primary max-md:hidden">
         <Img className="absolute inset-0 size-full object-cover" image={wideImage(text.image)} />
         <div className="absolute inset-0 bg-linear-to-t from-veil to-veil-soft" />
-        <p className="absolute bottom-10 left-10 -mr-logo font-display text-28 leading-none font-medium tracking-20 text-w opsz-28">
+        <p className="absolute bottom-10 left-10 font-display text-28 leading-none font-medium tracking-20 text-primary-foreground">
           {shop.name}
         </p>
       </div>
-      <div className="grid place-items-center bg-w px-6 py-12">
-        <form className="grid w-login gap-5" noValidate onSubmit={submit}>
-          <div className="grid gap-2">
-            <p className={eyebrow}>{adminPage.brand}</p>
-            <h1 className="text-18 font-normal tracking-4">{text.title}</h1>
-            <p className={`${mute} leading-cozy`}>{text.lead}</p>
-          </div>
-          <label className="grid gap-1.5">
-            <span className={mute}>{text.id}</span>
-            <input
-              className={`${control} h-11`}
-              type="text"
-              autoComplete="username"
-              value={id}
-              onChange={(event) => setId(event.target.value)}
-            />
-          </label>
-          <label className="grid gap-1.5">
-            <span className={mute}>{text.password}</span>
-            <input
-              className={`${control} h-11`}
-              type="password"
-              autoComplete="current-password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
-          <p className="min-h-4 text-12 text-sale" role="alert">
-            {message}
-          </p>
-          <button type="submit" className={`${primary} h-11 w-full`}>
-            {text.submit}
-          </button>
-          <Link className={`${quiet} justify-self-center`} to={paths.home}>
-            <BackIcon className="size-3" />
-            {text.back}
-          </Link>
-        </form>
+      <div className="grid place-items-center px-6 py-12">
+        <div className="grid w-login gap-4">
+          <Card className="shadow-xs">
+            <CardHeader>
+              <CardDescription>{adminPage.brand}</CardDescription>
+              <CardTitle className="text-lg">{text.title}</CardTitle>
+              <CardDescription>{text.lead}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form noValidate onSubmit={submit}>
+                <FieldGroup className="gap-4">
+                  <Field>
+                    <FieldLabel htmlFor="admin-id">{text.id}</FieldLabel>
+                    <Input
+                      id="admin-id"
+                      autoComplete="username"
+                      value={id}
+                      onChange={(event) => setId(event.target.value)}
+                    />
+                  </Field>
+                  <Field data-invalid={message ? true : undefined}>
+                    <FieldLabel htmlFor="admin-password">{text.password}</FieldLabel>
+                    <Input
+                      id="admin-password"
+                      type="password"
+                      autoComplete="current-password"
+                      aria-invalid={message ? true : undefined}
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                    <FieldError>{message}</FieldError>
+                  </Field>
+                  <Button type="submit" className="w-full">
+                    {text.submit}
+                  </Button>
+                </FieldGroup>
+              </form>
+            </CardContent>
+          </Card>
+          <Button variant="link" asChild className="justify-self-center text-muted-foreground">
+            <Link to={paths.home}>
+              <ArrowLeftIcon />
+              {text.back}
+            </Link>
+          </Button>
+        </div>
       </div>
     </div>
   );

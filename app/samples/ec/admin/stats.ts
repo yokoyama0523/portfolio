@@ -108,3 +108,10 @@ export const compactYen = (value: number) =>
   value >= 10_000 ? `¥${Math.round(value / 10_000).toLocaleString("ja-JP")}万` : `¥${value}`;
 
 export const initialOf = (name: string) => name.trim().charAt(0);
+
+export const toNumber = (value: string) => Number(value.replace(/\D/g, "")) || 0;
+
+export const ratio = (value: number, total: number) =>
+  total ? `${((value / total) * 100).toFixed(1)}%` : "0%";
+
+export const dayLabel = (day: string) => `${Number(day.slice(5, 7))}/${Number(day.slice(8, 10))}`;

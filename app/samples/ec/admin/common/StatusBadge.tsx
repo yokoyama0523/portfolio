@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { Badge } from "../components/ui/badge";
-import { statusKey } from "../content/orderStatus";
-import { cn } from "../lib/utils";
+import { Badge } from "../../components/ui/badge";
+import { cn } from "../../lib/utils";
 
 const tones = {
   neutral: "bg-secondary text-secondary-foreground",
@@ -14,16 +13,6 @@ const tones = {
 
 export type Tone = keyof typeof tones;
 
-const orderTones: Record<string, Tone> = {
-  received: "warn",
-  preparing: "info",
-  shipped: "ok",
-  done: "neutral",
-  cancelled: "sale",
-};
-
-export const orderTone = (status: string): Tone => orderTones[statusKey(status)] ?? "neutral";
-
 type Props = { tone?: Tone; dot?: boolean; children: ReactNode; className?: string };
 
 export function StatusBadge({ tone = "neutral", dot = false, children, className }: Props) {
@@ -35,13 +24,5 @@ export function StatusBadge({ tone = "neutral", dot = false, children, className
       {dot && <span aria-hidden="true" className="size-1.5 rounded-full bg-current" />}
       {children}
     </Badge>
-  );
-}
-
-export function OrderStatusBadge({ status }: { status: string }) {
-  return (
-    <StatusBadge tone={orderTone(status)} dot>
-      {status}
-    </StatusBadge>
   );
 }
