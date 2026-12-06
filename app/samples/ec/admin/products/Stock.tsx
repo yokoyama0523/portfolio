@@ -1,198 +1,154 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router";
-import { image } from "../../assets";
-import { Img } from "../../components/Img";
-import { StatusPill } from "../../components/StatusPill";
+import { toast } from "sonner";
 import { adminPage } from "../../content/admin";
-import { categories, products } from "../../content/catalog";
+import { categories } from "../../content/catalog";
 import { categoryName } from "../../store/filter";
 import { priceOf, yen } from "../../store/pricing";
-import { useShop } from "../../store/ShopContext";
-import { SearchIcon } from "../../ui/Icons";
-import { useToast } from "../../ui/ToastContext";
-import { CommitInput } from "../CommitInput";
-import {
-  card,
-  control,
-  empty,
-  mute,
-  row,
-  selectControl,
-  smallControl,
-  tab,
-  tabCount,
-  tableBase,
-  tableWrap,
-  tabs,
-  td,
-  tdRight,
-  th,
-  thRight,
-  thumb,
-  toolbar,
-} from "../ui";
+import { CommitInput } from "../common/CommitInput";
+import { CountTabs } from "../common/CountTabs";
+import { FilterSelect } from "../common/FilterSelect";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { SearchInput } from "../common/SearchInput";
+import { StatusBadge, type Tone } from "../common/StatusBadge";
+import { Thumb } from "../common/Thumb";
+import { Toolbar } from "../common/Toolbar";
+import type { ScreenProps } from "../screens";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useQueryState } from "../useQueryState";
+import { isLow, type StockLevel, type StockRow, stockFilters, useStockRows } from "./useStockRows";
 
 const text = adminPage.stock;
-const low = adminPage.lowStock;
+const head = text.columns;
+const [allTab] = text.tabs;
+const tones: Record<StockLevel, Tone> = { ok: "ok", low: "warn", partial: "sale", out: "sale" };
 
-type Level = "ok" | "low" | "partial" | "out";
+type SetStock = (id: string, color: string, size: string, count: number) => void;
 
-const levelOf = (left: number[]): Level =>
-  left.every((n) => n === 0)
-    ? "out"
-    : left.some((n) => n === 0)
-      ? "partial"
-      : left.some((n) => n <= low)
-        ? "low"
-        : "ok";
+const helper = columnsOf<StockRow>();
+const stockColumns = (setStock: SetStock) =>
+  helper.columns([
+    helper.accessor((item) => item.product.name, {
+      id: "product",
+      header: head.product,
+      enableSorting: true,
+      cell: ({ row }) => {
+        const { product, variant } = row.original;
+        return (
+          <span className="flex items-center gap-3">
+            <Thumb id={product.id} color={variant.color} className="w-10" />
+            <span className="grid gap-0.5">
+              <span className="font-medium">{product.name}</span>
+              <span className="text-xs text-muted-foreground">
+                {variant.color}　{categoryName(product.category)}
+              </span>
+            </span>
+          </span>
+        );
+      },
+    }),
+    helper.accessor((item) => priceOf(item.product), {
+      id: "price",
+      header: head.price,
+      enableSorting: true,
+      meta: { align: "end" },
+      cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
+    }),
+    helper.display({
+      id: "sizes",
+      header: head.sizes,
+      cell: ({ row }) => {
+        const { product, variant, left } = row.original;
+        return (
+          <span className="flex flex-wrap gap-2">
+            {product.sizes.map((size, i) => (
+              <span key={size} className="grid justify-items-center gap-1">
+                <span className="font-en text-xs text-muted-foreground" aria-hidden="true">
+                  {size}
+                </span>
+                <CommitInput
+                  className="h-8 w-16 text-center font-en tabular-nums aria-invalid:border-destructive data-low:border-received-edge"
+                  type="number"
+                  min={0}
+                  value={left[i]}
+                  aria-invalid={left[i] === 0 || undefined}
+                  data-low={isLow(left[i]) || undefined}
+                  aria-label={text.stockLabel(product.name, size)}
+                  onCommit={(value) => {
+                    setStock(product.id, variant.color, size, Math.max(0, Number(value) || 0));
+                    toast.success(text.saved);
+                  }}
+                />
+              </span>
+            ))}
+          </span>
+        );
+      },
+    }),
+    helper.accessor("total", {
+      header: head.total,
+      enableSorting: true,
+      meta: { align: "end" },
+      cell: ({ getValue }) => <span className="font-en">{getValue()}</span>,
+    }),
+    helper.accessor("level", {
+      header: head.status,
+      cell: ({ getValue }) => (
+        <StatusBadge tone={tones[getValue()]}>{text.status[getValue()]}</StatusBadge>
+      ),
+    }),
+  ]);
 
-const tones: Record<Level, "shipped" | "received" | "cancelled"> = {
-  ok: "shipped",
-  low: "received",
-  partial: "cancelled",
-  out: "cancelled",
-};
-
-export function Stock() {
-  const { stock, admin } = useShop();
-  const toast = useToast();
-  const [params] = useSearchParams();
-  const [filter, setFilter] = useState(() => params.get("stock") ?? "all");
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState("");
-  const keyword = query.toLowerCase();
-
-  const variants = products
-    .filter(
-      (product) =>
-        (!category || product.category === category) &&
-        (!keyword || product.name.toLowerCase().includes(keyword)),
-    )
-    .flatMap((product) =>
-      product.variants.map((variant) => {
-        const left = product.sizes.map((size) => stock(product.id, variant.color, size));
-        return { product, variant, left, level: levelOf(left) };
-      }),
-    );
-  const matches = (id: string, item: (typeof variants)[number]) =>
-    id === "all" ||
-    (id === "low" && item.left.some((n) => n > 0 && n <= low)) ||
-    (id === "out" && item.left.some((n) => n === 0));
-  const rows = variants.filter((item) => matches(filter, item));
-  const skuCount = rows.reduce((sum, item) => sum + item.left.length, 0);
+export function Stock({ title }: ScreenProps) {
+  const [filter, setFilter] = useQueryState("stock");
+  const [category, setCategory] = useQueryState("category");
+  const [query, setQuery] = useQueryState("q");
+  const { rows, setStock } = useStockRows(category, query);
+  const active = filter in stockFilters ? filter : allTab.id;
+  const shown = rows.filter((item) => stockFilters[active](item.left));
+  const productCount = new Set(shown.map((item) => item.product.id)).size;
+  const skuCount = shown.reduce((sum, item) => sum + item.left.length, 0);
 
   return (
-    <section className={card}>
-      <div className="px-5 pt-3">
-        <div className={tabs} role="tablist" aria-label={text.tabsLabel}>
-          {text.tabs.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              role="tab"
-              aria-selected={item.id === filter}
-              className={tab}
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
-              <span className={tabCount}>
-                {variants.filter((variant) => matches(item.id, variant)).length}
-              </span>
-            </button>
-          ))}
+    <>
+      <PageHeader title={title} description={text.hint} />
+      <Panel flush>
+        <div className="px-4 pt-3">
+          <CountTabs
+            items={text.tabs.map((item) => ({
+              ...item,
+              count: rows.filter((row) => stockFilters[item.id](row.left)).length,
+            }))}
+            value={active}
+            label={text.tabsLabel}
+            onChange={(id) => setFilter(id === allTab.id ? "" : id)}
+          />
         </div>
-        <div className={toolbar}>
-          <label className="relative flex-1 max-md:basis-full">
-            <SearchIcon className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-mute" />
-            <input
-              className={`${control} w-full pl-8.5`}
-              type="search"
-              placeholder={text.search}
-              aria-label={text.search}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <select
-            className={selectControl}
-            aria-label={text.allCategories}
+        <Toolbar>
+          <SearchInput
+            value={query}
+            onChange={setQuery}
+            label={text.search}
+            className="flex-1 max-md:basis-full"
+          />
+          <FilterSelect
             value={category}
-            onChange={(event) => setCategory(event.target.value)}
-          >
-            <option value="">{text.allCategories}</option>
-            {categories.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name}
-              </option>
-            ))}
-          </select>
-          <span className={`${mute} ml-auto font-en tabular-nums max-md:ml-0`}>
-            {text.count(new Set(rows.map((item) => item.product.id)).size, skuCount)}
+            onChange={setCategory}
+            label={text.allCategories}
+            allLabel={text.allCategories}
+            options={categories.map((item) => ({ value: item.id, label: item.name }))}
+          />
+          <span className="ml-auto font-en text-sm text-muted-foreground tabular-nums max-md:ml-0">
+            {text.count(productCount, skuCount)}
           </span>
-        </div>
-      </div>
-      <div className={tableWrap}>
-        <table className={tableBase}>
-          <thead>
-            <tr>
-              <th className={th}>{text.columns.product}</th>
-              <th className={thRight}>{text.columns.price}</th>
-              <th className={th}>{text.columns.sizes}</th>
-              <th className={thRight}>{text.columns.total}</th>
-              <th className={th}>{text.columns.status}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ product, variant, left, level }) => (
-              <tr key={`${product.id}|${variant.color}`} className={row}>
-                <td className={td}>
-                  <span className="flex items-center gap-3.5">
-                    <Img className={`w-10 ${thumb}`} image={image(variant.images[0])} />
-                    <span className="grid gap-1">
-                      <span className="font-en text-12.5 tracking-2">{product.name}</span>
-                      <span className={mute}>
-                        {variant.color}
-                        <span className="mx-1.5 text-line">|</span>
-                        {categoryName(product.category)}
-                      </span>
-                    </span>
-                  </span>
-                </td>
-                <td className={tdRight}>{yen(priceOf(product))}</td>
-                <td className={td}>
-                  <span className="flex flex-wrap gap-2">
-                    {product.sizes.map((size, i) => (
-                      <span key={size} className="grid justify-items-center gap-1">
-                        <span className="font-en text-10 text-mute" aria-hidden="true">
-                          {size}
-                        </span>
-                        <CommitInput
-                          key={left[i]}
-                          className={`${smallControl} ${left[i] === 0 ? "border-sale text-sale" : left[i] <= low ? "border-received-edge" : ""}`}
-                          type="number"
-                          min={0}
-                          defaultValue={left[i]}
-                          aria-label={text.stockLabel(product.name, size)}
-                          onCommit={(value) => {
-                            admin.setStock(product.id, variant.color, size, Number(value));
-                            toast(text.saved);
-                          }}
-                        />
-                      </span>
-                    ))}
-                  </span>
-                </td>
-                <td className={tdRight}>{left.reduce((sum, n) => sum + n, 0)}</td>
-                <td className={td}>
-                  <StatusPill status="" tone={tones[level]} label={text.status[level]} />
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && <p className={empty}>{text.empty}</p>}
-      </div>
-      <p className={`${mute} border-t border-line px-5 py-3`}>{text.hint}</p>
-    </section>
+        </Toolbar>
+        <DataTable
+          columns={stockColumns(setStock)}
+          data={shown}
+          rowId={(item) => item.id}
+          empty={text.empty}
+        />
+      </Panel>
+    </>
   );
 }

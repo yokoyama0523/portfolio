@@ -121,6 +121,7 @@ export const productsPage = {
     seoTitle: "ページタイトル",
     seoDescription: "説明文",
     seoPreview: "検索結果の見え方",
+    seoPath: (id: string) => `asagi.example › item › ${id}`,
     view: "ストアで見る",
     save: "保存する",
     create: "登録する",

@@ -1,178 +1,146 @@
-import { Fragment, useState } from "react";
+import { SendIcon } from "lucide-react";
 import { Link } from "react-router";
-import { image } from "../../assets";
-import { Img } from "../../components/Img";
+import { toast } from "sonner";
+import { Button } from "../../components/ui/button";
+import { Popover, PopoverContent, PopoverTrigger } from "../../components/ui/popover";
 import { productsPage } from "../../content/office/products";
 import { paths } from "../../content/paths";
-import { useOffice } from "../../store/office/OfficeContext";
 import { productById } from "../../store/pricing";
 import { useShop } from "../../store/ShopContext";
-import { useToast } from "../../ui/ToastContext";
-import { Badge, Lead, Panel } from "../kit";
+import type { User } from "../../store/types";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { StatusBadge } from "../common/StatusBadge";
+import { Thumb } from "../common/Thumb";
+import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
-import {
-  empty,
-  mute,
-  primary,
-  quiet,
-  tableBase,
-  tableWrap,
-  td,
-  tdRight,
-  th,
-  thRight,
-  thumb,
-} from "../ui";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { type RestockGroup, useRestock } from "./useRestock";
 
 const text = productsPage.restock;
-const c = text.columns;
+const head = text.columns;
 
-export function Restock() {
-  const office = useOffice();
-  const { stock, users } = useShop();
-  const toast = useToast();
-  const [open, setOpen] = useState<string | null>(null);
-  const requests = office.data?.restock ?? [];
-  const byKey = new Map<string, typeof requests>();
-  for (const item of requests) {
-    const key = `${item.productId}|${item.color}|${item.size}`;
-    byKey.set(key, [...(byKey.get(key) ?? []), item]);
-  }
-  const groups = [...byKey.values()]
-    .map((list) => ({
-      key: `${list[0].productId}|${list[0].color}|${list[0].size}`,
-      first: list[0],
-      list,
-      waiting: list.filter((item) => !item.notifiedAt),
-      left: stock(list[0].productId, list[0].color, list[0].size),
-      last:
-        list
-          .map((item) => item.at)
-          .sort()
-          .at(-1) ?? "",
-    }))
-    .sort((a, b) => b.waiting.length - a.waiting.length);
+function Requesters({ group, users }: { group: RestockGroup; users: Record<string, User> }) {
+  return (
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button variant="ghost" size="sm" className="font-en tabular-nums">
+          {text.people(group.waiting)}
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent align="end" className="grid gap-2">
+        <p className="text-xs font-medium text-muted-foreground">{text.requesters}</p>
+        <ul className="grid gap-1.5 text-sm">
+          {group.list.map((item) => (
+            <li key={item.id} className="flex justify-between gap-3">
+              <Link
+                className="underline-offset-4 hover:underline"
+                to={paths.admin("customers", "detail", item.email)}
+              >
+                {users[item.email]?.name ?? item.email}
+              </Link>
+              <span className="font-en text-xs text-muted-foreground">{dateStamp(item.at)}</span>
+            </li>
+          ))}
+        </ul>
+      </PopoverContent>
+    </Popover>
+  );
+}
 
-  const notify = (key: string, count: number) => {
-    const at = new Date().toISOString();
-    office.update("restock", (list) =>
-      list.map((item) =>
-        `${item.productId}|${item.color}|${item.size}` === key && !item.notifiedAt
-          ? { ...item, notifiedAt: at }
-          : item,
+const helper = columnsOf<RestockGroup>();
+const restockColumns = (users: Record<string, User>, notify: (group: RestockGroup) => void) =>
+  helper.columns([
+    helper.accessor((group) => productById[group.first.productId]?.name ?? group.first.productId, {
+      id: "product",
+      header: head.product,
+      enableSorting: true,
+      cell: ({ row, getValue }) => (
+        <span className="flex items-center gap-3">
+          <Thumb id={row.original.first.productId} color={row.original.first.color} />
+          <Link
+            className="font-medium whitespace-nowrap underline-offset-4 hover:underline"
+            to={paths.admin("products", "edit", row.original.first.productId)}
+          >
+            {getValue()}
+          </Link>
+        </span>
       ),
-    );
-    toast(text.notified(count));
-  };
+    }),
+    helper.display({
+      id: "option",
+      header: head.option,
+      cell: ({ row }) => (
+        <span className="whitespace-nowrap">
+          {row.original.first.color}　{row.original.first.size}
+        </span>
+      ),
+    }),
+    helper.accessor("waiting", {
+      header: head.requests,
+      enableSorting: true,
+      sortDescFirst: true,
+      meta: { align: "end" },
+      cell: ({ row }) => <Requesters group={row.original} users={users} />,
+    }),
+    helper.accessor("left", {
+      header: head.stock,
+      enableSorting: true,
+      meta: { align: "end" },
+      cell: ({ getValue }) =>
+        getValue() === 0 ? (
+          <StatusBadge tone="sale">0</StatusBadge>
+        ) : (
+          <span className="font-en">{getValue()}</span>
+        ),
+    }),
+    helper.accessor("last", {
+      header: head.last,
+      enableSorting: true,
+      sortDescFirst: true,
+      cell: ({ getValue }) => (
+        <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
+          {dateStamp(getValue())}
+        </span>
+      ),
+    }),
+    helper.display({
+      id: "action",
+      header: () => <span className="sr-only">{text.notify}</span>,
+      meta: { align: "end" },
+      cell: ({ row }) => {
+        const group = row.original;
+        if (group.waiting === 0) return <StatusBadge tone="ok">{text.sent}</StatusBadge>;
+        if (group.left === 0)
+          return <span className="text-xs text-muted-foreground">{text.waitStock}</span>;
+        return (
+          <Button size="sm" onClick={() => notify(group)}>
+            <SendIcon />
+            {text.notify}
+          </Button>
+        );
+      },
+    }),
+  ]);
 
+export function Restock({ title }: ScreenProps) {
+  const { users } = useShop();
+  const { groups, notify } = useRestock();
+  const send = (group: RestockGroup) => {
+    notify(group.key);
+    toast.success(text.notified(group.waiting));
+  };
   return (
     <>
-      <Lead>{text.lead}</Lead>
+      <PageHeader title={title} description={text.lead} />
       <Panel flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={th}>{c.product}</th>
-                <th className={th}>{c.option}</th>
-                <th className={thRight}>{c.requests}</th>
-                <th className={thRight}>{c.stock}</th>
-                <th className={th}>{c.last}</th>
-                <th className={th}>
-                  <span className="sr-only">{text.notify}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {groups.map((group) => {
-                const product = productById[group.first.productId];
-                const variant =
-                  product?.variants.find((v) => v.color === group.first.color) ??
-                  product?.variants[0];
-                return (
-                  <Fragment key={group.key}>
-                    <tr>
-                      <td className={td}>
-                        <span className="flex items-center gap-3">
-                          {variant && (
-                            <Img className={`w-8 ${thumb}`} image={image(variant.images[0])} />
-                          )}
-                          <Link
-                            className="font-en whitespace-nowrap underline-offset-4 hover:underline"
-                            to={paths.admin("products", "edit", `id=${group.first.productId}`)}
-                          >
-                            {product?.name ?? group.first.productId}
-                          </Link>
-                        </span>
-                      </td>
-                      <td className={`${td} whitespace-nowrap`}>
-                        {group.first.color}　{group.first.size}
-                      </td>
-                      <td className={tdRight}>
-                        <button
-                          type="button"
-                          className={`${quiet} ml-auto`}
-                          aria-expanded={open === group.key}
-                          onClick={() => setOpen(open === group.key ? null : group.key)}
-                        >
-                          {text.people(group.waiting.length)}
-                        </button>
-                      </td>
-                      <td className={tdRight}>
-                        {group.left === 0 ? <Badge tone="sale">0</Badge> : group.left}
-                      </td>
-                      <td className={`${td} font-en whitespace-nowrap text-mute tabular-nums`}>
-                        {dateStamp(group.last)}
-                      </td>
-                      <td className={`${td} text-right whitespace-nowrap`}>
-                        {group.waiting.length === 0 ? (
-                          <Badge tone="ok">{text.sent}</Badge>
-                        ) : group.left > 0 ? (
-                          <button
-                            type="button"
-                            className={`${primary} h-8 px-3`}
-                            onClick={() => notify(group.key, group.waiting.length)}
-                          >
-                            {text.notify}
-                          </button>
-                        ) : (
-                          <span className={mute}>{text.waitStock}</span>
-                        )}
-                      </td>
-                    </tr>
-                    {open === group.key && (
-                      <tr>
-                        <td className={`${td} bg-admin-head`} colSpan={6}>
-                          <p className={`${mute} mb-2`}>{text.requesters}</p>
-                          <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-12.5">
-                            {group.list.map((item) => (
-                              <li key={item.id}>
-                                <Link
-                                  className="underline-offset-4 hover:underline"
-                                  to={paths.admin(
-                                    "customers",
-                                    "detail",
-                                    `email=${encodeURIComponent(item.email)}`,
-                                  )}
-                                >
-                                  {users[item.email]?.name ?? item.email}
-                                </Link>
-                                <span className={`${mute} ml-1.5 font-en`}>
-                                  {dateStamp(item.at)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                        </td>
-                      </tr>
-                    )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-          {groups.length === 0 && <p className={empty}>{text.empty}</p>}
-        </div>
+        <DataTable
+          columns={restockColumns(users, send)}
+          data={groups}
+          rowId={(group) => group.key}
+          empty={text.empty}
+        />
       </Panel>
     </>
   );

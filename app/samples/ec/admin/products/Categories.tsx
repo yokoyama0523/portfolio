@@ -1,134 +1,132 @@
-import { useState } from "react";
+import { ArrowDownIcon, ArrowUpIcon, PlusIcon } from "lucide-react";
+import { useId, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Switch } from "../../components/ui/switch";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
 import { productsPage } from "../../content/office/products";
-import { useOffice } from "../../store/office/OfficeContext";
-import type { CategorySetting } from "../../store/office/types";
-import { useToast } from "../../ui/ToastContext";
-import { BackIcon, PlusIcon } from "../Icons";
-import { Field, Lead, Panel, SaveBar, Toggle, useDraft } from "../kit";
-import { control, mute, secondary, tableBase, tableWrap, td, tdRight, th, thRight } from "../ui";
+import { FormRow } from "../common/FormRow";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { SaveBar } from "../common/SaveBar";
+import type { ScreenProps } from "../screens";
+import { useCategories } from "./useCategories";
 
 const text = productsPage.categories;
-const c = text.columns;
-const move =
-  "grid size-7 place-items-center rounded-tab border border-line bg-w text-mute transition-colors hover:border-mute hover:text-ink disabled:opacity-30";
+const head = text.columns;
 
-const swap = (list: CategorySetting[], from: number, to: number) => {
-  const next = [...list];
-  [next[from], next[to]] = [next[to], next[from]];
-  return next;
-};
-
-export function Categories() {
-  const office = useOffice();
-  const toast = useToast();
-  const source = office.data?.categories ?? [];
-  const { draft, setDraft, dirty, reset } = useDraft(source);
+function AddCategory({ onAdd }: { onAdd: (name: string, ja: string) => void }) {
+  const formId = useId();
   const [name, setName] = useState("");
   const [ja, setJa] = useState("");
-  const counts: Record<string, number> = {};
-  for (const meta of Object.values(office.data?.products ?? {}))
-    counts[meta.category] = (counts[meta.category] ?? 0) + 1;
+  const ready = name.trim() !== "" && ja.trim() !== "";
+  return (
+    <Panel title={text.add} description={text.addNote}>
+      <form
+        className="flex flex-wrap items-end gap-3"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (!ready) return;
+          onAdd(name, ja);
+          setName("");
+          setJa("");
+          toast.success(text.added);
+        }}
+      >
+        <FormRow id={`${formId}-name`} label={text.newName} className="flex-1 basis-48">
+          <Input
+            id={`${formId}-name`}
+            className="font-en"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+          />
+        </FormRow>
+        <FormRow id={`${formId}-ja`} label={text.newJa} className="flex-1 basis-48">
+          <Input id={`${formId}-ja`} value={ja} onChange={(event) => setJa(event.target.value)} />
+        </FormRow>
+        <Button type="submit" variant="outline" disabled={!ready}>
+          <PlusIcon />
+          {text.add}
+        </Button>
+      </form>
+    </Panel>
+  );
+}
 
+export function Categories({ title }: ScreenProps) {
+  const categories = useCategories();
+  const last = categories.list.length - 1;
   return (
     <>
-      <Lead>{text.lead}</Lead>
+      <PageHeader title={title} description={text.lead} />
       <Panel flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={`${th} w-24`}>{c.order}</th>
-                <th className={th}>{c.name}</th>
-                <th className={th}>{c.ja}</th>
-                <th className={thRight}>{c.products}</th>
-                <th className={th}>{c.visible}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {draft.map((item, index) => (
-                <tr key={item.id}>
-                  <td className={td}>
-                    <span className="flex gap-1">
-                      <button
-                        type="button"
-                        className={move}
-                        aria-label={text.up(item.ja)}
-                        disabled={index === 0}
-                        onClick={() => setDraft(swap(draft, index, index - 1))}
-                      >
-                        <BackIcon className="size-3.5 rotate-90" />
-                      </button>
-                      <button
-                        type="button"
-                        className={move}
-                        aria-label={text.down(item.ja)}
-                        disabled={index === draft.length - 1}
-                        onClick={() => setDraft(swap(draft, index, index + 1))}
-                      >
-                        <BackIcon className="size-3.5 -rotate-90" />
-                      </button>
-                    </span>
-                  </td>
-                  <td className={`${td} font-en`}>{item.name}</td>
-                  <td className={td}>{item.ja}</td>
-                  <td className={tdRight}>{text.count(counts[item.id] ?? 0)}</td>
-                  <td className={td}>
-                    <Toggle
-                      checked={item.visible}
-                      label={<span className="sr-only">{text.visible(item.ja)}</span>}
-                      onChange={(visible) =>
-                        setDraft(
-                          draft.map((entry) =>
-                            entry.id === item.id ? { ...entry, visible } : entry,
-                          ),
-                        )
-                      }
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Table>
+          <TableHeader className="bg-muted/50">
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="w-24 px-4">{head.order}</TableHead>
+              <TableHead className="px-4">{head.name}</TableHead>
+              <TableHead className="px-4">{head.ja}</TableHead>
+              <TableHead className="px-4 text-right">{head.products}</TableHead>
+              <TableHead className="px-4">{head.visible}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {categories.list.map((item, index) => (
+              <TableRow key={item.id}>
+                <TableCell className="px-4">
+                  <span className="flex gap-1">
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={text.up(item.ja)}
+                      disabled={index === 0}
+                      onClick={() => categories.move(index, index - 1)}
+                    >
+                      <ArrowUpIcon />
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label={text.down(item.ja)}
+                      disabled={index === last}
+                      onClick={() => categories.move(index, index + 1)}
+                    >
+                      <ArrowDownIcon />
+                    </Button>
+                  </span>
+                </TableCell>
+                <TableCell className="px-4 font-en">{item.name}</TableCell>
+                <TableCell className="px-4">{item.ja}</TableCell>
+                <TableCell className="px-4 text-right tabular-nums">
+                  {text.count(categories.counts[item.id] ?? 0)}
+                </TableCell>
+                <TableCell className="px-4">
+                  <Switch
+                    checked={item.visible}
+                    aria-label={text.visible(item.ja)}
+                    onCheckedChange={(visible) => categories.setVisible(item.id, visible)}
+                  />
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       </Panel>
-      <Panel className="mt-4" title={text.add}>
-        <form
-          className="flex flex-wrap items-end gap-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (!name.trim() || !ja.trim()) return;
-            const id = name
-              .trim()
-              .toLowerCase()
-              .replace(/[^a-z0-9]+/g, "-");
-            setDraft([...draft, { id, name: name.trim(), ja: ja.trim(), visible: false }]);
-            setName("");
-            setJa("");
-          }}
-        >
-          <Field label={text.newName} className="flex-1 basis-48">
-            <input
-              className={`${control} font-en`}
-              value={name}
-              onChange={(event) => setName(event.target.value)}
-            />
-          </Field>
-          <Field label={text.newJa} className="flex-1 basis-48">
-            <input className={control} value={ja} onChange={(event) => setJa(event.target.value)} />
-          </Field>
-          <button type="submit" className={secondary} disabled={!name.trim() || !ja.trim()}>
-            <PlusIcon className="size-3.5" />
-            {text.add}
-          </button>
-        </form>
-        <p className={`${mute} mt-3`}>{text.addNote}</p>
-      </Panel>
+      <AddCategory onAdd={categories.add} />
       <SaveBar
-        dirty={dirty}
-        onDiscard={reset}
+        dirty={categories.dirty}
+        onDiscard={categories.reset}
         onSave={() => {
-          office.update("categories", () => draft);
-          toast(text.saved);
+          categories.save();
+          toast.success(text.saved);
         }}
       />
     </>
