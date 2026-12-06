@@ -6,7 +6,7 @@ export function ReserveInput({ className, ...props }: ComponentProps<typeof Inpu
   return (
     <Input
       className={cn(
-        "h-auto rounded-none border-0 border-b border-ink bg-transparent px-0 py-2.5 text-13.5 font-light text-ink shadow-none placeholder:text-placeholder",
+        "h-auto rounded-none border-0 border-b border-ink bg-transparent px-0 py-2.5 text-13.5 font-light text-ink shadow-none placeholder:text-placeholder md:text-13.5",
         className,
       )}
       {...props}
