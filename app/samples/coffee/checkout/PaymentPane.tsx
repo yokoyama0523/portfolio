@@ -1,80 +1,75 @@
-import { TextField } from "../components/form/TextField";
 import { checkout } from "../content/checkout";
-import {
-  field as fieldClasses,
-  fieldset,
-  ghostButton,
-  grid,
-  hint,
-  legend,
-  nav,
-  option,
-  options,
-  primary,
-  radio,
-  wide,
-} from "./ui";
+import { CheckoutField } from "./CheckoutField";
+import { CheckoutFieldset } from "./CheckoutFieldset";
+import { CheckoutInput } from "./CheckoutInput";
+import { OptionCards } from "./OptionCards";
+import { StepNav } from "./StepNav";
 import { type Checkout, STEP } from "./useCheckout";
 
 const text = checkout.payment;
 
+const methods = text.methods.map((method) => ({
+  value: method.value,
+  title: method.value,
+  note: method.note,
+}));
+
+const cardInputs = [
+  { id: "cno", wide: true },
+  { id: "exp", wide: false },
+  { id: "cvc", wide: false },
+] as const;
+
 export function PaymentPane({ form }: { form: Checkout }) {
   const { card } = form;
-  const field = (id: "cno" | "exp" | "cvc", className?: string) => (
-    <TextField
-      id={id}
-      {...text[id]}
-      className={className}
-      classes={fieldClasses}
-      required={checkout.required}
-      invalid={card.isInvalid(id)}
-      inputRef={card.register(id)}
-      value={card.values[id]}
-      onChange={(value) => card.update(id, value)}
-    />
-  );
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <div className={options}>
-          {text.methods.map((method) => (
-            <label key={method.value} className={option}>
-              <input
-                className={radio}
-                type="radio"
-                name="pay"
-                value={method.value}
-                checked={form.method === method.value}
-                onChange={() => form.setMethod(method.value)}
-              />
-              <span>
-                <b className="block font-medium">{method.value}</b>
-                <small className="text-11.5 text-fg-2">{method.note}</small>
-              </span>
-              <span />
-            </label>
-          ))}
-        </div>
+      <CheckoutFieldset legend={text.legend}>
+        <OptionCards
+          name="pay"
+          label={text.legend}
+          options={methods}
+          value={form.method}
+          onChange={form.setMethod}
+        />
         {form.paysByCard && (
           <div className="mt-3">
-            <div className={grid}>
-              {field("cno", wide)}
-              {field("exp")}
-              {field("cvc")}
+            <div className="grid grid-cols-two gap-x-4.5 gap-y-3.5 max-sm:grid-cols-one">
+              {cardInputs.map(({ id, wide }) => {
+                const invalid = card.isInvalid(id);
+                return (
+                  <CheckoutField
+                    key={id}
+                    id={id}
+                    label={text[id].label}
+                    required={checkout.required}
+                    error={text[id].error}
+                    invalid={invalid}
+                    className={wide ? "col-span-full" : undefined}
+                  >
+                    <CheckoutInput
+                      ref={card.register(id)}
+                      id={id}
+                      name={id}
+                      required
+                      aria-invalid={invalid}
+                      aria-describedby={invalid ? `${id}-error` : undefined}
+                      placeholder={text[id].placeholder}
+                      value={card.values[id]}
+                      onChange={(event) => card.update(id, event.target.value)}
+                    />
+                  </CheckoutField>
+                );
+              })}
             </div>
-            <p className={`${hint} mt-2`}>{text.cardHint}</p>
+            <p className="mt-2 mb-2.5 text-12 text-fg-2">{text.cardHint}</p>
           </div>
         )}
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.delivery)}>
-          {checkout.back}
-        </button>
-        <button type="button" className={primary} onClick={form.leavePayment}>
-          {text.next}
-        </button>
-      </div>
+      </CheckoutFieldset>
+      <StepNav
+        back={{ label: checkout.back, onClick: () => form.go(STEP.delivery) }}
+        next={{ label: text.next, onClick: form.leavePayment }}
+      />
     </section>
   );
 }

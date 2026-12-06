@@ -4,7 +4,6 @@ import { DeliveryPane } from "../checkout/DeliveryPane";
 import { DonePane } from "../checkout/DonePane";
 import { PaymentPane } from "../checkout/PaymentPane";
 import { Side } from "../checkout/Side";
-import { step, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
 import { StepIndicator } from "../components/form/StepIndicator";
 import { checkout } from "../content/checkout";
@@ -38,13 +37,7 @@ export default function CoffeeCheckout() {
         <div>
           <h1 className="mb-1.5 font-en text-36 leading-snug font-medium">{mode.title}</h1>
           <p className="mb-6.5 text-fg-2">{mode.lead}</p>
-          <StepIndicator
-            labels={checkout.steps}
-            step={form.step}
-            format={checkout.stepLabel}
-            className={steps}
-            itemClassName={step}
-          />
+          <StepIndicator labels={checkout.steps} step={form.step} format={checkout.stepLabel} />
           <form noValidate onSubmit={form.submit}>
             <Pane form={form} />
           </form>

@@ -38,6 +38,7 @@ export const checkout = {
     pref: {
       label: "都道府県",
       placeholder: "選んでください",
+      error: "都道府県を選んでください",
       options: ["北海道", "東京都", "神奈川県", "長野県", "愛知県", "大阪府", "福岡県", "その他"],
     },
     addr: {
@@ -86,6 +87,7 @@ export const checkout = {
   confirm: {
     legend: "この内容で注文します",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     labels: {
       items: "商品",
       address: "お届け先",
@@ -107,6 +109,8 @@ export const checkout = {
     free: "無料",
     fee: "手数料",
     total: "合計",
+    decrease: "減らす",
+    increase: "増やす",
   },
   done: {
     title: "Thank you.",

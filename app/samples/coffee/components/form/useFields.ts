@@ -5,7 +5,7 @@ type Validators<V> = Partial<Record<keyof V, (value: string) => boolean>>;
 export function useFields<V extends Record<string, string>>(initial: V, validators: Validators<V>) {
   const [values, setValues] = useState(initial);
   const [invalid, setInvalid] = useState<(keyof V)[]>([]);
-  const refs = useRef<Partial<Record<keyof V, HTMLInputElement | null>>>({});
+  const refs = useRef<Partial<Record<keyof V, HTMLElement | null>>>({});
   const required = Object.keys(validators) as (keyof V)[];
 
   const update = (field: keyof V, value: string) => {
@@ -25,7 +25,7 @@ export function useFields<V extends Record<string, string>>(initial: V, validato
     return bad.length === 0;
   };
 
-  const register = (field: keyof V) => (element: HTMLInputElement | null) => {
+  const register = (field: keyof V) => (element: HTMLElement | null) => {
     refs.current[field] = element;
   };
 
