@@ -21,4 +21,5 @@ export default defineConfig({
   resolve: {
     alias: { "~": fileURLToPath(new URL("./app", import.meta.url)) },
   },
+  ssr: { noExternal: ["cn"] },
 });
