@@ -1,19 +1,19 @@
 import { home } from "../../content/home";
-import { cx } from "../../lib/cx";
+import { cn } from "../../lib/utils";
 import { Head } from "./Head";
-import { section } from "./ui";
+import { Section } from "./Section";
 
 const { perf } = home;
 
 export function Perf() {
   return (
-    <section className={`${section} bg-forest text-paper`} id={perf.id}>
+    <Section id={perf.id} dark>
       <Head title={perf.title} text={perf.text} dark />
       <div className="grid grid-cols-four max-lg:grid-cols-two max-md:grid-cols-one">
         {perf.items.map((item, i) => (
           <div
             key={item.label}
-            className={cx(
+            className={cn(
               "border-t border-paper-line py-7 pr-7",
               i > 0 && "border-l pl-7 max-md:border-l-0 max-md:pl-0",
               i === 2 && "max-lg:border-l-0 max-lg:pl-0",
@@ -28,6 +28,6 @@ export function Perf() {
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }

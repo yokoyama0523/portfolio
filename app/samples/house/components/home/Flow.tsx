@@ -1,7 +1,7 @@
 import { home } from "../../content/home";
-import { cx } from "../../lib/cx";
+import { cn } from "../../lib/utils";
 import { Head } from "./Head";
-import { section } from "./ui";
+import { Section } from "./Section";
 
 const { flow } = home;
 const months = Array.from({ length: flow.months }, (_, i) => String(i + 1));
@@ -10,7 +10,7 @@ const chart = "grid grid-cols-chart max-md:grid-cols-chart-md";
 
 export function Flow() {
   return (
-    <section className={section} id={flow.id}>
+    <Section id={flow.id}>
       <Head title={flow.title} text={flow.text} />
       <div className="mt-2">
         <div className={`${chart} border-b border-sumi pb-1.5 text-11 text-mute`}>
@@ -28,7 +28,7 @@ export function Flow() {
               <small className="block text-11 leading-snug text-mute">{phase.span}</small>
             </span>
             <span
-              className={cx(
+              className={cn(
                 "h-2.5",
                 phase.accent ? "bg-wood" : "bg-sumi",
                 `col-start-${phase.from + NAME_COLUMN} col-end-${phase.to + NAME_COLUMN}`,
@@ -45,6 +45,6 @@ export function Flow() {
           </div>
         ))}
       </div>
-    </section>
+    </Section>
   );
 }
