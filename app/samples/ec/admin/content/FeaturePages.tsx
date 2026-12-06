@@ -1,209 +1,99 @@
+import { PlusIcon } from "lucide-react";
 import { useState } from "react";
+import { Button } from "../../components/ui/button";
 import { cmsPage } from "../../content/office/cms";
-import { ymd } from "../../lib/dates";
-import { useOffice } from "../../store/office/OfficeContext";
-import type { FeaturePage, PublishStatus } from "../../store/office/types";
-import { useToast } from "../../ui/ToastContext";
-import { PlusIcon } from "../Icons";
-import { Badge, Dialog, Field, Lead, Panel } from "../kit";
-import {
-  control,
-  empty,
-  mute,
-  primary,
-  quiet,
-  row,
-  rowLink,
-  secondary,
-  selectControl,
-  tableBase,
-  tableWrap,
-  td,
-  th,
-} from "../ui";
-import { publishStatuses, publishTone } from "./Posts";
+import type { FeaturePage } from "../../store/office/types";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { StatusBadge } from "../common/StatusBadge";
+import type { ScreenProps } from "../screens";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { PageDialog } from "./PageDialog";
+import { publishTone } from "./publish";
+import { blankPage, useFeaturePages } from "./useFeaturePages";
 
 const text = cmsPage.pages;
-const editor = cmsPage.editor;
-const c = text.columns;
+const head = text.columns;
 
-function PageEditor({ page, onClose }: { page: FeaturePage | null; onClose: () => void }) {
-  const office = useOffice();
-  const toast = useToast();
-  const [draft, setDraft] = useState<FeaturePage>(
-    () =>
-      page ?? {
-        id: `G-${Date.now().toString(36)}`,
-        title: "",
-        slug: "",
-        status: "draft",
-        updated: ymd(new Date()),
-        description: "",
-        body: "",
-      },
-  );
-  const [missing, setMissing] = useState(false);
-  const set = <K extends keyof FeaturePage>(key: K, value: FeaturePage[K]) =>
-    setDraft((current) => ({ ...current, [key]: value }));
-  const title = page ? editor.editPage : editor.newPage;
-  const save = () => {
-    if (!draft.title.trim()) return setMissing(true);
-    const next = { ...draft, title: draft.title.trim(), updated: ymd(new Date()) };
-    office.update("pages", (list) =>
-      page ? list.map((item) => (item.id === page.id ? next : item)) : [next, ...list],
-    );
-    toast(editor.saved);
-    onClose();
-  };
-  return (
-    <Dialog open title={title} onClose={onClose} wide>
-      <form
-        className="grid gap-4 px-6 py-6"
-        onSubmit={(event) => {
-          event.preventDefault();
-          save();
-        }}
-      >
-        <h2 className="text-15 font-medium">{title}</h2>
-        <Field
-          label={editor.title}
-          error={missing && !draft.title.trim() ? editor.needTitle : undefined}
-        >
-          <input
-            className={control}
-            value={draft.title}
-            aria-invalid={missing && !draft.title.trim() ? true : undefined}
-            onChange={(event) => {
-              setMissing(false);
-              set("title", event.target.value);
-            }}
-          />
-        </Field>
-        <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-          <Field label={editor.slug} hint={`${editor.slugHint}　${text.url(draft.slug || "…")}`}>
-            <input
-              className={`${control} font-en`}
-              value={draft.slug}
-              onChange={(event) =>
-                set("slug", event.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))
-              }
-            />
-          </Field>
-          <Field label={editor.status} hint={editor.statusNote[draft.status]}>
-            <select
-              className={selectControl}
-              value={draft.status}
-              onChange={(event) => set("status", event.target.value as PublishStatus)}
-            >
-              {publishStatuses.map((status) => (
-                <option key={status} value={status}>
-                  {cmsPage.status[status]}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-        <Field label={editor.description}>
-          <input
-            className={control}
-            value={draft.description}
-            onChange={(event) => set("description", event.target.value)}
-          />
-        </Field>
-        <Field label={editor.body}>
-          <textarea
-            className={`${control} h-auto min-h-48 py-2 leading-relaxed`}
-            value={draft.body}
-            onChange={(event) => set("body", event.target.value)}
-          />
-        </Field>
-        <div className="flex flex-wrap items-center gap-2">
-          {page && (
-            <button
-              type="button"
-              className={`${quiet} text-sale hover:text-sale`}
-              onClick={() => {
-                if (!window.confirm(editor.removeConfirm)) return;
-                office.update("pages", (list) => list.filter((item) => item.id !== page.id));
-                toast(editor.removed);
-                onClose();
-              }}
-            >
-              {editor.remove}
-            </button>
+type Editing = { page: FeaturePage; isNew: boolean } | null;
+
+const helper = columnsOf<FeaturePage>();
+const pageColumns = (edit: (page: FeaturePage) => void) =>
+  helper.columns([
+    helper.accessor("title", {
+      header: head.title,
+      cell: ({ row, getValue }) => (
+        <span className="grid max-w-lead gap-0.5">
+          <Button
+            variant="link"
+            className="h-auto justify-start p-0 text-left whitespace-normal text-foreground after:absolute after:inset-0"
+            onClick={() => edit(row.original)}
+          >
+            {getValue()}
+          </Button>
+          {row.original.description && (
+            <span className="text-xs text-muted-foreground">{row.original.description}</span>
           )}
-          <span className="flex-1" />
-          <button type="button" className={secondary} onClick={onClose}>
-            {editor.cancel}
-          </button>
-          <button type="submit" className={primary}>
-            {editor.save}
-          </button>
-        </div>
-      </form>
-    </Dialog>
-  );
-}
+        </span>
+      ),
+    }),
+    helper.accessor("slug", {
+      header: head.slug,
+      cell: ({ getValue }) => (
+        <span className="font-en whitespace-nowrap text-muted-foreground">
+          {text.url(getValue())}
+        </span>
+      ),
+    }),
+    helper.accessor("updated", {
+      header: head.updated,
+      enableSorting: true,
+      sortDescFirst: true,
+      cell: ({ getValue }) => (
+        <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
+          {getValue().replace(/-/g, "/")}
+        </span>
+      ),
+    }),
+    helper.accessor("status", {
+      header: head.status,
+      cell: ({ getValue }) => (
+        <StatusBadge tone={publishTone[getValue()]}>{cmsPage.status[getValue()]}</StatusBadge>
+      ),
+    }),
+  ]);
 
-export function FeaturePages() {
-  const office = useOffice();
-  const [editing, setEditing] = useState<{ page: FeaturePage | null } | null>(null);
-  const pages = [...(office.data?.pages ?? [])].sort((a, b) => b.updated.localeCompare(a.updated));
+export function FeaturePages({ title }: ScreenProps) {
+  const pages = useFeaturePages();
+  const [editing, setEditing] = useState<Editing>(null);
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <Lead>{text.lead}</Lead>
-        <button type="button" className={primary} onClick={() => setEditing({ page: null })}>
-          <PlusIcon className="size-3.5" />
-          {text.create}
-        </button>
-      </div>
+      <PageHeader
+        title={title}
+        description={text.lead}
+        actions={
+          <Button onClick={() => setEditing({ page: blankPage(new Date()), isNew: true })}>
+            <PlusIcon />
+            {text.create}
+          </Button>
+        }
+      />
       <Panel flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={th}>{c.title}</th>
-                <th className={th}>{c.slug}</th>
-                <th className={th}>{c.updated}</th>
-                <th className={th}>{c.status}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pages.map((page) => (
-                <tr key={page.id} className={row}>
-                  <td className={td}>
-                    <button
-                      type="button"
-                      className={`${rowLink} font-f font-normal whitespace-normal`}
-                      onClick={() => setEditing({ page })}
-                    >
-                      {page.title}
-                    </button>
-                    {page.description && (
-                      <span className={`${mute} mt-0.5 block`}>{page.description}</span>
-                    )}
-                  </td>
-                  <td className={`${td} font-en whitespace-nowrap text-mute`}>
-                    {text.url(page.slug)}
-                  </td>
-                  <td className={`${td} font-en whitespace-nowrap text-mute tabular-nums`}>
-                    {page.updated.replace(/-/g, "/")}
-                  </td>
-                  <td className={td}>
-                    <Badge tone={publishTone[page.status]}>{cmsPage.status[page.status]}</Badge>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {pages.length === 0 && <p className={empty}>{text.empty}</p>}
-        </div>
+        <DataTable
+          columns={pageColumns((page) => setEditing({ page, isNew: false }))}
+          data={pages.list}
+          rowId={(page) => page.id}
+          empty={text.empty}
+        />
       </Panel>
       {editing && (
-        <PageEditor
-          key={editing.page?.id ?? "new"}
+        <PageDialog
+          key={editing.page.id}
           page={editing.page}
+          isNew={editing.isNew}
+          onSave={pages.save}
+          onRemove={pages.remove}
           onClose={() => setEditing(null)}
         />
       )}
