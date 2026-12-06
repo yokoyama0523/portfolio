@@ -3,6 +3,8 @@ import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import {
   type ChartConfig,
   ChartContainer,
+  ChartLegend,
+  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
 } from "../../components/ui/chart";
@@ -67,13 +69,11 @@ export function TrendChart({ data, labels, format, axis, label }: Props) {
           }
         />
         {labels.before && (
-          <Area
-            dataKey="before"
-            type="monotone"
-            stroke="var(--color-before)"
-            strokeDasharray="4 4"
-            fill="none"
-            strokeWidth={1.5}
+          <ChartLegend
+            verticalAlign="top"
+            align="right"
+            itemSorter={null}
+            content={<ChartLegendContent className="justify-end pt-0 pb-3" />}
           />
         )}
         <Area
@@ -83,6 +83,16 @@ export function TrendChart({ data, labels, format, axis, label }: Props) {
           fill={`url(#${gradient})`}
           strokeWidth={2}
         />
+        {labels.before && (
+          <Area
+            dataKey="before"
+            type="monotone"
+            stroke="var(--color-before)"
+            strokeDasharray="4 4"
+            fill="none"
+            strokeWidth={1.5}
+          />
+        )}
       </AreaChart>
     </ChartContainer>
   );
