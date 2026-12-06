@@ -4,13 +4,11 @@ import { DeliveryPane } from "../checkout/DeliveryPane";
 import { DonePane } from "../checkout/DonePane";
 import { ExtrasPane } from "../checkout/ExtrasPane";
 import { Side } from "../checkout/Side";
-import { step, steps } from "../checkout/ui";
 import { STEP, useCheckout } from "../checkout/useCheckout";
 import { StepIndicator } from "../components/form/StepIndicator";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
 import { pageMeta } from "../lib/meta";
-import { logo } from "../ui";
 
 export const meta = () => pageMeta(checkout.meta);
 
@@ -29,7 +27,7 @@ export default function CeramicCheckout() {
   return (
     <>
       <header className="flex items-center justify-between border-b border-line px-gut-sm py-5.5">
-        <Link className={`${logo} text-20`} to={store.paths.home}>
+        <Link className="font-min text-20 tracking-30" to={store.paths.home}>
           {store.name}
         </Link>
         <small className="text-11 tracking-16 text-sumi-2">{checkout.sub}</small>
@@ -38,13 +36,7 @@ export default function CeramicCheckout() {
         <div>
           <h1 className="mb-1.5 font-min text-26 font-normal tracking-24">{checkout.title}</h1>
           <p className="mb-6.5 text-sumi-2">{checkout.lead}</p>
-          <StepIndicator
-            labels={checkout.steps}
-            step={form.step}
-            format={checkout.stepLabel}
-            className={steps}
-            itemClassName={step}
-          />
+          <StepIndicator labels={checkout.steps} step={form.step} format={checkout.stepLabel} />
           <form noValidate onSubmit={form.submit}>
             <Pane form={form} />
           </form>

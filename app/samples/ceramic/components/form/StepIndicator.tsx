@@ -1,34 +1,30 @@
-export type StepState = "on" | "past" | undefined;
+import { cn } from "../../lib/utils";
+
+type State = "on" | "past" | "next";
+
+const tone: Record<State, string> = {
+  on: "border-b border-sumi text-sumi",
+  past: "text-sumi",
+  next: "",
+};
 
 type Props = {
   labels: readonly string[];
   step: number;
-  format?: (n: number, label: string) => string;
-  pastClass?: string;
-  className?: string;
-  itemClassName?: (state: StepState) => string | undefined;
+  format: (n: number, label: string) => string;
 };
 
-const numbered = (n: number, label: string) => `${n}　${label}`;
-
-export function StepIndicator({
-  labels,
-  step,
-  format = numbered,
-  pastClass = "past",
-  className = "steps",
-  itemClassName = (state) => (state === "past" ? pastClass : state),
-}: Props) {
+export function StepIndicator({ labels, step, format }: Props) {
   return (
-    <ol className={className}>
+    <ol className="mb-7.5 flex gap-4.5 font-min text-14 tracking-14 text-sumi-2">
       {labels.map((label, i) => {
         const n = i + 1;
-        const state: StepState = n === step ? "on" : n < step ? "past" : undefined;
+        const state: State = n === step ? "on" : n < step ? "past" : "next";
         return (
           <li
             key={label}
-            className={itemClassName(state)}
-            aria-current={n === step ? "step" : undefined}
+            className={cn(tone[state])}
+            aria-current={state === "on" ? "step" : undefined}
           >
             {format(n, label)}
           </li>

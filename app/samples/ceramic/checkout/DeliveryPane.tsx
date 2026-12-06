@@ -1,97 +1,93 @@
-import { Link } from "react-router";
-import { SelectField } from "../components/form/SelectField";
-import { TextField } from "../components/form/TextField";
 import { checkout } from "../content/checkout";
 import { store } from "../content/store";
-import {
-  control,
-  field as fieldClasses,
-  fieldset,
-  ghost,
-  grid,
-  label,
-  legend,
-  nav,
-  primary,
-  selectField,
-  wide,
-} from "./ui";
+import { CheckoutField } from "./CheckoutField";
+import { CheckoutFieldset } from "./CheckoutFieldset";
+import { CheckoutInput } from "./CheckoutInput";
+import { CheckoutSelect } from "./CheckoutSelect";
+import { StepNav } from "./StepNav";
 import type { Checkout } from "./useCheckout";
 
 const text = checkout.delivery;
 
+const inputs = [
+  { id: "name", type: "text", wide: false },
+  { id: "tel", type: "tel", wide: false },
+  { id: "zip", type: "text", wide: false },
+  { id: "addr", type: "text", wide: true },
+  { id: "email", type: "email", wide: true },
+] as const;
+
 export function DeliveryPane({ form }: { form: Checkout }) {
   const { address } = form;
-  const field = (
-    id: "name" | "tel" | "zip" | "addr" | "email",
-    type = "text",
-    className?: string,
-  ) => (
-    <TextField
-      id={id}
-      type={type}
-      {...text[id]}
-      className={className}
-      classes={fieldClasses}
-      required={checkout.required}
-      invalid={address.isInvalid(id)}
-      inputRef={address.register(id)}
-      value={address.values[id]}
-      onChange={(value) => address.update(id, value)}
-    />
-  );
+  const input = ({ id, type, wide }: (typeof inputs)[number]) => {
+    const invalid = address.isInvalid(id);
+    return (
+      <CheckoutField
+        key={id}
+        id={id}
+        label={text[id].label}
+        required={checkout.required}
+        error={text[id].error}
+        invalid={invalid}
+        className={wide ? "col-span-full" : undefined}
+      >
+        <CheckoutInput
+          ref={address.register(id)}
+          type={type}
+          id={id}
+          name={id}
+          required
+          aria-invalid={invalid}
+          aria-describedby={invalid ? `${id}-error` : undefined}
+          placeholder={text[id].placeholder}
+          value={address.values[id]}
+          onChange={(event) => address.update(id, event.target.value)}
+        />
+      </CheckoutField>
+    );
+  };
+  const [name, tel, zip, ...rest] = inputs;
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <div className={grid}>
-          {field("name")}
-          {field("tel", "tel")}
-          {field("zip")}
-          <div>
-            <label className={label} htmlFor="pref">
-              {text.pref.label}
-              <em className={fieldClasses.required}>{checkout.required}</em>
-            </label>
-            <select
+      <CheckoutFieldset legend={text.legend}>
+        <div className="grid grid-cols-two gap-x-4.5 gap-y-3.5 max-sm:grid-cols-one">
+          {[name, tel, zip].map(input)}
+          <CheckoutField
+            id="pref"
+            label={text.pref.label}
+            required={checkout.required}
+            invalid={address.isInvalid("pref")}
+          >
+            <CheckoutSelect
               id="pref"
-              name="pref"
+              options={text.pref.options}
+              placeholder={text.pref.placeholder}
               required
-              aria-invalid={address.isInvalid("pref")}
-              className={control}
+              invalid={address.isInvalid("pref")}
+              triggerRef={address.register("pref")}
               value={address.values.pref}
-              onChange={(event) => address.update("pref", event.target.value)}
-            >
-              <option value="">{text.pref.placeholder}</option>
-              {text.pref.options.map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
-          </div>
-          {field("addr", "text", wide)}
-          {field("email", "email", wide)}
-          <SelectField
-            id="when"
-            {...text.when}
-            classes={selectField}
-            value={address.values.when}
-            onChange={(value) => address.update("when", value)}
-          />
+              onChange={(value) => address.update("pref", value)}
+            />
+          </CheckoutField>
+          {rest.map(input)}
+          <CheckoutField id="when" label={text.when.label}>
+            <CheckoutSelect
+              id="when"
+              options={text.when.options}
+              value={address.values.when}
+              onChange={(value) => address.update("when", value)}
+            />
+          </CheckoutField>
         </div>
-      </fieldset>
-      <div className={nav}>
-        <Link className={ghost} to={store.paths.home}>
-          {checkout.backToShop}
-        </Link>
-        <button
-          type="button"
-          className={primary}
-          disabled={form.cart.lines.length === 0}
-          onClick={form.leaveDelivery}
-        >
-          {text.next}
-        </button>
-      </div>
+      </CheckoutFieldset>
+      <StepNav
+        back={{ label: checkout.backToShop, to: store.paths.home }}
+        next={{
+          label: text.next,
+          disabled: form.cart.lines.length === 0,
+          onClick: form.leaveDelivery,
+        }}
+      />
     </section>
   );
 }

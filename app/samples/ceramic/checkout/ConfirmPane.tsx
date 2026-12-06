@@ -1,20 +1,41 @@
-import { Summary } from "../components/form/Summary";
+import { Fragment } from "react";
+import { Button } from "../components/ui/button";
 import { checkout } from "../content/checkout";
 import { yen } from "../content/store";
-import { plainButton } from "../ui";
-import { fieldset, ghostButton, hint, legend, nav, primary } from "./ui";
+import { CheckoutFieldset } from "./CheckoutFieldset";
+import { StepNav } from "./StepNav";
 import { type Checkout, STEP } from "./useCheckout";
-
-const cell = "border-b border-line py-2.5";
-const summary = {
-  list: "grid grid-cols-sum border-t border-line",
-  term: `${cell} text-11 tracking-18 text-sumi-2`,
-  detail: `${cell} whitespace-pre-line`,
-  edit: `${plainButton} ml-2.5 border-b border-line text-10.5 text-sumi-2`,
-};
 
 const text = checkout.confirm;
 const { labels } = text;
+
+type Row = { label: string; value: string; step: number };
+
+function SummaryList({ rows, onEdit }: { rows: Row[]; onEdit: (step: number) => void }) {
+  return (
+    <dl className="grid grid-cols-sum border-t border-line">
+      {rows.map((row) => (
+        <Fragment key={row.label}>
+          <dt className="border-b border-line py-2.5 text-11 tracking-18 text-sumi-2">
+            {row.label}
+          </dt>
+          <dd className="border-b border-line py-2.5 whitespace-pre-line">
+            {row.value}
+            <Button
+              type="button"
+              variant="ghost"
+              className="ml-2.5 h-auto rounded-none border-b border-line px-1.5 py-px text-10.5 font-light text-sumi-2 hover:bg-transparent hover:text-sumi"
+              aria-label={text.editLabel(row.label)}
+              onClick={() => onEdit(row.step)}
+            >
+              {text.edit}
+            </Button>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
 export function ConfirmPane({ form }: { form: Checkout }) {
   const { values } = form.address;
@@ -50,19 +71,15 @@ export function ConfirmPane({ form }: { form: Checkout }) {
   ];
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
-        <p className={`${hint} mt-3`}>{text.hint}</p>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.extras)}>
-          {checkout.back}
-        </button>
-        <button type="submit" className={primary}>
-          {text.submit}
-        </button>
-      </div>
+      <CheckoutFieldset legend={text.legend}>
+        <SummaryList rows={rows} onEdit={form.go} />
+        <p className="mt-3 mb-2.5 text-11.5 text-sumi-2">{text.hint}</p>
+      </CheckoutFieldset>
+      <StepNav
+        back={{ label: checkout.back, onClick: () => form.go(STEP.extras) }}
+        next={{ label: text.submit }}
+        submit
+      />
     </section>
   );
 }

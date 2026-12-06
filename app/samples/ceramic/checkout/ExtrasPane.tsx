@@ -1,141 +1,116 @@
-import { SelectField } from "../components/form/SelectField";
-import { TextField } from "../components/form/TextField";
 import { checkout } from "../content/checkout";
-import {
-  field as fieldClasses,
-  fieldset,
-  ghostButton,
-  grid,
-  hint,
-  legend,
-  nav,
-  option,
-  optionNote,
-  options,
-  optionTitle,
-  primary,
-  radio,
-  selectField,
-  wide,
-} from "./ui";
+import { CheckoutField } from "./CheckoutField";
+import { CheckoutFieldset } from "./CheckoutFieldset";
+import { CheckoutInput } from "./CheckoutInput";
+import { CheckoutSelect } from "./CheckoutSelect";
+import { OptionCards } from "./OptionCards";
+import { StepNav } from "./StepNav";
 import { type Checkout, STEP } from "./useCheckout";
 
 const { wrap, payment } = checkout;
 
+const wrapOptions = [wrap.paper, wrap.box];
+const payOptions = payment.methods.map((method) => ({
+  value: method.value,
+  title: method.value,
+  note: method.note,
+}));
+const cardInputs = [
+  { id: "cno", wide: true },
+  { id: "exp", wide: false },
+  { id: "cvc", wide: false },
+] as const;
+
 export function ExtrasPane({ form }: { form: Checkout }) {
   const { card, gift } = form;
-  const cardField = (id: "cno" | "exp" | "cvc", className?: string) => (
-    <TextField
-      id={id}
-      {...payment[id]}
-      className={className}
-      classes={fieldClasses}
-      required={checkout.required}
-      invalid={card.isInvalid(id)}
-      inputRef={card.register(id)}
-      value={card.values[id]}
-      onChange={(value) => card.update(id, value)}
-    />
-  );
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{wrap.legend}</legend>
-        <div className={options}>
-          {[wrap.paper, wrap.box].map((choice) => (
-            <label key={choice.value} className={option}>
-              <input
-                className={radio}
-                type="radio"
-                name="wrap"
-                value={choice.value}
-                checked={form.wrapping === choice.value}
-                onChange={() => form.setWrapping(choice.value)}
-              />
-              <span>
-                <b className={optionTitle}>{choice.title}</b>
-                <small className={optionNote}>{choice.note}</small>
-              </span>
-              <span className="font-min text-15">{choice.price}</span>
-            </label>
-          ))}
-        </div>
+      <CheckoutFieldset legend={wrap.legend}>
+        <OptionCards
+          name="wrap"
+          label={wrap.legend}
+          options={wrapOptions}
+          value={form.wrapping}
+          onChange={form.setWrapping}
+        />
         {form.isGift && (
-          <div className="mt-3">
-            <div className={grid}>
-              <SelectField
+          <div className="mt-3 grid grid-cols-two gap-x-4.5 gap-y-3.5 max-sm:grid-cols-one">
+            <CheckoutField id="noshi" label={wrap.noshi.label}>
+              <CheckoutSelect
                 id="noshi"
-                {...wrap.noshi}
-                classes={selectField}
+                options={wrap.noshi.options}
                 value={gift.values.noshi}
                 onChange={(value) => gift.update("noshi", value)}
               />
-              <TextField
+            </CheckoutField>
+            <CheckoutField id="naire" label={wrap.naire.label}>
+              <CheckoutInput
                 id="naire"
-                {...wrap.naire}
-                classes={fieldClasses}
+                name="naire"
+                placeholder={wrap.naire.placeholder}
                 value={gift.values.naire}
-                onChange={(value) => gift.update("naire", value)}
+                onChange={(event) => gift.update("naire", event.target.value)}
               />
-              <div className={wide}>
-                <label className={fieldClasses.label} htmlFor="message">
-                  {wrap.message.label}
-                </label>
-                <input
-                  className={fieldClasses.input}
-                  type="text"
-                  id="message"
-                  name="message"
-                  maxLength={wrap.message.maxLength}
-                  placeholder={wrap.message.placeholder}
-                  value={gift.values.message}
-                  onChange={(event) => gift.update("message", event.target.value)}
-                />
-              </div>
-            </div>
+            </CheckoutField>
+            <CheckoutField id="message" label={wrap.message.label} className="col-span-full">
+              <CheckoutInput
+                id="message"
+                name="message"
+                maxLength={wrap.message.maxLength}
+                placeholder={wrap.message.placeholder}
+                value={gift.values.message}
+                onChange={(event) => gift.update("message", event.target.value)}
+              />
+            </CheckoutField>
           </div>
         )}
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{payment.legend}</legend>
-        <div className={options}>
-          {payment.methods.map((method) => (
-            <label key={method.value} className={option}>
-              <input
-                className={radio}
-                type="radio"
-                name="pay"
-                value={method.value}
-                checked={form.method === method.value}
-                onChange={() => form.setMethod(method.value)}
-              />
-              <span>
-                <b className={optionTitle}>{method.value}</b>
-                <small className={optionNote}>{method.note}</small>
-              </span>
-              <span />
-            </label>
-          ))}
-        </div>
+      </CheckoutFieldset>
+      <CheckoutFieldset legend={payment.legend}>
+        <OptionCards
+          name="pay"
+          label={payment.legend}
+          options={payOptions}
+          value={form.method}
+          onChange={form.setMethod}
+        />
         {form.paysByCard && (
           <div className="mt-3">
-            <div className={grid}>
-              {cardField("cno", wide)}
-              {cardField("exp")}
-              {cardField("cvc")}
+            <div className="grid grid-cols-two gap-x-4.5 gap-y-3.5 max-sm:grid-cols-one">
+              {cardInputs.map(({ id, wide }) => {
+                const invalid = card.isInvalid(id);
+                return (
+                  <CheckoutField
+                    key={id}
+                    id={id}
+                    label={payment[id].label}
+                    required={checkout.required}
+                    error={payment[id].error}
+                    invalid={invalid}
+                    className={wide ? "col-span-full" : undefined}
+                  >
+                    <CheckoutInput
+                      ref={card.register(id)}
+                      id={id}
+                      name={id}
+                      required
+                      aria-invalid={invalid}
+                      aria-describedby={invalid ? `${id}-error` : undefined}
+                      placeholder={payment[id].placeholder}
+                      value={card.values[id]}
+                      onChange={(event) => card.update(id, event.target.value)}
+                    />
+                  </CheckoutField>
+                );
+              })}
             </div>
-            <p className={`${hint} mt-2`}>{payment.cardHint}</p>
+            <p className="mt-2 mb-2.5 text-11.5 text-sumi-2">{payment.cardHint}</p>
           </div>
         )}
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.delivery)}>
-          {checkout.back}
-        </button>
-        <button type="button" className={primary} onClick={form.leaveExtras}>
-          {payment.next}
-        </button>
-      </div>
+      </CheckoutFieldset>
+      <StepNav
+        back={{ label: checkout.back, onClick: () => form.go(STEP.delivery) }}
+        next={{ label: payment.next, onClick: form.leaveExtras }}
+      />
     </section>
   );
 }

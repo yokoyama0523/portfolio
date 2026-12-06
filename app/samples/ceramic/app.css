@@ -139,7 +139,6 @@
   --grid-template-columns-sum: 7em 1fr;
 }
 
-@custom-variant bad (&[aria-invalid="true"]);
 @custom-variant dark (&:is(.dark *));
 @custom-variant on (&[data-state="on"]);
 @custom-variant legend (&[data-variant="legend"]);
