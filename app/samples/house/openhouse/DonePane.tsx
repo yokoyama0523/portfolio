@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { builder } from "../content/builder";
 import { openhouse } from "../content/openhouse";
-import { ghost } from "./ui";
+import { OpenhouseButton } from "./OpenhouseButton";
 import type { OpenhouseForm } from "./useOpenhouseForm";
 
 const text = openhouse.done;
@@ -28,9 +28,9 @@ export function DonePane({ form }: { form: OpenhouseForm }) {
         </div>
       ))}
       <p className="mt-7 mb-p">
-        <Link className={ghost} to={builder.paths.home}>
-          {text.back}
-        </Link>
+        <OpenhouseButton asChild tone="ghost">
+          <Link to={builder.paths.home}>{text.back}</Link>
+        </OpenhouseButton>
       </p>
     </section>
   );

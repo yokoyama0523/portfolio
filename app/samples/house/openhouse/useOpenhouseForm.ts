@@ -41,11 +41,6 @@ export function useOpenhouseForm() {
   );
   const [receipt, setReceipt] = useState("");
 
-  const toggleInterest = (value: string) =>
-    setInterests((current) =>
-      current.includes(value) ? current.filter((item) => item !== value) : [...current, value],
-    );
-
   const leaveContact = () => {
     if (fields.validate()) go(STEP.confirm);
   };
@@ -69,7 +64,7 @@ export function useOpenhouseForm() {
     stage,
     setStage,
     interests,
-    toggleInterest,
+    setInterests,
     access,
     setAccess,
     fields,

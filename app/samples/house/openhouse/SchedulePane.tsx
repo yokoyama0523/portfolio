@@ -1,20 +1,28 @@
-import { Choice } from "../components/form/Choice";
+import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import { openhouse } from "../content/openhouse";
-import { fieldset, hidden, hint, legend, nav, primary } from "./ui";
+import { cn } from "../lib/utils";
+import { OpenhouseFieldset } from "./OpenhouseFieldset";
+import { StepNav } from "./StepNav";
 import { type OpenhouseForm, STEP } from "./useOpenhouseForm";
 
 const text = openhouse.schedule;
-const tone = { open: "text-mute", few: "text-wood", full: "text-err" };
-const slotClass =
-  "relative mb-2 flex cursor-pointer items-center justify-between border border-line bg-white px-3.5 py-3 has-checked:outline-2 has-checked:-outline-offset-1 has-checked:outline-sumi has-disabled:cursor-not-allowed has-disabled:opacity-50 has-focus-visible:outline-2 has-focus-visible:outline-wood";
+
+type Status = keyof typeof text.status;
+
+const tone: Record<Status, string> = { open: "text-mute", few: "text-wood", full: "text-err" };
 
 export function SchedulePane({ form }: { form: OpenhouseForm }) {
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <p className={hint}>{text.hint}</p>
-        <div className="grid grid-cols-two gap-4 max-sm:grid-cols-one">
+      <OpenhouseFieldset legend={text.legend} hint={text.hint}>
+        <ToggleGroup
+          type="single"
+          spacing={2}
+          aria-label={text.legend}
+          value={form.slot}
+          onValueChange={(value) => value && form.setSlot(value)}
+          className="grid w-full grid-cols-two items-start gap-4 max-sm:grid-cols-one"
+        >
           {text.days.map((day) => (
             <div key={day.label}>
               <h3 className="mb-2 text-14 font-normal tracking-12">
@@ -23,35 +31,25 @@ export function SchedulePane({ form }: { form: OpenhouseForm }) {
               </h3>
               {day.slots.map((slot) => {
                 const value = form.slotValue(day.label, slot.time);
+                const status = slot.status as Status;
                 return (
-                  <Choice
+                  <ToggleGroupItem
                     key={value}
-                    type="radio"
-                    name="slot"
                     value={value}
-                    className={slotClass}
-                    inputClassName={hidden}
-                    checked={form.slot === value}
-                    disabled={slot.status === "full"}
-                    onChange={() => form.setSlot(value)}
+                    disabled={status === "full"}
+                    aria-label={`${day.label} ${slot.time} ${text.status[status]}`}
+                    className="mb-2 h-auto w-full justify-between rounded-none border border-line bg-white px-3.5 py-3 font-light hover:bg-white hover:text-sumi on:bg-white on:text-sumi on:outline-2 on:-outline-offset-1 on:outline-solid on:outline-sumi"
                   >
                     <b className="text-15 font-normal">{slot.time}</b>
-                    <small className={`text-11 ${tone[slot.status as keyof typeof tone]}`}>
-                      {text.status[slot.status as keyof typeof text.status]}
-                    </small>
-                  </Choice>
+                    <small className={cn("text-11", tone[status])}>{text.status[status]}</small>
+                  </ToggleGroupItem>
                 );
               })}
             </div>
           ))}
-        </div>
-      </fieldset>
-      <div className={nav}>
-        <span />
-        <button type="button" className={primary} onClick={() => form.go(STEP.family)}>
-          {text.next}
-        </button>
-      </div>
+        </ToggleGroup>
+      </OpenhouseFieldset>
+      <StepNav next={{ label: text.next, onClick: () => form.go(STEP.family) }} />
     </section>
   );
 }

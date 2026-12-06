@@ -1,112 +1,69 @@
-import { Choice } from "../components/form/Choice";
-import { SelectField } from "../components/form/SelectField";
 import { openhouse } from "../content/openhouse";
-import {
-  fieldset,
-  ghost,
-  grid,
-  hidden,
-  hint,
-  legend,
-  nav,
-  options,
-  primary,
-  selectField,
-} from "./ui";
+import { Chips } from "./Chips";
+import { OpenhouseField } from "./OpenhouseField";
+import { OpenhouseFieldset } from "./OpenhouseFieldset";
+import { OpenhouseSelect } from "./OpenhouseSelect";
+import { StepNav } from "./StepNav";
 import { type OpenhouseForm, STEP } from "./useOpenhouseForm";
 
 const text = openhouse.family;
-const option =
-  "relative cursor-pointer border border-line bg-white px-4 py-2.25 text-13 has-checked:border-sumi has-checked:bg-sumi has-checked:text-white";
+
+const asOptions = (values: readonly string[]) => values.map((value) => ({ value, label: value }));
 
 export function FamilyPane({ form }: { form: OpenhouseForm }) {
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <p className={hint}>{text.hint}</p>
-        <div className={grid}>
-          <SelectField
-            id="adults"
-            {...text.adults}
-            value={form.adults}
-            onChange={form.setAdults}
-            classes={selectField}
-          />
-          <SelectField
-            id="kids"
-            {...text.kids}
-            value={form.kids}
-            onChange={form.setKids}
-            classes={selectField}
-          />
+      <OpenhouseFieldset legend={text.legend} hint={text.hint}>
+        <div className="grid grid-cols-two gap-x-5 gap-y-4 max-sm:grid-cols-one">
+          <OpenhouseField id="adults" label={text.adults.label}>
+            <OpenhouseSelect
+              id="adults"
+              options={text.adults.options}
+              value={form.adults}
+              onChange={form.setAdults}
+            />
+          </OpenhouseField>
+          <OpenhouseField id="kids" label={text.kids.label}>
+            <OpenhouseSelect
+              id="kids"
+              options={text.kids.options}
+              value={form.kids}
+              onChange={form.setKids}
+            />
+          </OpenhouseField>
         </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.stageLegend}</legend>
-        <div className={options}>
-          {text.stages.map((stage) => (
-            <Choice
-              key={stage}
-              type="radio"
-              name="stage"
-              value={stage}
-              checked={form.stage === stage}
-              onChange={() => form.setStage(stage)}
-              className={option}
-              inputClassName={hidden}
-            >
-              {stage}
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.interestLegend}</legend>
-        <div className={options}>
-          {text.interests.map((interest) => (
-            <Choice
-              key={interest}
-              type="checkbox"
-              name="interest"
-              value={interest}
-              checked={form.interests.includes(interest)}
-              onChange={() => form.toggleInterest(interest)}
-              className={option}
-              inputClassName={hidden}
-            >
-              {interest}
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.accessLegend}</legend>
-        <div className={options}>
-          {text.access.map((choice) => (
-            <Choice
-              key={choice.value}
-              type="radio"
-              name="access"
-              value={choice.value}
-              checked={form.access === choice.value}
-              onChange={() => form.setAccess(choice.value)}
-              className={option}
-              inputClassName={hidden}
-            >
-              {choice.label}
-            </Choice>
-          ))}
-        </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghost} onClick={() => form.go(STEP.schedule)}>
-          {openhouse.back}
-        </button>
-        <button type="button" className={primary} onClick={() => form.go(STEP.contact)}>
-          {text.next}
-        </button>
-      </div>
+      </OpenhouseFieldset>
+      <OpenhouseFieldset legend={text.stageLegend}>
+        <Chips
+          type="single"
+          label={text.stageLegend}
+          options={asOptions(text.stages)}
+          value={form.stage}
+          onChange={form.setStage}
+        />
+      </OpenhouseFieldset>
+      <OpenhouseFieldset legend={text.interestLegend}>
+        <Chips
+          type="multiple"
+          label={text.interestLegend}
+          options={asOptions(text.interests)}
+          value={form.interests}
+          onChange={form.setInterests}
+        />
+      </OpenhouseFieldset>
+      <OpenhouseFieldset legend={text.accessLegend}>
+        <Chips
+          type="single"
+          label={text.accessLegend}
+          options={text.access}
+          value={form.access}
+          onChange={form.setAccess}
+        />
+      </OpenhouseFieldset>
+      <StepNav
+        back={{ label: openhouse.back, onClick: () => form.go(STEP.schedule) }}
+        next={{ label: text.next, onClick: () => form.go(STEP.contact) }}
+      />
     </section>
   );
 }
