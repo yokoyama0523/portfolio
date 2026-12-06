@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 import { home } from "../../content/home";
 import { salon } from "../../content/salon";
-import { wide } from "../../ui";
 
 const pill = "rounded-pill px-4.5 py-3 text-11.5 tracking-8";
 
@@ -9,7 +8,10 @@ export function Header() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-gut py-4.5 text-white mix-blend-difference max-sm:px-5 max-sm:py-3.5">
-        <Link className={`${wide} text-18 tracking-n3`} to={salon.paths.home}>
+        <Link
+          className="font-en font-stretch-125% font-bold text-18 tracking-n3"
+          to={salon.paths.home}
+        >
           {salon.mark}
         </Link>
         <nav className="flex gap-5 text-11.5 max-sm:hidden" aria-label={home.navLabel}>

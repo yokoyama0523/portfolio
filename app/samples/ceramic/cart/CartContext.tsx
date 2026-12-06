@@ -27,7 +27,6 @@ const write = (cart: Cart) => {
 const useCartState = () => {
   const [cart, setCart] = useState<Cart>({});
   const [open, setOpen] = useState(false);
-  const [toast, setToast] = useState({ message: "", stamp: 0 });
   useEffect(() => setCart(read()), []);
 
   const change = (id: ItemId, delta: number) =>
@@ -39,10 +38,7 @@ const useCartState = () => {
       return next;
     });
 
-  const add = (id: ItemId, count = 1, message = "") => {
-    change(id, count);
-    if (message) setToast({ message, stamp: Date.now() });
-  };
+  const add = (id: ItemId, count = 1) => change(id, count);
 
   const clear = () => {
     write({});
@@ -67,7 +63,6 @@ const useCartState = () => {
     clear,
     open,
     setOpen,
-    toast,
   };
 };
 

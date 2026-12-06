@@ -1,7 +1,9 @@
 import { home } from "../../content/home";
 import { Address } from "../Address";
+import { Section } from "../Section";
+import { SectionHead } from "../SectionHead";
+import { SectionTitle } from "../SectionTitle";
 import { Sentences } from "../Sentences";
-import { secHead, secTitle, section } from "../ui";
 
 const text = home.access;
 const { map } = text;
@@ -61,12 +63,10 @@ function AccessMap() {
 
 export function Access() {
   return (
-    <section className={section} id={text.id} aria-labelledby="access-title">
-      <div className={secHead}>
-        <h2 id="access-title" className={secTitle}>
-          {text.title}
-        </h2>
-      </div>
+    <Section id={text.id} aria-labelledby="access-title">
+      <SectionHead>
+        <SectionTitle id="access-title">{text.title}</SectionTitle>
+      </SectionHead>
       <div className="grid grid-cols-2 items-start gap-14 max-md:grid-cols-1 max-md:gap-8">
         <AccessMap />
         <dl>
@@ -81,6 +81,6 @@ export function Access() {
           ))}
         </dl>
       </div>
-    </section>
+    </Section>
   );
 }

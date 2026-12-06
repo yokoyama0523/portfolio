@@ -1,12 +1,11 @@
 import { categories, type Product, products } from "../content/catalog";
+import { newArrivals, paths } from "../content/paths";
 import { priceOf } from "./pricing";
 import { productStock, type StockOverrides } from "./stock";
 
 export type Filters = {
   cat: string;
   q: string;
-  isNew: boolean;
-  sale: boolean;
   colors: string[];
   sizes: string[];
   price: string;
@@ -14,6 +13,8 @@ export type Filters = {
   sort: string;
   page: number;
 };
+
+export type ListRoute = { cat?: string; page?: string };
 
 export const PER_PAGE = 12;
 
@@ -27,33 +28,43 @@ export const categoryName = (id: string) =>
 
 const list = (value: string | null) => (value ?? "").split(",").filter(Boolean);
 
-export const readFilters = (params: URLSearchParams): Filters => ({
-  cat: params.get("cat") ?? "",
+export const isNewArrivals = (cat: string) => cat === newArrivals;
+
+export const isCategory = (cat: string) =>
+  cat === "" || isNewArrivals(cat) || categories.some((category) => category.id === cat);
+
+export const readFilters = (route: ListRoute, params: URLSearchParams): Filters => ({
+  cat: route.cat ?? "",
   q: (params.get("q") ?? "").trim(),
-  isNew: params.get("new") === "1",
-  sale: params.get("sale") === "1",
   colors: list(params.get("color")),
   sizes: list(params.get("size")),
   price: params.get("price") ?? "",
   inStock: params.get("instock") === "1",
   sort: params.get("sort") ?? "rec",
-  page: Number(params.get("page") ?? 1) || 1,
+  page: Number(route.page ?? 1) || 1,
 });
 
-export const writeFilters = (filters: Filters) => {
+export const writeQuery = (filters: Filters) => {
   const params = new URLSearchParams();
-  if (filters.cat) params.set("cat", filters.cat);
   if (filters.q) params.set("q", filters.q);
-  if (filters.isNew) params.set("new", "1");
-  if (filters.sale) params.set("sale", "1");
   if (filters.colors.length) params.set("color", filters.colors.join(","));
   if (filters.sizes.length) params.set("size", filters.sizes.join(","));
   if (filters.price) params.set("price", filters.price);
   if (filters.inStock) params.set("instock", "1");
   if (filters.sort !== "rec") params.set("sort", filters.sort);
-  if (filters.page > 1) params.set("page", String(filters.page));
-  return params;
+  return params.toString();
 };
+
+export const listUrl = (filters: Filters) =>
+  paths.list(filters.cat, filters.page, writeQuery(filters));
+
+export const listPages = (count: number) => Math.max(1, Math.ceil(count / PER_PAGE));
+
+export const listPagePaths = () =>
+  ["", newArrivals, ...categories.map((category) => category.id)].flatMap((cat) => {
+    const count = applyFilters(readFilters({ cat }, new URLSearchParams()), {}).length;
+    return Array.from({ length: listPages(count) }, (_, i) => paths.list(cat, i + 1));
+  });
 
 const newFirst = (a: Product, b: Product) =>
   Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)) || a.rank - b.rank;
@@ -69,9 +80,8 @@ const sorters: Record<string, (a: Product, b: Product) => number> = {
 export const applyFilters = (filters: Filters, stock: StockOverrides) => {
   let found = products.filter(
     (product) =>
-      (!filters.cat || product.category === filters.cat) &&
-      (!filters.isNew || product.isNew) &&
-      (!filters.sale || product.sale) &&
+      (!filters.cat ||
+        (isNewArrivals(filters.cat) ? product.isNew : product.category === filters.cat)) &&
       (!filters.colors.length || product.variants.some((v) => filters.colors.includes(v.color))) &&
       (!filters.sizes.length || product.sizes.some((size) => filters.sizes.includes(size))) &&
       (!filters.inStock || productStock(stock, product) > 0),
@@ -84,6 +94,7 @@ export const applyFilters = (filters: Filters, stock: StockOverrides) => {
         product.description,
         product.material,
         categoryName(product.category),
+        categories.find((category) => category.id === product.category)?.ja,
         product.variants.map((v) => v.color).join(),
       ]
         .join("")

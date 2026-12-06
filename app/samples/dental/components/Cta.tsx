@@ -1,8 +1,11 @@
 import { Link } from "react-router";
-import { Lines } from "~/samples/shared/Lines";
 import { clinic, reserveLabel } from "../content/clinic";
 import { home } from "../content/home";
-import { btn, h2, prose, telNote, telNumber } from "./ui";
+import { Heading } from "./Heading";
+import { Lines } from "./Lines";
+import { PillButton } from "./PillButton";
+import { Prose } from "./Prose";
+import { TelLink } from "./TelLink";
 
 type Props = { title: string; text: readonly string[] };
 
@@ -14,22 +17,19 @@ export function Cta({ title, text }: Props) {
     >
       <div className="mx-auto grid max-w-content grid-cols-cta items-center gap-x-16 gap-y-8 px-gutter py-18 max-md:grid-cols-1 max-md:px-6 max-md:py-12">
         <div>
-          <h2 id="cta-title" className={`${h2} mb-3.5`}>
+          <Heading id="cta-title" className="mb-3.5">
             {title}
-          </h2>
-          <p className={prose}>
+          </Heading>
+          <Prose>
             <Lines lines={text} />
-          </p>
+          </Prose>
         </div>
         <div className="flex items-center gap-9 max-md:flex-col max-md:items-stretch max-md:gap-5">
-          <Link className={btn({ big: true })} to={clinic.paths.reserve}>
-            {reserveLabel}
-          </Link>
+          <PillButton asChild size="lg">
+            <Link to={clinic.paths.reserve}>{reserveLabel}</Link>
+          </PillButton>
           <p>
-            <small className={telNote}>{home.cta.telLabel}</small>
-            <a className={`${telNumber} text-28 max-md:text-26`} href={clinic.telHref}>
-              {clinic.tel}
-            </a>
+            <TelLink label={home.cta.telLabel} className="text-28 max-md:text-26" />
           </p>
         </div>
       </div>

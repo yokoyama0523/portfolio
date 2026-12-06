@@ -12,6 +12,7 @@ export const reserve = {
   stay: {
     legend: "日程と人数",
     date: "到着日",
+    dateError: "到着日を選んでください",
     defaultLeadDays: 14,
     nights: { label: "泊数", options: ["1", "2", "3"], suffix: "泊" },
     adults: { label: "大人", options: ["1", "2", "3", "4"], initial: "2" },
@@ -75,6 +76,7 @@ export const reserve = {
     legend: "この内容で予約します",
     hint: "お支払いは当日、現金かカードで。キャンセル料は前日 50%、当日 100%、3日前までは無料です。",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     submit: "予約を確定する",
     labels: {
       stay: "日程",

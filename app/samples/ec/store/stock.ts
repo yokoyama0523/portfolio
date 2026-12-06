@@ -1,14 +1,18 @@
 import type { Product } from "../content/catalog";
+import { priceOf, productById } from "./pricing";
 
 export type StockOverrides = Record<string, number>;
 
 const HASH_BASE = 31;
 const HASH_MOD = 997;
 const SOLD_OUT_EVERY = 11;
-const FEW_EVERY = 7;
-const FEW_SPREAD = 3;
-const PLENTY_BASE = 6;
-const PLENTY_SPREAD = 20;
+const LAST_ONE_EVERY = 7;
+const ONE_SIZE_DEPTH = 2;
+const DEPTHS = [
+  { from: 500000, base: 2, spread: 3 },
+  { from: 200000, base: 3, spread: 4 },
+  { from: 0, base: 4, spread: 6 },
+];
 
 export const skuKey = (id: string, color: string, size: string) => `${id}|${color}|${size}`;
 
@@ -17,8 +21,12 @@ export const baseStock = (id: string, color: string, size: string) => {
   for (const char of skuKey(id, color, size))
     hash = (hash * HASH_BASE + char.charCodeAt(0)) % HASH_MOD;
   if (hash % SOLD_OUT_EVERY === 0) return 0;
-  if (hash % FEW_EVERY === 0) return 1 + (hash % FEW_SPREAD);
-  return PLENTY_BASE + (hash % PLENTY_SPREAD);
+  if (hash % LAST_ONE_EVERY === 0) return 1;
+  const product = productById[id];
+  const price = product ? priceOf(product) : 0;
+  const depth = DEPTHS.find((tier) => price >= tier.from) ?? DEPTHS[DEPTHS.length - 1];
+  const units = depth.base + (hash % depth.spread);
+  return product?.sizes.length === 1 ? units * ONE_SIZE_DEPTH : units;
 };
 
 export const stockOf = (overrides: StockOverrides, id: string, color: string, size: string) => {

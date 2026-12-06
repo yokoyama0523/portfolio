@@ -1,13 +1,17 @@
 import { type FormEvent, useState } from "react";
-import { TextField } from "~/samples/shared/form/TextField";
-import { useFields } from "~/samples/shared/form/useFields";
-import { isFilled, isZip } from "~/samples/shared/validation";
+import { ConfirmDialog } from "../components/ConfirmDialog";
+import { FieldGrid } from "../components/form/FieldGrid";
+import { TextField } from "../components/form/TextField";
+import { Note } from "../components/Note";
+import { PlainButton } from "../components/PlainButton";
 import { PrefectureField } from "../components/PrefectureField";
+import { ShopButton } from "../components/ShopButton";
 import { accountPage } from "../content/account";
+import { useFields } from "../hooks/useFields";
+import { useToast } from "../hooks/useToast";
+import { isFilled, isZip } from "../lib/validation";
 import { useShop } from "../store/ShopContext";
 import type { Address, User } from "../store/types";
-import { btn, field as fieldClasses, fields as fieldGrid, note, wide } from "../ui";
-import { useToast } from "../ui/ToastContext";
 
 const text = accountPage.addresses;
 
@@ -25,6 +29,7 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
   const { auth } = useShop();
   const toast = useToast();
   const [editing, setEditing] = useState<number | null>(null);
+  const [removing, setRemoving] = useState<number | null>(null);
   const fields = useFields(blank, {
     name: isFilled,
     zip: isZip,
@@ -53,7 +58,6 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
   };
 
   const remove = (index: number) => {
-    if (!window.confirm(text.removeConfirm)) return;
     const next = addresses.filter((_, i) => i !== index);
     if (next.length && !next.some((item) => item.main)) next[0] = { ...next[0], main: true };
     save(next);
@@ -82,14 +86,13 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
     toast(text.saved);
   };
 
-  const field = (id: keyof typeof blank, dom: string, type = "text", className?: string) => (
+  const field = (id: keyof typeof blank, dom: string, type = "text", wide = false) => (
     <TextField
       key={id}
       id={dom}
       type={type}
       label={text.fields[id]}
-      className={className}
-      classes={fieldClasses}
+      wide={wide}
       invalid={fields.isInvalid(id)}
       inputRef={fields.register(id)}
       value={fields.values[id]}
@@ -117,54 +120,64 @@ export function AddressBook({ user }: { user: User & { email: string } }) {
             </div>
             <div className="flex items-start gap-2.5">
               {!address.main && (
-                <button
+                <PlainButton
                   type="button"
                   className={action}
                   onClick={() => save(addresses.map((item, k) => ({ ...item, main: k === i })))}
                 >
                   {text.makeMain}
-                </button>
+                </PlainButton>
               )}
-              <button type="button" className={action} onClick={() => edit(i)}>
+              <PlainButton type="button" className={action} onClick={() => edit(i)}>
                 {text.edit}
-              </button>
-              <button type="button" className={action} onClick={() => remove(i)}>
+              </PlainButton>
+              <PlainButton type="button" className={action} onClick={() => setRemoving(i)}>
                 {text.remove}
-              </button>
+              </PlainButton>
             </div>
           </div>
         ))
       ) : (
-        <p className={note}>{text.empty}</p>
+        <Note>{text.empty}</Note>
       )}
       <div className="mt-3.5 border border-line p-4.5">
         <h3 className="mb-2.5 text-14 font-medium">
           {editing === null ? text.addTitle : text.editTitle}
         </h3>
-        <form className={fieldGrid} noValidate onSubmit={submit}>
-          {inputs.map(({ id, dom, type }) => field(id, dom, type))}
-          <PrefectureField
-            id="ap"
-            label={text.fields.pref}
-            invalid={fields.isInvalid("pref")}
-            value={fields.values.pref}
-            onChange={(value) => fields.update("pref", value)}
-          />
-          {field("addr1", "a1", "text", wide)}
-          {field("addr2", "a2", "text", wide)}
-          {field("tel", "at", "tel")}
-          <div className="flex gap-1.5 self-end">
-            <button type="submit" className={btn("ink", "sm")}>
-              {text.save}
-            </button>
-            {editing !== null && (
-              <button type="button" className={btn("g", "sm")} onClick={reset}>
-                {text.cancel}
-              </button>
-            )}
-          </div>
+        <form noValidate onSubmit={submit}>
+          <FieldGrid>
+            {inputs.map(({ id, dom, type }) => field(id, dom, type))}
+            <PrefectureField
+              id="ap"
+              label={text.fields.pref}
+              invalid={fields.isInvalid("pref")}
+              value={fields.values.pref}
+              onChange={(value) => fields.update("pref", value)}
+            />
+            {field("addr1", "a1", "text", true)}
+            {field("addr2", "a2", "text", true)}
+            {field("tel", "at", "tel")}
+            <div className="flex gap-1.5 self-end">
+              <ShopButton type="submit" size="sm">
+                {text.save}
+              </ShopButton>
+              {editing !== null && (
+                <ShopButton type="button" tone="g" size="sm" onClick={reset}>
+                  {text.cancel}
+                </ShopButton>
+              )}
+            </div>
+          </FieldGrid>
         </form>
       </div>
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(open) => !open && setRemoving(null)}
+        title={text.removeConfirm}
+        confirm={text.removeAction}
+        cancel={text.keep}
+        onConfirm={() => removing !== null && remove(removing)}
+      />
     </>
   );
 }

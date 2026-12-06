@@ -1,146 +1,97 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { startOfToday } from "~/samples/shared/dates";
-import { sampleMeta } from "~/samples/shared/meta";
+import { Navigate, useNavigate } from "react-router";
 import { AdminLogin } from "../admin/AdminLogin";
-import { DayView, type Slot } from "../admin/DayView";
-import { Drawer } from "../admin/Drawer";
-import { ListView } from "../admin/ListView";
-import { NewsEditor } from "../admin/NewsEditor";
-import { NewsView } from "../admin/NewsView";
-import { SettingsView } from "../admin/SettingsView";
-import { clinicActions, newNewsId, useClinic } from "../admin/store";
-import { root } from "../admin/ui";
-import { WindowMark } from "../components/Icons";
+import { DayView } from "../admin/day/DayView";
+import { ListView } from "../admin/list/ListView";
+import { NewsEditor } from "../admin/news/NewsEditor";
+import { NewsView } from "../admin/news/NewsView";
+import { ReservationSheet } from "../admin/reservations/ReservationSheet";
+import { SettingsView } from "../admin/settings/SettingsView";
+import { AdminShell } from "../admin/shell/AdminShell";
+import { useAdminScreen } from "../admin/useAdminScreen";
+import { Skeleton } from "../components/ui/skeleton";
 import { adminPage as text } from "../content/admin";
 import { clinic as site } from "../content/clinic";
+import type { ChromeHandle } from "../lib/chrome";
+import { pageMeta } from "../lib/meta";
+import { clinicActions, newNewsId, useClinic } from "../store/clinic";
+import type { Route } from "./+types/admin";
 
-export const meta = () => sampleMeta("dental", text.meta);
+export const meta = () => pageMeta(text.meta);
 
-const [firstView] = text.views;
-const footLink = "cursor-pointer text-left text-ink-2 underline underline-offset-4";
+export const handle: ChromeHandle = { credit: false };
 
-const parse = (date: string) => {
-  const [y, m, d] = date.split("-").map(Number);
-  return new Date(y, m - 1, d);
-};
+const viewOf = (id?: string) =>
+  id ? text.views.find((view) => view.id === id && view.id !== "day") : text.views[0];
 
-export default function DentalAdmin() {
+const noReservations: never[] = [];
+
+export default function DentalAdmin({ params }: Route.ComponentProps) {
   const data = useClinic();
-  const location = useLocation();
   const navigate = useNavigate();
-  const view = text.views.find((item) => item.id === location.hash.replace("#", "")) ?? firstView;
-  const [date, setDate] = useState<Date | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [slot, setSlot] = useState<Slot | null>(null);
-  const [newsId, setNewsId] = useState<string | null>(null);
+  const screen = useAdminScreen(data?.reservations ?? noReservations);
+  const view = viewOf(params.view);
 
-  useEffect(() => setDate(startOfToday()), []);
-
-  const close = useCallback(() => {
-    setOpenId(null);
-    setSlot(null);
-  }, []);
-  const closeNews = useCallback(() => setNewsId(null), []);
-  const openReservation = (id: string) => {
-    setSlot(null);
-    setOpenId(id);
-  };
-  const openNew = (next: Slot) => {
-    setOpenId(null);
-    setSlot(next);
-  };
-  const created = (id: string) => {
-    setSlot(null);
-    setOpenId(id);
-  };
-  const openFromList = (id: string) => {
-    const found = data?.reservations.find((r) => r.id === id);
-    if (found) setDate(parse(found.date));
-    openReservation(id);
-  };
-
-  if (!data || !date) return <div className={root} />;
-  if (!data.signedIn)
+  if (!view) return <Navigate to={site.paths.admin} replace />;
+  if (!data || !screen.date)
     return (
-      <div className={root}>
-        <AdminLogin />
+      <div className="grid min-h-svh place-items-center bg-mist">
+        <Skeleton className="h-64 w-login" />
       </div>
     );
+  if (!data.signedIn) return <AdminLogin />;
+
+  const signOut = () => {
+    clinicActions.signOut();
+    navigate(site.paths.admin);
+  };
 
   return (
-    <div className={root}>
-      <div className="grid min-h-screen grid-cols-admin max-md:grid-cols-1">
-        <aside className="sticky top-0 flex h-screen flex-col gap-6 border-r border-r-line bg-paper px-4 py-6 max-md:static max-md:h-auto max-md:flex-row max-md:flex-wrap max-md:items-center max-md:gap-3 max-md:border-r-0 max-md:border-b max-md:border-b-line max-md:py-3">
-          <p className="flex items-center gap-2.5 px-2">
-            <WindowMark />
-            <span>
-              <b className="block font-min text-17 leading-tight font-semibold tracking-14">
-                {site.name}
-              </b>
-              <small className="text-11 text-ink-2">{text.brand}</small>
-            </span>
-          </p>
-          <nav
-            className="grid gap-1 max-md:order-3 max-md:flex max-md:w-full max-md:overflow-x-auto"
-            aria-label={text.navLabel}
-          >
-            {text.views.map((item) => (
-              <Link
-                key={item.id}
-                to={{ hash: item.id }}
-                className={cx(
-                  "rounded-box px-3 py-2.25 max-md:whitespace-nowrap",
-                  item.id === view.id ? "bg-ink text-white" : "hover:bg-mist",
-                )}
-                aria-current={item.id === view.id ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="mt-auto grid gap-2 px-3 text-12 max-md:mt-0 max-md:ml-auto max-md:flex max-md:gap-3.5 max-md:px-0">
-            <a className={footLink} href={site.paths.home} target="_blank" rel="noopener">
-              {text.openSite}
-            </a>
-            <button
-              type="button"
-              className={footLink}
-              onClick={() => {
-                clinicActions.signOut();
-                navigate({ hash: "" });
-              }}
-            >
-              {text.logout}
-            </button>
-          </div>
-        </aside>
-        <main className="min-w-0 px-8 pt-7 pb-16 max-md:px-4 max-md:pt-5 max-md:pb-12">
-          <h1 className="mb-4.5 font-min text-22 leading-normal font-semibold tracking-12">
-            {view.label}
-          </h1>
-          {view.id === "day" && (
-            <DayView
-              date={date}
-              reservations={data.reservations}
-              settings={data.settings}
-              onDate={setDate}
-              onOpen={openReservation}
-              onNew={openNew}
-            />
-          )}
-          {view.id === "list" && (
-            <ListView reservations={data.reservations} onOpen={openFromList} />
-          )}
-          {view.id === "news" && (
-            <NewsView news={data.news} onOpen={setNewsId} onNew={() => setNewsId(newNewsId())} />
-          )}
-          {view.id === "settings" && <SettingsView settings={data.settings} />}
-        </main>
-      </div>
-      <Drawer data={data} openId={openId} slot={slot} onClose={close} onCreated={created} />
-      {newsId && <NewsEditor key={newsId} id={newsId} news={data.news} onClose={closeNews} />}
-    </div>
+    <AdminShell
+      current={view.id}
+      crumbs={[{ label: text.brand, to: site.paths.admin }, { label: view.label }]}
+      onSignOut={signOut}
+    >
+      {view.id === "day" && (
+        <DayView
+          title={view.label}
+          description={view.description}
+          date={screen.date}
+          reservations={data.reservations}
+          settings={data.settings}
+          onDate={screen.setDate}
+          onOpen={screen.openReservation}
+          onNew={screen.openNew}
+        />
+      )}
+      {view.id === "list" && (
+        <ListView
+          title={view.label}
+          description={view.description}
+          reservations={data.reservations}
+          onOpen={screen.openFromList}
+        />
+      )}
+      {view.id === "news" && (
+        <NewsView
+          title={view.label}
+          description={view.description}
+          news={data.news}
+          onOpen={screen.openNews}
+          onNew={() => screen.openNews(newNewsId())}
+        />
+      )}
+      {view.id === "settings" && (
+        <SettingsView title={view.label} description={view.description} settings={data.settings} />
+      )}
+      <ReservationSheet data={data} screen={screen} />
+      {screen.newsId && (
+        <NewsEditor
+          key={screen.newsId}
+          id={screen.newsId}
+          news={data.news}
+          onClose={screen.closeNews}
+        />
+      )}
+    </AdminShell>
   );
 }

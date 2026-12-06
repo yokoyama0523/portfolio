@@ -14,7 +14,7 @@ import {
   prepareBlooms,
   SAKURA_SCALE,
 } from "./scene";
-import { CAPTION, dotAt, invertAt, reveal, showsBlooms, stageAt, TAGLINE } from "./timeline";
+import { CAPTION, dotAt, invertAt, LIFT, reveal, showsBlooms, stageAt, TAGLINE } from "./timeline";
 
 const MAX_PIXEL_RATIO = 1.5;
 const VIEW_SCALE = 0.42;
@@ -44,6 +44,12 @@ const BLOOM_FROM = 0.5;
 const IDLE_RESERVE = 1;
 const SLICE_MS = 8;
 const SLICE_GAP = 40;
+const TRACK_MS = 1000;
+const TRACK: Keyframe[] = [
+  { transform: `translate3d(0, ${LIFT}%, 0)`, opacity: 0 },
+  { transform: "translate3d(0, 0, 0)", opacity: 1 },
+  { transform: `translate3d(0, ${-LIFT}%, 0)`, opacity: 0 },
+];
 
 type Colors = { ink: string; paper: string };
 type Targets = {
@@ -60,20 +66,18 @@ const depthAlpha = (s: number, dc: number) =>
   clamp(s ** (DEPTH_FADE.curve + DEPTH_FADE.focus * dc)) *
   clamp((DEPTH_FADE.far - s) / DEPTH_FADE.length);
 
-const animate = (
-  els: (HTMLSpanElement | null)[],
-  cache: string[],
-  at: (w: number) => { y: string; o: string },
-) => {
-  els.forEach((el, w) => {
-    if (!el) return;
-    const { y, o } = at(w);
-    const key = `${y}|${o}`;
-    if (cache[w] === key) return;
-    cache[w] = key;
-    el.style.transform = `translate3d(0, ${y}%, 0)`;
-    el.style.opacity = o;
-  });
+const scrubber = (els: (HTMLSpanElement | null)[]) => {
+  const tracks = els.map((el) => el?.animate(TRACK, { duration: TRACK_MS, fill: "both" }));
+  for (const track of tracks) track?.pause();
+  return {
+    seek: (at: (w: number) => number) =>
+      tracks.forEach((track, w) => {
+        if (track) track.currentTime = at(w) * TRACK_MS;
+      }),
+    stop: () => {
+      for (const track of tracks) track?.cancel();
+    },
+  };
 };
 
 export function startOrbit({ canvas, words, lines, colors, onTone, still }: Targets) {
@@ -173,12 +177,12 @@ export function startOrbit({ canvas, words, lines, colors, onTone, still }: Targ
     onTone(next);
   };
 
-  const shown: string[] = [];
-  const told: string[] = [];
+  const caption = scrubber(words);
+  const tagline = scrubber(lines);
 
   const frame = (t: number) => {
-    animate(words, shown, (w) => reveal(CAPTION, t, w));
-    animate(lines, told, (w) => reveal(TAGLINE, t, w));
+    caption.seek((w) => reveal(CAPTION, t, w));
+    tagline.seek((w) => reveal(TAGLINE, t, w));
     const full = Math.hypot(W, H) / 2 + COVER_MARGIN;
     const edge = Math.hypot(W * TONE_EDGE.x, H / 2 - TONE_EDGE.top);
     const state = invertAt(t, unit, full);
@@ -203,7 +207,11 @@ export function startOrbit({ canvas, words, lines, colors, onTone, still }: Targ
 
   if (still) {
     frame(STILL_TIME);
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      caption.stop();
+      tagline.stop();
+    };
   }
 
   let cancelPrepare = () => {};
@@ -261,6 +269,8 @@ export function startOrbit({ canvas, words, lines, colors, onTone, still }: Targ
     io.disconnect();
     ro.disconnect();
     document.removeEventListener("visibilitychange", run);
+    caption.stop();
+    tagline.stop();
     setTone(false);
   };
 }

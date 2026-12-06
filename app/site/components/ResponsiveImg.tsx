@@ -1,5 +1,5 @@
 import type { ImgHTMLAttributes } from "react";
-import type { ResponsiveImage } from "~/samples/catalog";
+import type { ResponsiveImage } from "../data/samples";
 
 type Props = Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "srcSet" | "width" | "height"> & {
   image: ResponsiveImage;

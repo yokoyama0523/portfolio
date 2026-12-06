@@ -1,57 +1,50 @@
-import { useEffect } from "react";
 import { Link } from "react-router";
-import { cx } from "~/samples/shared/cx";
 import { useCart } from "../../cart/CartContext";
 import { home } from "../../content/home";
 import { store, yen } from "../../content/store";
-import { plainButton } from "./ui";
+import { cn } from "../../lib/utils";
+import { CountStepper } from "../CountStepper";
+import { Button } from "../ui/button";
+import { Sheet, SheetClose, SheetContent, SheetTitle } from "../ui/sheet";
 
 const text = home.drawer;
 
-const row = "flex justify-between";
-
-export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { lines, totals, change } = useCart();
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
+function Row({ label, value }: { label: string; value: string }) {
   return (
-    <>
-      <button
-        type="button"
-        className={cx(
-          "fixed inset-0 z-40 cursor-default bg-scrim transition-opacity duration-400 motion-reduce:transition-none",
-          open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
-        )}
-        tabIndex={-1}
-        aria-label={text.close}
-        onClick={onClose}
-      />
-      <aside
-        className={cx(
-          "fixed inset-y-0 right-0 z-41 flex w-drawer flex-col bg-white px-7 pt-7 pb-6 text-fg transition-transform duration-450 ease-drawer motion-reduce:transition-none",
-          open ? "translate-none" : "translate-x-full",
-        )}
-        aria-label={text.label}
-        inert={!open}
+    <div className="flex justify-between py-1">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
+
+type Props = { open: boolean; onOpenChange: (open: boolean) => void };
+
+export function Drawer({ open, onOpenChange }: Props) {
+  const { lines, totals, change } = useCart();
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="w-drawer gap-0 border-0 bg-white px-7 pt-7 pb-6 font-jp text-13 leading-loose tracking-3 text-fg shadow-none sm:max-w-none"
       >
-        <h2 className="mb-1.5 font-en text-28 font-medium tracking-n2">{text.title}</h2>
-        <button
-          type="button"
-          className={`${plainButton} absolute top-6 right-5 text-12`}
-          onClick={onClose}
-        >
-          {text.close}
-        </button>
+        <SheetTitle className="mb-1.5 font-en text-28 leading-loose font-medium tracking-n2 text-fg">
+          {text.title}
+        </SheetTitle>
+        <SheetClose asChild>
+          <Button
+            type="button"
+            variant="ghost"
+            className="absolute top-6 right-5 h-auto rounded-none px-1.5 py-px text-12 font-normal text-fg hover:bg-transparent hover:text-fg"
+          >
+            {text.close}
+          </Button>
+        </SheetClose>
         <div className="my-3.5 flex-1 overflow-auto border-t border-line">
           {lines.length === 0 && (
-            <div className="py-10 text-center text-13 text-fg-2">{text.empty}</div>
+            <p className="py-10 text-center text-13 text-fg-2">{text.empty}</p>
           )}
           {lines.map((line) => (
             <div
@@ -65,58 +58,39 @@ export function Drawer({ open, onClose }: { open: boolean; onClose: () => void }
                 </small>
               </div>
               <div className="text-right font-en text-17">{yen(line.price * line.count)}</div>
-              <div className="inline-flex items-center rounded-pill border border-line">
-                <button
-                  type="button"
-                  className={`${plainButton} size-7.5`}
-                  aria-label={text.decrease}
-                  onClick={() => change(line.id, -1)}
-                >
-                  −
-                </button>
-                <span className="min-w-6 text-center">{line.count}</span>
-                <button
-                  type="button"
-                  className={`${plainButton} size-7.5`}
-                  aria-label={text.increase}
-                  onClick={() => change(line.id, 1)}
-                >
-                  ＋
-                </button>
+              <div>
+                <CountStepper
+                  count={line.count}
+                  size="drawer"
+                  labels={text}
+                  onChange={(delta) => change(line.id, delta)}
+                />
               </div>
-              <div />
             </div>
           ))}
         </div>
-        <div className="text-12.5">
-          {lines.length > 0 && (
-            <>
-              <div className={`${row} py-1`}>
-                <span>{text.subtotal}</span>
-                <span>{yen(totals.subtotal)}</span>
-              </div>
-              <div className={`${row} py-1`}>
-                <span>{text.shipping}</span>
-                <span>{totals.shipping ? yen(totals.shipping) : text.free}</span>
-              </div>
-              <div className={`${row} mt-1.5 border-t border-fg pt-2.5 pb-1 font-en text-20`}>
-                <span>{text.total}</span>
-                <span>{yen(totals.total)}</span>
-              </div>
-            </>
-          )}
-        </div>
+        {lines.length > 0 && (
+          <div className="text-12.5">
+            <Row label={text.subtotal} value={yen(totals.subtotal)} />
+            <Row label={text.shipping} value={totals.shipping ? yen(totals.shipping) : text.free} />
+            <div className="mt-1.5 flex justify-between border-t border-fg pt-2.5 pb-1 font-en text-20">
+              <span>{text.total}</span>
+              <span>{yen(totals.total)}</span>
+            </div>
+          </div>
+        )}
         <p className="mt-1.5 mb-3.5 text-11.5 text-fg-2">{text.note}</p>
         <Link
-          className={cx(
+          className={cn(
             "block rounded-pill bg-fg p-3.75 text-center text-12.5 font-bold text-white",
             !lines.length && "pointer-events-none opacity-30",
           )}
+          aria-disabled={!lines.length || undefined}
           to={store.paths.checkout}
         >
           {text.checkout}
         </Link>
-      </aside>
-    </>
+      </SheetContent>
+    </Sheet>
   );
 }

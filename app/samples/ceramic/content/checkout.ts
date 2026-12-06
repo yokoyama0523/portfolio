@@ -87,6 +87,7 @@ export const checkout = {
     legend: "この内容で注文します",
     hint: "器は一点ずつ検品してから包みます。割れていた場合は、写真をお送りいただければすぐに取り替えます。",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     submit: "注文を確定する",
     labels: {
       items: "うつわ",
@@ -112,6 +113,8 @@ export const checkout = {
     box: "桐箱",
     fee: "手数料",
     total: "合計（税込）",
+    decrease: "減らす",
+    increase: "増やす",
   },
   done: {
     title: "ありがとうございます",

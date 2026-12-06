@@ -1,18 +1,18 @@
 import { Fragment } from "react";
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
 import { builder } from "../../content/builder";
 import { home } from "../../content/home";
-import { cover, section, title } from "./ui";
+import { Img } from "../Img";
+import { Section } from "./Section";
 
 const { open } = home;
 
 export function Open() {
   return (
-    <section className={section} id={open.id}>
+    <Section id={open.id}>
       <div className="grid grid-cols-open items-center gap-col-wide max-md:grid-cols-one">
         <div className="aspect-4/3 overflow-hidden">
-          <Img className={cover} image={open.image} alt={open.alt} />
+          <Img className="size-full object-cover" image={open.image} alt={open.alt} />
         </div>
         <div>
           <div className="font-min text-date leading-none font-bold tracking-2">
@@ -23,7 +23,7 @@ export function Open() {
               </Fragment>
             ))}
           </div>
-          <h3 className={`${title} mt-4.5 mb-2.5`}>{open.title}</h3>
+          <h3 className="mt-4.5 mb-2.5 font-min text-20 font-bold tracking-8">{open.title}</h3>
           <p>{open.text}</p>
           <dl className="mt-4 mb-6 grid grid-cols-detail gap-x-3 gap-y-1 text-12.5">
             {open.details.map((detail) => (
@@ -41,6 +41,6 @@ export function Open() {
           </Link>
         </div>
       </div>
-    </section>
+    </Section>
   );
 }

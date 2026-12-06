@@ -1,20 +1,14 @@
 import { quote } from "../content/quote";
-import {
-  control,
-  error,
-  fieldset,
-  ghostButton,
-  label,
-  legend,
-  nav,
-  primary,
-  required as requiredMark,
-} from "./ui";
+import { QuoteField } from "./QuoteField";
+import { QuoteFieldset } from "./QuoteFieldset";
+import { QuoteInput } from "./QuoteInput";
+import { QuoteSelect } from "./QuoteSelect";
+import { StepNav } from "./StepNav";
 import { type ContactField, type QuoteForm, type RequiredField, STEP } from "./useQuoteForm";
 
 const text = quote.contact;
 
-type Input = { id: ContactField; type: string; required?: RequiredField };
+type Input = { id: Exclude<ContactField, "industry">; type: string; required?: RequiredField };
 
 const inputs: Input[] = [
   { id: "company", type: "text", required: "company" },
@@ -24,30 +18,24 @@ const inputs: Input[] = [
   { id: "email", type: "email", required: "email" },
 ];
 
-const labels = {
-  company: text.company,
-  dept: text.dept,
-  name: text.name,
-  tel: text.tel,
-  email: text.email,
-} as const;
-
 export function ContactPane({ form }: { form: QuoteForm }) {
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
+      <QuoteFieldset legend={text.legend}>
         <div className="grid grid-cols-two gap-x-5 gap-y-4 max-sm:grid-cols-one">
           {inputs.map(({ id, type, required }) => {
-            const field = labels[id as keyof typeof labels];
-            const bad = required ? form.invalid.includes(required) : false;
+            const field = text[id];
+            const invalid = required ? form.invalid.includes(required) : false;
             return (
-              <div key={id}>
-                <label className={label} htmlFor={id}>
-                  {field.label}
-                  {required && <em className={requiredMark}>{quote.required}</em>}
-                </label>
-                <input
+              <QuoteField
+                key={id}
+                id={id}
+                label={field.label}
+                required={required && quote.required}
+                error={"error" in field ? field.error : undefined}
+                invalid={invalid}
+              >
+                <QuoteInput
                   ref={
                     required
                       ? (element) => {
@@ -59,47 +47,29 @@ export function ContactPane({ form }: { form: QuoteForm }) {
                   id={id}
                   name={id}
                   required={Boolean(required)}
-                  aria-invalid={bad}
-                  aria-describedby={required ? `${id}-error` : undefined}
-                  className={`${control} peer bad:border-err`}
+                  aria-invalid={invalid}
+                  aria-describedby={invalid ? `${id}-error` : undefined}
                   placeholder={field.placeholder}
                   value={form.contact[id]}
                   onChange={(event) => form.updateContact(id, event.target.value)}
                 />
-                {"error" in field && (
-                  <div className={error} id={`${id}-error`}>
-                    {field.error}
-                  </div>
-                )}
-              </div>
+              </QuoteField>
             );
           })}
-          <div>
-            <label className={label} htmlFor="industry">
-              {text.industry.label}
-            </label>
-            <select
+          <QuoteField id="industry" label={text.industry.label}>
+            <QuoteSelect
               id="industry"
-              name="industry"
-              className={control}
+              options={text.industry.options}
               value={form.contact.industry}
-              onChange={(event) => form.updateContact("industry", event.target.value)}
-            >
-              {text.industry.options.map((option) => (
-                <option key={option}>{option}</option>
-              ))}
-            </select>
-          </div>
+              onChange={(value) => form.updateContact("industry", value)}
+            />
+          </QuoteField>
         </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghostButton} onClick={() => form.go(STEP.content)}>
-          {quote.back}
-        </button>
-        <button type="button" className={primary} onClick={form.leaveContact}>
-          {quote.next.contact}
-        </button>
-      </div>
+      </QuoteFieldset>
+      <StepNav
+        back={{ label: quote.back, onClick: () => form.go(STEP.content) }}
+        next={{ label: quote.next.contact, onClick: form.leaveContact }}
+      />
     </section>
   );
 }

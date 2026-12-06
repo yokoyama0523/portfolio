@@ -1,63 +1,90 @@
-import { cx } from "~/samples/shared/cx";
 import { home } from "../../content/home";
-import { h2, lead, sec } from "./ui";
+import { cn } from "../../lib/utils";
+import { Highlighted } from "../Highlighted";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { price } = home;
 const lastPlan = price.head.plans.length - 1;
-const hideOnPhone = (i: number) => i === lastPlan && "max-sm:hidden";
 
-const cell = "px-5 text-left align-top max-sm:px-2.5";
-const body = `${cell} py-4.5 max-sm:py-3`;
-const head = `${cell} border-b-2 border-ink pt-4.5 pb-3 text-11.5 font-normal text-mute max-sm:pt-3`;
-const ruled = `${body} border-b border-line`;
-const rowHead = "font-bold whitespace-nowrap";
+function ColumnHead({ phone = true, children }: { phone?: boolean; children: string }) {
+  return (
+    <TableHead
+      className={cn(
+        "h-auto border-b-2 border-ink px-5 pt-4.5 pb-3 align-top text-11.5 font-normal whitespace-normal text-mute max-sm:px-2.5 max-sm:pt-3",
+        !phone && "max-sm:hidden",
+      )}
+    >
+      {children}
+    </TableHead>
+  );
+}
+
+function RowHead({ ruled = true, children }: { ruled?: boolean; children: string }) {
+  return (
+    <TableHead
+      scope="row"
+      className={cn(
+        "h-auto px-5 py-4.5 align-top text-13 font-bold text-ink max-sm:px-2.5 max-sm:py-3",
+        ruled && "border-b border-line",
+      )}
+    >
+      {children}
+    </TableHead>
+  );
+}
 
 export function Price() {
   return (
-    <section className={`${sec} bg-gray`} id={price.id}>
-      <h2 className={h2}>{price.title}</h2>
-      <p className={lead}>{price.lead}</p>
-      <table className="mt-9 w-full bg-white text-13">
-        <thead>
-          <tr>
-            <th className={head}>{price.head.sales}</th>
+    <Section id={price.id} gray>
+      <SectionTitle>{price.title}</SectionTitle>
+      <p className="mt-4 max-w-lede text-mute">{price.lead}</p>
+      <Table className="mt-9 bg-white text-13">
+        <TableHeader>
+          <TableRow className="border-0 hover:bg-transparent">
+            <ColumnHead>{price.head.sales}</ColumnHead>
             {price.head.plans.map((plan, i) => (
-              <th key={plan} className={cx(head, hideOnPhone(i))}>
+              <ColumnHead key={plan} phone={i !== lastPlan}>
                 {plan}
-              </th>
+              </ColumnHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {price.rows.map((row) => (
-            <tr key={row.sales}>
-              <th className={cx(ruled, rowHead)}>{row.sales}</th>
+            <TableRow key={row.sales} className="border-0 hover:bg-transparent">
+              <RowHead>{row.sales}</RowHead>
               {row.fees.map((fee, i) => (
-                <td
+                <TableCell
                   key={fee.monthly + fee.closing}
-                  className={cx(
-                    ruled,
-                    "num text-22 leading-figure font-light tracking-n2 whitespace-nowrap max-sm:text-18",
-                    hideOnPhone(i),
+                  className={cn(
+                    "num border-b border-line px-5 py-4.5 align-top text-22 leading-figure font-light tracking-n2 max-sm:px-2.5 max-sm:py-3 max-sm:text-18",
+                    i === lastPlan && "max-sm:hidden",
                   )}
                 >
                   {fee.monthly}
                   <small className="mt-1.5 block text-11 tracking-none text-mute">
                     {fee.closing}
                   </small>
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-          <tr>
-            <th className={cx(body, rowHead)}>{price.custom.sales}</th>
-            <td className={`${body} font-normal`} colSpan={price.head.plans.length}>
+          <TableRow className="border-0 hover:bg-transparent">
+            <RowHead ruled={false}>{price.custom.sales}</RowHead>
+            <TableCell
+              className="px-5 py-4.5 align-top font-normal whitespace-normal max-sm:px-2.5 max-sm:py-3"
+              colSpan={price.head.plans.length}
+            >
               {price.custom.text}
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p className="mt-4.5 max-w-notes text-12 text-mute *:font-bold *:text-blue">{price.notes}</p>
-    </section>
+            </TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+      <p className="mt-4.5 max-w-notes text-12 text-mute">
+        <Highlighted parts={price.notes} />
+      </p>
+    </Section>
   );
 }

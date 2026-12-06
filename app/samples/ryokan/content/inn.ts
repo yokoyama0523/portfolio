@@ -1,6 +1,6 @@
-import { samplePath } from "~/samples/catalog";
+import { site } from "./site";
 
-const home = samplePath("ryokan");
+const home = site.home;
 
 export const inn = {
   name: "湯宿 ゆらぎ",

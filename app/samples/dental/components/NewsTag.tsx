@@ -1,16 +1,18 @@
-import { cx } from "~/samples/shared/cx";
 import type { NewsCategory } from "../content/posts";
+import { cn } from "../lib/utils";
+import { Badge } from "./ui/badge";
 
 export function NewsTag({ category, className }: { category: NewsCategory; className?: string }) {
   return (
-    <span
-      className={cx(
-        "inline-flex w-tag items-center justify-center rounded-pill border text-12 leading-body tracking-6 whitespace-nowrap",
+    <Badge
+      variant="outline"
+      className={cn(
+        "w-tag rounded-pill px-0 py-0 text-12 leading-body font-normal tracking-6",
         category === "休診" ? "border-sun text-sun" : "border-line text-ink-2",
         className,
       )}
     >
       {category}
-    </span>
+    </Badge>
   );
 }

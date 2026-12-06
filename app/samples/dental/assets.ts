@@ -1,4 +1,4 @@
-import { type ImageAsset, imagePicker } from "~/samples/shared/images";
+import { type ImageAsset, imagePicker } from "./lib/images";
 
 export const image = imagePicker(
   import.meta.glob<ImageAsset>("./assets/*.jpg", {

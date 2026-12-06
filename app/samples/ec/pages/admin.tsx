@@ -1,106 +1,47 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
-import { sampleMeta } from "~/samples/shared/meta";
+import { Navigate } from "react-router";
 import { AdminLogin } from "../admin/AdminLogin";
-import { CustomersView } from "../admin/CustomersView";
-import { Dashboard } from "../admin/Dashboard";
-import { OrderDrawer } from "../admin/OrderDrawer";
-import { OrdersView } from "../admin/OrdersView";
-import { SettingsView } from "../admin/SettingsView";
-import { StockView } from "../admin/StockView";
+import { screenKey, screens } from "../admin/screens";
+import { AdminShell } from "../admin/shell/AdminShell";
 import { adminPage as text } from "../content/admin";
-import { shop } from "../content/catalog";
+import { officeSections } from "../content/office/nav";
 import { paths } from "../content/paths";
+import type { ChromeHandle } from "../lib/chrome";
+import { pageMeta } from "../lib/meta";
+import { useOffice } from "../store/office/OfficeContext";
 import { useShop } from "../store/ShopContext";
-import { note } from "../ui";
+import type { Route } from "./+types/admin";
 
-const shell = "min-h-screen bg-admin-bg";
-const sideLink = "flex px-3 py-1 text-12 text-side-mute hover:text-w";
+export const meta = () => pageMeta(text.meta);
 
-export const meta = () => sampleMeta("ec", text.meta);
+export const handle: ChromeHandle = { credit: false };
 
-const [firstView] = text.views;
-const pad = (value: number) => String(value).padStart(2, "0");
-const stampOf = (date: Date) =>
-  `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+export default function EcAdmin({ params }: Route.ComponentProps) {
+  const { loaded, admin } = useShop();
+  const office = useOffice();
+  const section = officeSections.find((item) => item.id === (params.section ?? ""));
+  const page = section?.pages.find((item) => item.id === (params.page ?? ""));
+  const Screen = section && page ? screens[screenKey(section.id, page.id)] : undefined;
 
-function Updated() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
-  return <span className={note}>{now ? text.updated(stampOf(now)) : ""}</span>;
-}
+  if (!section || !page || !Screen) return <Navigate to={paths.admin()} replace />;
+  if (!loaded || !office.data) return <div className="min-h-svh bg-sidebar" />;
+  if (!admin.signedIn) return <AdminLogin />;
 
-export default function EcAdmin() {
-  const { loaded, admin, orders } = useShop();
-  const location = useLocation();
-  const view = text.views.find((item) => item.id === location.hash.replace("#", "")) ?? firstView;
-  const navigate = useNavigate();
-  const [selected, setSelected] = useState<string | null>(null);
-  const [drawerOpen, setDrawerOpen] = useState(false);
-
-  const open = (no: string) => {
-    setSelected(no);
-    setDrawerOpen(true);
-  };
-  const openFromDashboard = (no: string) => {
-    navigate({ hash: "orders" });
-    open(no);
-  };
-  const close = useCallback(() => setDrawerOpen(false), []);
-
-  if (!loaded) return <div className={shell} />;
-  if (!admin.signedIn)
-    return (
-      <div className={shell}>
-        <AdminLogin />
-      </div>
-    );
+  const parent = page.hidden ? section.pages[0] : undefined;
+  const crumbs = [
+    ...(section.id ? [{ label: section.label, to: paths.admin(section.id) }] : []),
+    ...(parent && parent.label !== section.label
+      ? [{ label: parent.label, to: paths.admin(section.id, parent.id) }]
+      : []),
+    { label: page.label },
+  ].filter((crumb, i, all) => i === all.length - 1 || crumb.label !== page.label);
 
   return (
-    <div className={shell}>
-      <div className="grid min-h-screen grid-cols-admin max-md:grid-cols-one">
-        <aside className="sticky top-0 h-screen bg-side px-4 py-5 text-side-text max-md:static max-md:h-auto max-md:p-3">
-          <div className="-mr-logo px-2.5 pt-1.5 pb-4.5 font-display text-16 leading-none font-medium tracking-20 text-w opsz-28 max-md:-mr-logo-md max-md:tracking-22">
-            {shop.name}
-          </div>
-          <nav className="max-md:flex max-md:flex-wrap max-md:gap-1" aria-label={text.navLabel}>
-            {text.views.map((item) => (
-              <Link
-                key={item.id}
-                className="flex items-center gap-2.5 rounded-tab px-3 py-2.5 text-13 text-side-mute hover:text-w current:bg-side-active current:text-w"
-                to={{ hash: item.id }}
-                aria-current={item.id === view.id ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
-          <div className="absolute right-4 bottom-5 left-4 text-11 text-side-dim max-md:hidden">
-            <a className={sideLink} href={paths.home} target="_blank" rel="noopener">
-              {text.openShop}
-            </a>
-            <button type="button" className={sideLink} onClick={admin.signOut}>
-              {text.logout}
-            </button>
-          </div>
-        </aside>
-        <main className="px-7 py-6 max-md:p-4">
-          <div className="mb-5 flex items-center justify-between">
-            <h1 className="text-18 font-medium">{view.label}</h1>
-            <Updated key={view.id} />
-          </div>
-          {view.id === "dash" && <Dashboard onOpen={openFromDashboard} />}
-          {view.id === "orders" && <OrdersView onOpen={open} />}
-          {view.id === "stock" && <StockView />}
-          {view.id === "customers" && <CustomersView />}
-          {view.id === "settings" && <SettingsView />}
-        </main>
-      </div>
-      <OrderDrawer
-        order={orders.all.find((order) => order.no === selected) ?? null}
-        open={drawerOpen}
-        onClose={close}
+    <AdminShell section={section} page={page.id} crumbs={crumbs}>
+      <Screen
+        key={`${screenKey(section.id, page.id)}/${params.id ?? ""}`}
+        title={page.label}
+        id={params.id}
       />
-    </div>
+    </AdminShell>
   );
 }

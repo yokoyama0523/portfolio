@@ -54,6 +54,7 @@ export const reserve = {
     next: "next →",
     timeLegend: "開始時間",
     pickDayFirst: "先に日を選んでください。",
+    availability: { ok: "空きあり", few: "残りわずか", x: "空きなし" },
     picked: "選択中",
     nothingPicked: "—",
     pickTime: "時間を選んでください",
@@ -75,6 +76,7 @@ export const reserve = {
     legend: "この内容で予約します",
     hint: "当日の変更は、開始の2時間前までにお電話ください。",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     submit: "予約を確定する",
     labels: {
       menu: "メニュー",

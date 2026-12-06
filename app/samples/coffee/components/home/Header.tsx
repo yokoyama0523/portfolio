@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useCart } from "../../cart/CartContext";
 import { home } from "../../content/home";
 import { store } from "../../content/store";
+import { Button } from "../ui/button";
 
 export function Header({ onOpenCart }: { onOpenCart: () => void }) {
   const { count } = useCart();
@@ -20,14 +21,15 @@ export function Header({ onOpenCart }: { onOpenCart: () => void }) {
           </a>
         ))}
       </nav>
-      <button
+      <Button
         type="button"
-        className="cursor-pointer rounded-pill border border-fg bg-white px-3.5 py-1.5"
+        variant="outline"
+        className="h-auto gap-0 rounded-pill border-fg bg-white px-3.5 py-1.5 text-12 font-normal tracking-3 text-fg shadow-none hover:bg-white hover:text-fg"
         onClick={onOpenCart}
       >
         {home.cartLabel}
         <b className="ml-1.5 font-bold">{count}</b>
-      </button>
+      </Button>
     </header>
   );
 }

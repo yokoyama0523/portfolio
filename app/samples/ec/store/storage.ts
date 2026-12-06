@@ -1,4 +1,4 @@
-const prefix = "asagi_v2_";
+const prefix = "asagi_v9_";
 
 export const read = <T>(key: string, fallback: T): T => {
   try {

@@ -1,28 +1,41 @@
-import { Choice } from "~/samples/shared/form/Choice";
-import { TextField } from "~/samples/shared/form/TextField";
+import { ChoiceGroup } from "../components/form/ChoiceGroup";
+import { ChoiceTile } from "../components/form/ChoiceTile";
+import { TextField } from "../components/form/TextField";
+import { Note } from "../components/Note";
 import { checkoutPage as text } from "../content/checkout";
+import { yen } from "../store/pricing";
+import { codFeeFor } from "../store/shipping";
 import type { Payment } from "../store/types";
-import {
-  field as fieldClasses,
-  note,
-  option,
-  optionInput,
-  optionNote,
-  options,
-  optionTitle,
-  wide,
-} from "../ui";
-import { back, fieldset, legend, nav, next } from "./ui";
+import { CheckoutSection } from "./CheckoutSection";
+import { StepNav } from "./StepNav";
 import { type Checkout, STEP } from "./useCheckout";
 
+type CardField = "cno" | "cname" | "cexp" | "ccvc";
+
+const cardAutoComplete: Record<CardField, string> = {
+  cno: "cc-number",
+  cname: "cc-name",
+  cexp: "cc-exp",
+  ccvc: "cc-csc",
+};
+
 export function PaymentPane({ form }: { form: Checkout }) {
-  const { card } = form;
-  const field = (id: "cno" | "cname" | "cexp" | "ccvc", className?: string) => (
+  const { card, totals, settings } = form;
+  const base = totals.sub - totals.discount + totals.ship + totals.gift;
+  const codFee = codFeeFor(settings, base);
+  const noteFor = (value: Payment) => {
+    if (value !== "card" && totals.overLimit) return text.payment.overLimit(yen(settings.payLimit));
+    if (value === "cod" && codFee !== null) return text.payment.codNote(yen(codFee));
+    if (value === "card") return text.payment.notes.card(settings.brands);
+    if (value === "cvs") return text.payment.notes.cvs(settings.cvsDays);
+    return text.payment.notes.cod();
+  };
+  const field = (id: CardField, wide = false) => (
     <TextField
       id={id}
       {...text.payment[id]}
-      className={className}
-      classes={fieldClasses}
+      autoComplete={cardAutoComplete[id]}
+      wide={wide}
       required={text.required}
       invalid={card.isInvalid(id)}
       inputRef={card.register(id)}
@@ -32,46 +45,35 @@ export function PaymentPane({ form }: { form: Checkout }) {
   );
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.payment.legend}</legend>
-        <div className={options}>
-          {text.payment.methods.map((method) => (
-            <Choice
-              className={option}
-              inputClassName={optionInput}
+      <CheckoutSection legend={text.payment.legend}>
+        <ChoiceGroup value={form.pay} onValueChange={(value) => form.setPay(value as Payment)}>
+          {form.methods.map((method) => (
+            <ChoiceTile
               key={method.value}
-              type="radio"
-              name="pay"
               value={method.value}
-              checked={form.pay === method.value}
-              onChange={() => form.setPay(method.value as Payment)}
-            >
-              <b className={optionTitle}>{method.title}</b>
-              <small className={optionNote}>{method.note}</small>
-            </Choice>
+              title={method.title}
+              note={noteFor(method.value as Payment)}
+              disabled={method.value !== "card" && totals.overLimit}
+            />
           ))}
-        </div>
-      </fieldset>
+        </ChoiceGroup>
+      </CheckoutSection>
       {form.pay === "card" && (
-        <fieldset className={fieldset}>
-          <legend className={legend}>{text.payment.cardLegend}</legend>
+        <CheckoutSection legend={text.payment.cardLegend}>
           <div className="grid grid-cols-card gap-3 max-md:grid-cols-two">
-            {field("cno", wide)}
+            {field("cno", true)}
             {field("cname")}
             {field("cexp")}
             {field("ccvc")}
           </div>
-          <p className={`${note} mt-2`}>{text.payment.cardNote}</p>
-        </fieldset>
+          <Note className="mt-2">{text.payment.cardNote}</Note>
+        </CheckoutSection>
       )}
-      <div className={nav}>
-        <button type="button" className={back} onClick={() => form.go(STEP.delivery)}>
-          {text.back}
-        </button>
-        <button type="button" className={next} onClick={form.next}>
-          {text.payment.next}
-        </button>
-      </div>
+      <StepNav
+        back={{ label: text.back, onClick: () => form.go(STEP.delivery) }}
+        next={text.payment.next}
+        onNext={form.next}
+      />
     </section>
   );
 }

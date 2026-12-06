@@ -115,6 +115,7 @@ export const consult = {
     hint: "担当の税理士から、翌営業日までに確認のメールをお送りします。",
     promise: "相談のあと、しつこい営業はしません。",
     edit: "変更",
+    editLabel: (label: string) => `${label}を変更`,
     submit: "申し込む",
     empty: "—",
     labels: {

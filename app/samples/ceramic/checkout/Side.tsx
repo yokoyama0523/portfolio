@@ -1,14 +1,20 @@
 import { Link } from "react-router";
-import { Img } from "~/samples/shared/Img";
+import { CountStepper } from "../components/CountStepper";
+import { Img } from "../components/Img";
 import { checkout } from "../content/checkout";
 import { store, yen } from "../content/store";
-import { plainButton } from "../ui";
 import type { Checkout } from "./useCheckout";
 
 const text = checkout.side;
-const row = "flex justify-between";
-const line = `${row} py-1 text-12`;
-const step = `${plainButton} size-6`;
+
+function Row({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex justify-between py-1 text-12">
+      <span>{label}</span>
+      <span>{value}</span>
+    </div>
+  );
+}
 
 export function Side({ form }: { form: Checkout }) {
   const lines = form.placed?.lines ?? form.cart.lines;
@@ -38,50 +44,24 @@ export function Side({ form }: { form: Checkout }) {
               </b>
               <small className="text-smaller text-sumi-2">{line.maker}</small>
               {editable && (
-                <div className="mt-1 inline-flex items-center border border-line">
-                  <button
-                    type="button"
-                    className={step}
-                    onClick={() => form.cart.change(line.id, -1)}
-                  >
-                    −
-                  </button>
-                  <span className="min-w-5 text-center text-12">{line.count}</span>
-                  <button
-                    type="button"
-                    className={step}
-                    onClick={() => form.cart.change(line.id, 1)}
-                  >
-                    ＋
-                  </button>
-                </div>
+                <CountStepper
+                  count={line.count}
+                  scale="side"
+                  labels={text}
+                  canIncrease={line.count < line.stock}
+                  onChange={(delta) => form.cart.change(line.id, delta)}
+                />
               )}
             </div>
             <div>{yen(line.price * line.count)}</div>
           </div>
         ))}
         <div>
-          <div className={line}>
-            <span>{text.subtotal}</span>
-            <span>{yen(totals.subtotal)}</span>
-          </div>
-          <div className={line}>
-            <span>{text.shipping}</span>
-            <span>{totals.shipping ? yen(totals.shipping) : text.free}</span>
-          </div>
-          {totals.box > 0 && (
-            <div className={line}>
-              <span>{text.box}</span>
-              <span>{yen(totals.box)}</span>
-            </div>
-          )}
-          {totals.fee > 0 && (
-            <div className={line}>
-              <span>{text.fee}</span>
-              <span>{yen(totals.fee)}</span>
-            </div>
-          )}
-          <div className={`${row} mt-2 border-t border-sumi pt-2.5 pb-1 font-min text-18`}>
+          <Row label={text.subtotal} value={yen(totals.subtotal)} />
+          <Row label={text.shipping} value={totals.shipping ? yen(totals.shipping) : text.free} />
+          {totals.box > 0 && <Row label={text.box} value={yen(totals.box)} />}
+          {totals.fee > 0 && <Row label={text.fee} value={yen(totals.fee)} />}
+          <div className="mt-2 flex justify-between border-t border-sumi pt-2.5 pb-1 font-min text-18">
             <span>{text.total}</span>
             <span>{yen(totals.total)}</span>
           </div>

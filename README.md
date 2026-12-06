@@ -119,7 +119,7 @@ Open the URL that `npm run dev` prints. The portfolio is at `/` and the samples 
 | Command | Description |
 |---|---|
 | `npm run dev` | Start the development server |
-| `npm run check` | Check formatting and lint rules with Biome |
+| `npm run check` | Check formatting and lint rules with Biome, the coding rules (`scripts/check-rules.ts`) and personal information |
 | `npm run format` | Format and apply safe fixes with Biome |
 | `npm run typecheck` | Generate route types and run the TypeScript compiler |
 | `npm run build` | Prerender every page to `build/client` and write the sitemap, `robots.txt`, `_headers` and `_redirects` |
@@ -138,13 +138,12 @@ portfolio/
 │   ├── site/                The portfolio
 │   │   ├── app.css          Design tokens and custom utilities
 │   │   ├── components/      UI components (orbit/ is the top-page animation)
-│   │   ├── data/            Copy, paths and images
+│   │   ├── data/            Copy, paths, images and the works list read from each sample (samples.ts)
 │   │   └── routes/          Home, Works, Service, About
 │   ├── samples/
-│   │   ├── <id>/            One sample: case.json, app.css, content/, pages/, routes.ts, assets/, media/
-│   │   └── shared/          Components, form helpers, validation and the credit footer (credit.css) shared by samples
+│   │   └── <id>/            One sample, self-contained: case.json, app.css, components/, lib/, content/, pages/, routes.ts, assets/, media/
 │   └── shared/              Meta tags and analytics
-├── scripts/                 Post-build steps: sitemap, _headers, _redirects
+├── scripts/                 Post-build steps (sitemap, _headers, _redirects) and the rule checks
 └── public/                  Static files served as-is
 ```
 
@@ -152,7 +151,9 @@ portfolio/
 
 ## Architecture
 
-- **Routing:** `app/routes.ts` combines the portfolio routes with each sample's `routes.ts`. Every sample has its own layout, fonts and Tailwind entry (`app.css`), which scans only its own folder and `samples/shared`. Links between the portfolio and a sample, or between two samples, are plain `<a>`, so each page load brings only its own stylesheet.
+- **Routing:** `app/routes.ts` combines the portfolio routes with each sample's `routes.ts`. Every sample has its own layout, fonts and Tailwind entry (`app.css`), which scans only its own folder. Links between the portfolio and a sample, or between two samples, are plain `<a>`, so each page load brings only its own stylesheet.
+- **Independent samples:** a sample imports nothing outside its own folder. Its components, form helpers, meta tags (`lib/meta.ts`), site details (`content/site.ts`) and the maker's credit band (`components/Credit.tsx`, designed for that site) all live inside it, so any sample can be lifted out and run on its own. The portfolio reads the samples only for the works list (`site/data/samples.ts`: `case.json` and screenshots), and nothing reads the portfolio.
+- **Rule checks:** `scripts/check-rules.ts` fails on style attributes, Tailwind arbitrary values, CSS files other than `app.css`, code comments and imports across these boundaries. The hooks in `.claude/` run the same check on every edit and before a session ends.
 - **Rendering:** `ssr: false` with prerendering. Where output depends on the query string, it is read after hydration so the prerendered HTML matches the first client render.
 - **State:** the shop samples keep their state in a React context backed by `localStorage`, each sample under its own keys.
 - **Content:** each sample's copy lives in `content/`, and the portfolio's copy lives in `site/data/`. `case.json` drives the works list, the footer, the page count, the sitemap and the legacy-URL redirects.
@@ -185,6 +186,7 @@ Conventions:
 - Style with Tailwind only. Tokens, custom variants and `@utility` definitions go in the site's or the sample's `app.css`; there are no other stylesheets.
 - Use design tokens. Don't use Tailwind arbitrary values (`[...]`); add a token or an `@utility` instead.
 - Give each token name to only one of `--spacing-*` and `--container-*` (`max-w-*` looks up spacing first), and don't reuse a Tailwind built-in name such as `prose`, `full` or `screen`.
+- A sample imports only from its own folder. Write what it needs inside it, even when another sample has the same thing.
 - Link to another site in the app (portfolio and samples) with a plain `<a>`, not `<Link>`.
 - Keep copy, paths and images in `data/`, `content/` or `config.ts`, not in components.
 - No code comments. Names carry the meaning.

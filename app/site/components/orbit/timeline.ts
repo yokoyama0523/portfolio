@@ -144,7 +144,7 @@ export const TAGLINE: Reveal = {
 export const reveal = (r: Reveal, t: number, w: number) => {
   const a = r.ease(seg(t, r.inFrom + w * r.inStagger, r.inTo + w * r.inStagger));
   const b = expoIn(seg(t, r.outFrom + w * r.outStagger, r.outTo + w * r.outStagger));
-  return { y: ((1 - a) * LIFT - b * LIFT).toFixed(1), o: (a * (1 - b)).toFixed(2) };
+  return b > 0 ? (1 + b) / 2 : a / 2;
 };
 
 const INVERT = {

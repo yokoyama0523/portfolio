@@ -1,12 +1,16 @@
 import { Fragment } from "react";
 import type { Word } from "../content/studio";
-import { serif } from "../ui";
+import { cx } from "../lib/cx";
 
-type Props = { words: Word[]; wrap?: boolean; italicClassName?: string };
+type Props = { words: Word[]; wrap?: boolean; tight?: boolean };
 
-export function Words({ words, wrap = false, italicClassName = serif }: Props) {
+export function Words({ words, wrap = false, tight = false }: Props) {
   return words.map((word, i) => {
-    const text = word.italic ? <i className={italicClassName}>{word.text}</i> : word.text;
+    const text = word.italic ? (
+      <i className={cx("font-serif font-normal italic", tight && "tracking-none")}>{word.text}</i>
+    ) : (
+      word.text
+    );
     return (
       <Fragment key={word.text}>
         {i > 0 && " "}

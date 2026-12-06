@@ -1,6 +1,7 @@
 @import "tailwindcss" source(none);
+@import "tw-animate-css";
 @source "./";
-@source "../shared";
+@source inline("col-start-{2..15} col-end-{2..16}");
 
 @theme {
   --breakpoint-*: initial;
@@ -21,12 +22,15 @@
   --color-paper-soft: rgb(243 239 230 / 0.85);
   --color-paper-line: rgb(243 239 230 / 0.25);
   --color-placeholder: #757575;
+  --color-black: #000;
 
   --font-*: initial;
   --font-min: "Shippori Mincho", "Hiragino Mincho ProN", serif;
   --font-got: "Noto Sans JP Variable", "Hiragino Sans", sans-serif;
 
   --text-*: initial;
+  --text-xs: 12px;
+  --text-sm: 14px;
   --text-10: 10px;
   --text-10\.5: 10.5px;
   --text-11: 11px;
@@ -95,6 +99,7 @@
   --container-form: 780px;
   --container-box: 520px;
 
+  --object-position-eaves: 50% 42%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);
@@ -140,9 +145,9 @@
   }
 }
 
-@import "../shared/credit.css";
-
-@custom-variant bad (&[aria-invalid="true"]);
+@custom-variant dark (&:is(.dark *));
+@custom-variant on (&[data-state="on"]);
+@custom-variant legend (&[data-variant="legend"]);
 
 @utility palt {
   font-feature-settings: "palt" 1;
@@ -159,10 +164,6 @@
   writing-mode: horizontal-tb;
 }
 
-@utility credit-space {
-  --sample-gutter: var(--spacing-gut);
-}
-
 @layer base {
   html:has([data-smooth-scroll]) {
     @apply motion-safe:scroll-smooth;
@@ -171,5 +172,53 @@
   :focus-visible {
     outline: 2px solid var(--color-wood);
     outline-offset: 3px;
+  }
+}
+
+:root {
+  --background: #fff;
+  --foreground: #1d1d1b;
+  --card: #fff;
+  --card-foreground: #1d1d1b;
+  --popover: #fff;
+  --popover-foreground: #1d1d1b;
+  --primary: #1d1d1b;
+  --primary-foreground: #fff;
+  --secondary: #f3efe6;
+  --secondary-foreground: #1d1d1b;
+  --muted: #f3efe6;
+  --muted-foreground: #6f6a63;
+  --accent: #f3efe6;
+  --accent-foreground: #1d1d1b;
+  --destructive: #a8402f;
+  --border: #e4e0d8;
+  --input: #e4e0d8;
+  --ring: #b7936b;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  [data-slot] {
+    @apply border-border outline-ring/50;
   }
 }

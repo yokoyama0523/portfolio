@@ -1,0 +1,191 @@
+import { useId } from "react";
+import { toast } from "sonner";
+import { Checkbox } from "../../components/ui/checkbox";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "../../components/ui/field";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
+import { adminPage } from "../../content/admin";
+import { allSlots, islands } from "../../content/shipping";
+import { FilterSelect } from "../common/FilterSelect";
+import { FormRow } from "../common/FormRow";
+import { LeaveGuard } from "../common/LeaveGuard";
+import { NumberInput } from "../common/NumberInput";
+import { PageHeader } from "../common/PageHeader";
+import { SaveBar } from "../common/SaveBar";
+import { SettingsSection } from "../common/SettingsSection";
+import type { ScreenProps } from "../screens";
+import { useShopSettings } from "./useShopSettings";
+
+const text = adminPage.settings;
+const head = text.shipping.columns;
+
+export function ShippingSettings({ title }: ScreenProps) {
+  const formId = useId();
+  const field = (key: string) => `${formId}-${key}`;
+  const settings = useShopSettings();
+  const { draft, patch } = settings;
+
+  return (
+    <>
+      <PageHeader title={title} />
+      <div>
+        <SettingsSection title={text.shipping.title} lead={text.shipping.text}>
+          <div className="-mx-5 -mt-5 border-b">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-5">{head.zone}</TableHead>
+                  <TableHead className="text-right">{head.fee}</TableHead>
+                  <TableHead className="text-right">{head.days}</TableHead>
+                  <TableHead className="px-5 text-center">{head.free}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {draft.zones.map((zone) => (
+                  <TableRow key={zone.id} className="hover:bg-transparent">
+                    <TableCell className="px-5 whitespace-normal">
+                      <span className="block font-medium">{zone.name}</span>
+                      {zone.prefs.length > 1 && (
+                        <span className="block max-w-caption text-xs leading-relaxed text-muted-foreground">
+                          {zone.prefs.join("、")}
+                        </span>
+                      )}
+                    </TableCell>
+                    <TableCell className="w-36">
+                      <NumberInput
+                        label={`${zone.name} ${head.fee}`}
+                        value={zone.fee}
+                        unit={text.yen}
+                        onChange={(fee) => settings.setZone(zone.id, { fee })}
+                      />
+                    </TableCell>
+                    <TableCell className="w-28">
+                      <NumberInput
+                        label={`${zone.name} ${head.days}`}
+                        value={zone.days}
+                        unit={text.dayUnit}
+                        onChange={(days) => settings.setZone(zone.id, { days })}
+                      />
+                    </TableCell>
+                    <TableCell className="px-5 text-center">
+                      <Checkbox
+                        aria-label={`${zone.name} ${head.free}`}
+                        checked={zone.free}
+                        onCheckedChange={(free) =>
+                          settings.setZone(zone.id, { free: free === true })
+                        }
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+          <div className="grid grid-cols-three gap-4 max-md:grid-cols-one">
+            <FormRow id={field("free")} label={text.shipping.freeFrom}>
+              <NumberInput
+                id={field("free")}
+                value={draft.freeFrom}
+                unit={text.yen}
+                onChange={(freeFrom) => patch({ freeFrom })}
+              />
+            </FormRow>
+            <FormRow id={field("island")} label={text.shipping.islandFee}>
+              <NumberInput
+                id={field("island")}
+                value={draft.islandFee}
+                unit={text.yen}
+                onChange={(islandFee) => patch({ islandFee })}
+              />
+            </FormRow>
+            <FormRow id={field("islandDays")} label={text.shipping.islandDays}>
+              <NumberInput
+                id={field("islandDays")}
+                value={draft.islandDays}
+                unit={text.dayUnit}
+                onChange={(islandDays) => patch({ islandDays })}
+              />
+            </FormRow>
+          </div>
+          <div className="text-sm leading-relaxed text-muted-foreground">
+            <p>{text.shipping.islands}</p>
+            <p className="mt-1 text-foreground">
+              {islands.map((island) => island.name).join("、")}
+            </p>
+          </div>
+        </SettingsSection>
+
+        <SettingsSection title={text.delivery.title} lead={text.delivery.text}>
+          <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
+            <FormRow id={field("cutoff")} label={text.delivery.cutoff}>
+              <FilterSelect
+                id={field("cutoff")}
+                className="w-full"
+                label={text.delivery.cutoff}
+                value={String(draft.cutoffHour)}
+                onChange={(value) => patch({ cutoffHour: Number(value) })}
+                options={text.delivery.cutoffHours.map((hour) => ({
+                  value: String(hour),
+                  label: text.delivery.hour(hour),
+                }))}
+              />
+            </FormRow>
+            <FormRow id={field("pick")} label={text.delivery.pickDays}>
+              <NumberInput
+                id={field("pick")}
+                value={draft.pickDays}
+                unit={text.dayUnit}
+                onChange={(pickDays) => patch({ pickDays })}
+              />
+            </FormRow>
+          </div>
+          <FieldSet>
+            <FieldLegend variant="label">{text.delivery.slots}</FieldLegend>
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
+              {allSlots.map((slot) => (
+                <Field key={slot} orientation="horizontal" className="w-auto">
+                  <Checkbox
+                    id={field(slot)}
+                    checked={draft.slots.includes(slot)}
+                    onCheckedChange={(on) => settings.toggleSlot(slot, on === true)}
+                  />
+                  <FieldLabel htmlFor={field(slot)} className="font-normal">
+                    {slot}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </div>
+          </FieldSet>
+        </SettingsSection>
+
+        <SettingsSection title={text.gift.title} lead={text.gift.text}>
+          <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
+            <FormRow id={field("gift")} label={text.gift.fee}>
+              <NumberInput
+                id={field("gift")}
+                value={draft.giftFee}
+                unit={text.yen}
+                onChange={(giftFee) => patch({ giftFee })}
+              />
+            </FormRow>
+          </div>
+        </SettingsSection>
+      </div>
+      <SaveBar
+        dirty={settings.dirty}
+        onDiscard={settings.reset}
+        onSave={() => {
+          settings.save();
+          toast.success(text.saved);
+        }}
+      />
+      <LeaveGuard when={settings.dirty} />
+    </>
+  );
+}

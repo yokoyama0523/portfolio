@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router";
+import { toast } from "sonner";
+import { type Mode, quote } from "../content/quote";
 import {
   addDays,
   isWeekend,
@@ -7,9 +8,8 @@ import {
   receiptSerial,
   shortDateWithDay,
   startOfToday,
-} from "~/samples/shared/dates";
-import { isEmail, isFilled, isPhone } from "~/samples/shared/validation";
-import { type Mode, quote } from "../content/quote";
+} from "../lib/dates";
+import { isEmail, isFilled, isPhone } from "../lib/validation";
 
 export const STEP = { content: 1, contact: 2, confirm: 3, done: 4 } as const;
 
@@ -58,9 +58,7 @@ const visitSlots = (today: Date) => {
 const isRequired = (field: ContactField): field is RequiredField =>
   (requiredFields as string[]).includes(field);
 
-export function useQuoteForm() {
-  const [params, setParams] = useSearchParams();
-  const [mode, setModeState] = useState<Mode>("quote");
+export function useQuoteForm(mode: Mode) {
   const [step, setStep] = useState<number>(STEP.content);
   const [drawings, setDrawings] = useState<Drawing[]>([]);
   const nextId = useRef(1);
@@ -74,20 +72,14 @@ export function useQuoteForm() {
   const [contact, setContact] = useState(initialContact);
   const [invalid, setInvalid] = useState<RequiredField[]>([]);
   const [receipt, setReceipt] = useState("");
+  const [askingSkip, setAskingSkip] = useState(false);
   const fieldRefs = useRef<Partial<Record<RequiredField, HTMLInputElement | null>>>({});
-
-  useEffect(() => {
-    setModeState(params.get("mode") === "visit" ? "visit" : "quote");
-  }, [params]);
 
   useEffect(() => {
     const list = visitSlots(startOfToday());
     setSlots(list);
     setSlot(list.find((s) => !s.full)?.label ?? "");
   }, []);
-
-  const setMode = (next: Mode) =>
-    setParams(next === "visit" ? { mode: next } : {}, { replace: true, preventScrollReset: true });
 
   const go = (next: number) => {
     setStep(next);
@@ -104,7 +96,7 @@ export function useQuoteForm() {
     const accepted: Drawing[] = [];
     for (const file of Array.from(list)) {
       if (file.size > quote.drawings.maxBytes) {
-        window.alert(quote.drawings.tooLarge(file.name));
+        toast(quote.drawings.tooLarge(file.name));
         continue;
       }
       accepted.push({ id: takeId(), name: file.name, size: file.size });
@@ -140,8 +132,15 @@ export function useQuoteForm() {
   };
 
   const leaveContent = () => {
-    if (mode === "quote" && drawings.length === 0 && !window.confirm(quote.drawings.missing))
+    if (mode === "quote" && drawings.length === 0) {
+      setAskingSkip(true);
       return;
+    }
+    go(STEP.contact);
+  };
+
+  const confirmSkip = () => {
+    setAskingSkip(false);
     go(STEP.contact);
   };
 
@@ -164,7 +163,6 @@ export function useQuoteForm() {
 
   return {
     mode,
-    setMode,
     step,
     go,
     drawings,
@@ -190,6 +188,9 @@ export function useQuoteForm() {
     invalid,
     fieldRefs,
     leaveContent,
+    askingSkip,
+    setAskingSkip,
+    confirmSkip,
     leaveContact,
     receipt,
     submit,

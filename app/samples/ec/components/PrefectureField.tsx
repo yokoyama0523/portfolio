@@ -1,10 +1,7 @@
 import { pickPrefecture, prefectures } from "../content/prefectures";
-import {
-  control,
-  error as errorClass,
-  label as labelClass,
-  required as requiredClass,
-} from "../ui";
+import { FormField } from "./form/FormField";
+import { ShopSelect } from "./form/ShopSelect";
+import { NativeSelectOption } from "./ui/native-select";
 
 type Props = {
   id: string;
@@ -26,26 +23,21 @@ export function PrefectureField({
   invalid = false,
 }: Props) {
   return (
-    <div>
-      <label className={labelClass} htmlFor={id}>
-        {label}
-        {required && <em className={requiredClass}>{required}</em>}
-      </label>
-      <select
+    <FormField id={id} label={label} required={required} error={error} invalid={invalid}>
+      <ShopSelect
         id={id}
         name={id}
         required
         aria-invalid={invalid}
-        className={`${control} peer`}
+        autoComplete="address-level1"
         value={value}
         onChange={(event) => onChange(event.target.value)}
       >
-        <option value="">{pickPrefecture}</option>
+        <NativeSelectOption value="">{pickPrefecture}</NativeSelectOption>
         {prefectures.map((pref) => (
-          <option key={pref}>{pref}</option>
+          <NativeSelectOption key={pref}>{pref}</NativeSelectOption>
         ))}
-      </select>
-      {error && <div className={errorClass}>{error}</div>}
-    </div>
+      </ShopSelect>
+    </FormField>
   );
 }

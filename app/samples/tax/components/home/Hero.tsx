@@ -1,5 +1,6 @@
-import { cx } from "~/samples/shared/cx";
 import { home } from "../../content/home";
+import { cn } from "../../lib/utils";
+import { Highlighted } from "../Highlighted";
 
 const { hero, sheet } = home;
 
@@ -16,7 +17,7 @@ export function Hero() {
           {hero.title.map((line, i) => (
             <span
               key={line}
-              className={cx(
+              className={cn(
                 "block whitespace-nowrap max-sm:whitespace-normal motion-reduce:animate-none",
                 i === 1 ? "animate-up-late" : "animate-up",
               )}
@@ -55,7 +56,7 @@ export function Hero() {
               <dd className="num mt-0.5 text-sheet leading-figure font-light tracking-n2">
                 {row.value}
                 <small
-                  className={cx(
+                  className={cn(
                     "mt-1.5 block text-11 tracking-none",
                     row.trend ? trends[row.trend] : "text-mute",
                   )}
@@ -66,9 +67,9 @@ export function Hero() {
             </div>
           ))}
         </dl>
-        <p className="mt-5.5 border-t border-line pt-4 text-12.5 leading-say *:bg-transparent *:font-bold *:text-blue">
+        <p className="mt-5.5 border-t border-line pt-4 text-12.5 leading-say">
           <span className="mb-0.5 block text-11 font-bold text-blue">{sheet.sayLabel}</span>
-          {sheet.say}
+          <Highlighted parts={sheet.say} mark />
         </p>
         <div className="mt-4 flex justify-between text-10.5 text-mute">
           {sheet.foot.map((text) => (

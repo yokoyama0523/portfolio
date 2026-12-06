@@ -1,19 +1,23 @@
 import "@fontsource-variable/noto-sans-jp";
 import { Outlet, useMatches } from "react-router";
-import { cx } from "~/samples/shared/cx";
-import { SampleCredit } from "~/samples/shared/SampleCredit";
 import "./app.css";
+import { Credit } from "./components/Credit";
+import { pageText } from "./lib/chrome";
+import { cn } from "./lib/utils";
 
-type Handle = { root?: string };
+const textScale = {
+  home: "palt-tnum text-13 leading-loose",
+  form: "text-14 leading-body",
+};
 
 export default function TaxLayout() {
-  const page = useMatches().at(-1)?.handle as Handle | undefined;
+  const text = pageText(useMatches());
   return (
     <div
-      className={cx("credit-space bg-white font-jp tracking-2 text-ink antialiased", page?.root)}
+      className={cn("bg-white font-jp tracking-2 text-ink antialiased", text && textScale[text])}
     >
       <Outlet />
-      <SampleCredit />
+      <Credit />
     </div>
   );
 }

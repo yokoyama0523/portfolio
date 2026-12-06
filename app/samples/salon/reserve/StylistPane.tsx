@@ -1,52 +1,67 @@
-import { Img } from "~/samples/shared/Img";
+import type { ReactNode } from "react";
+import { Img } from "../components/Img";
+import { Label } from "../components/ui/label";
+import { RadioGroup, RadioGroupItem } from "../components/ui/radio-group";
 import { reserve } from "../content/reserve";
-import { fieldset, ghost, hint, legend, nav, primary } from "./ui";
+import { cn } from "../lib/utils";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.stylist;
-const photo =
-  "aspect-3/4 overflow-hidden border border-transparent bg-empty grayscale transition-filter duration-500 group-has-checked:filter-none group-has-checked:outline-2 group-has-checked:outline-offset-3 group-has-checked:outline-ink group-has-focus-visible:outline-2 group-has-focus-visible:outline-ink";
+
+function Portrait({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <div
+      className={cn(
+        "aspect-3/4 overflow-hidden border border-transparent bg-empty grayscale transition-filter duration-500 group-has-aria-checked:outline-2 group-has-aria-checked:outline-offset-3 group-has-aria-checked:outline-ink group-has-aria-checked:filter-none group-has-focus-visible:outline-2 group-has-focus-visible:outline-ink",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
 
 export function StylistPane({ form }: { form: ReserveForm }) {
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <p className={hint}>{text.hint}</p>
-        <div className="grid grid-cols-stylists gap-3">
-          {text.options.map((option) => (
-            <label key={option.name} className="group relative cursor-pointer">
-              <input
-                type="radio"
-                name="stylist"
-                value={option.name}
-                checked={form.stylist === option.name}
-                onChange={() => form.setStylist(option.name)}
-                className="absolute size-0 opacity-0"
-              />
-              {option.image ? (
-                <div className={photo}>
-                  <Img className="size-full object-cover" image={option.image} />
-                </div>
-              ) : (
-                <div className={`${photo} grid place-items-center font-en text-22 text-mute`}>
-                  {text.anyLabel}
-                </div>
-              )}
-              <b className="mt-2 block text-13 font-normal">{option.name}</b>
-              <small className="block text-11 text-mute">{option.note}</small>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      <div className={nav}>
-        <button type="button" className={ghost} onClick={() => form.go(STEP.menu)}>
-          {reserve.back}
-        </button>
-        <button type="button" className={primary} onClick={() => form.go(STEP.date)}>
-          {text.next}
-        </button>
-      </div>
+      <ReserveFieldset legend={text.legend} hint={text.hint}>
+        <RadioGroup
+          name="stylist"
+          value={form.stylist}
+          onValueChange={form.setStylist}
+          className="grid-cols-stylists gap-3"
+        >
+          {text.options.map((option, i) => {
+            const id = `stylist-${i}`;
+            return (
+              <Label
+                key={option.name}
+                htmlFor={id}
+                className="group relative block w-full cursor-pointer text-13.5 leading-body font-light"
+              >
+                <RadioGroupItem id={id} value={option.name} className="sr-only" />
+                {option.image ? (
+                  <Portrait>
+                    <Img className="size-full object-cover" image={option.image} />
+                  </Portrait>
+                ) : (
+                  <Portrait className="grid place-items-center font-en text-22 text-mute">
+                    {text.anyLabel}
+                  </Portrait>
+                )}
+                <b className="mt-2 block text-13 font-normal">{option.name}</b>
+                <small className="block text-11 text-mute">{option.note}</small>
+              </Label>
+            );
+          })}
+        </RadioGroup>
+      </ReserveFieldset>
+      <StepNav
+        back={{ label: reserve.back, onClick: () => form.go(STEP.menu) }}
+        next={{ label: text.next, onClick: () => form.go(STEP.date) }}
+      />
     </section>
   );
 }

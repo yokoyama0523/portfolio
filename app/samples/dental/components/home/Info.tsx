@@ -1,11 +1,12 @@
 import { Link } from "react-router";
-import { dotDate, newsPath, usePublicNews } from "../../admin/news";
 import { clinic, hours } from "../../content/clinic";
 import { home } from "../../content/home";
 import { latestNewsCount } from "../../content/news";
-import { HoursNotes, HoursTable } from "../HoursTable";
+import { dotDate, newsPath, usePublicNews } from "../../store/news";
+import { HoursNotes } from "../HoursNotes";
+import { HoursTable } from "../HoursTable";
 import { NewsTag } from "../NewsTag";
-import { telNote, telNumber } from "../ui";
+import { TelLink } from "../TelLink";
 
 const head = "flex items-baseline justify-between gap-4 border-b border-ink pb-3.5";
 const headTitle = "font-min text-19 font-semibold leading-normal tracking-14";
@@ -51,10 +52,7 @@ export function Info() {
         <HoursTable className="mt-1.5 text-14" headClassName="pt-3.5" />
         <HoursNotes />
         <p className="mt-5.5 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-          <small className={telNote}>{home.hours.telLabel}</small>
-          <a className={`${telNumber} text-28 max-xs:text-26`} href={clinic.telHref}>
-            {clinic.tel}
-          </a>
+          <TelLink label={home.hours.telLabel} className="text-28 max-xs:text-26" />
         </p>
       </section>
     </div>

@@ -2,7 +2,6 @@ import { useGSAP } from "@gsap/react";
 import { useRef } from "react";
 import { gsap } from "../animation";
 import { studio } from "../content/studio";
-import { jp } from "../ui";
 
 export function Numbers({ animate }: { animate: boolean }) {
   const root = useRef<HTMLElement>(null);
@@ -41,7 +40,7 @@ export function Numbers({ animate }: { animate: boolean }) {
           >
             {item.value}
           </b>
-          <span className={`${jp} text-13 text-ink-2`}>{item.label}</span>
+          <span className={`font-jp tracking-4 text-13 text-ink-2`}>{item.label}</span>
         </div>
       ))}
     </section>

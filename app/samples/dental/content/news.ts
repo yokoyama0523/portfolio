@@ -9,6 +9,8 @@ export const newsPage = {
     slug: "news/",
     description: "まどべ歯科のお知らせ。休診日、予約、診療のお知らせです。",
   },
+  pageTitle: (category: string, page: number) =>
+    [category, page > 1 ? `${page}ページ目` : "", "お知らせ"].filter(Boolean).join("｜"),
   title: "お知らせ",
   lead: ["休診日や、予約・診療についてのお知らせです。"],
   image: image("window.jpg"),
