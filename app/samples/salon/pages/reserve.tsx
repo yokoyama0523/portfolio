@@ -1,5 +1,6 @@
 import { StepIndicator } from "../components/form/StepIndicator";
 import { reserve } from "../content/reserve";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
 import { ContactPane } from "../reserve/ContactPane";
@@ -13,7 +14,7 @@ import { STEP, useReserveForm } from "../reserve/useReserveForm";
 
 export const meta = () => pageMeta(reserve.meta);
 
-export const handle = { root: "text-13.5 leading-body font-light" };
+export const handle: ChromeHandle = { text: "form" };
 
 const panes = {
   [STEP.menu]: MenuPane,

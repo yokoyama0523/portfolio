@@ -7,11 +7,12 @@ import { Shop } from "../components/home/Shop";
 import { Stylists } from "../components/home/Stylists";
 import { home } from "../content/home";
 import { salon } from "../content/salon";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
 export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "palt text-12.5 leading-loose font-normal" };
+export const handle: ChromeHandle = { text: "home" };
 
 export default function SalonHome() {
   return (
