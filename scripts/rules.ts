@@ -99,7 +99,7 @@ const specifiersOf = (text: string, globs: boolean) =>
     ].map((match) => match[1]),
   );
 
-const shadcnPart = /^app\/samples\/[^/]+\/components\/ui\//;
+const shadcnPart = /^app\/(?:samples\/[^/]+|site)\/components\/ui\//;
 const appCode = /^app\//;
 const sampleRoot = /^(app\/samples\/[^/]+)\//;
 const legacyRedirect = /^app\/samples\/[^/]+\/legacy\//;

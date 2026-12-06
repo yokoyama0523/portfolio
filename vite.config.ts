@@ -10,7 +10,7 @@ const sampleCn = (): Plugin => ({
   enforce: "pre",
   resolveId(source, importer) {
     if (source !== "cn" || !importer) return null;
-    const home = importer.match(/^(.*\/app\/samples\/[^/]+)\//)?.[1];
+    const home = importer.match(/^(.*\/app\/(?:samples\/[^/]+|site))\//)?.[1];
     const utils = home && `${home}/lib/utils.ts`;
     return utils && importer !== utils && existsSync(utils) ? utils : null;
   },
