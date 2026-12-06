@@ -1,67 +1,72 @@
+import { useId } from "react";
+import { toast } from "sonner";
+import { Button } from "../../components/ui/button";
+import { Input } from "../../components/ui/input";
+import { Textarea } from "../../components/ui/textarea";
 import { legalFields, settingsPage } from "../../content/office/settings";
-import { useOffice } from "../../store/office/OfficeContext";
-import { useToast } from "../../ui/ToastContext";
-import { Field, Lead, Panel, SaveBar, useDraft } from "../kit";
-import { control, quiet } from "../ui";
+import { FormRow } from "../common/FormRow";
+import { LeaveGuard } from "../common/LeaveGuard";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import { SaveBar } from "../common/SaveBar";
+import type { ScreenProps } from "../screens";
+import { useLegalSettings } from "./useLegalSettings";
 
 const text = settingsPage.legal;
 
-export function LegalSettings() {
-  const office = useOffice();
-  const toast = useToast();
-  const { draft, set, setDraft, dirty, reset } = useDraft(office.data?.legal ?? {});
-  const profile = office.data?.profile ?? {};
-  const fill = () => {
-    setDraft((current) => ({
-      ...current,
-      seller: profile.company ?? current.seller,
-      manager: profile.representative ?? current.manager,
-      address: `〒${profile.zip} ${profile.address}`,
-      tel: `${profile.tel}（受付 ${profile.hours}）`,
-      email: profile.email ?? current.email,
-    }));
-    toast(text.filled);
-  };
+export function LegalSettings({ title }: ScreenProps) {
+  const formId = useId();
+  const legal = useLegalSettings();
+  const { draft, set, dirty, reset } = legal;
   return (
     <>
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <Lead>{text.lead}</Lead>
-        <button type="button" className={quiet} onClick={fill}>
-          {text.fromStore}
-        </button>
-      </div>
+      <PageHeader
+        title={title}
+        description={text.lead}
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => {
+              legal.fillFromStore();
+              toast.success(text.filled);
+            }}
+          >
+            {text.fromStore}
+          </Button>
+        }
+      />
       <div className="grid grid-cols-two items-start gap-4 max-md:grid-cols-one">
         <Panel>
-          <div className="grid grid-cols-one gap-4">
-            {legalFields.map((field) => (
-              <Field key={field.id} label={field.label}>
-                {field.rows > 1 ? (
-                  <textarea
-                    className={`${control} h-auto py-2 leading-relaxed`}
-                    rows={field.rows + 1}
-                    value={draft[field.id] ?? ""}
-                    onChange={(event) => set(field.id, event.target.value)}
-                  />
-                ) : (
-                  <input
-                    className={control}
-                    value={draft[field.id] ?? ""}
-                    onChange={(event) => set(field.id, event.target.value)}
-                  />
-                )}
-              </Field>
-            ))}
+          <div className="grid gap-4">
+            {legalFields.map((field) => {
+              const id = `${formId}-${field.id}`;
+              return (
+                <FormRow key={field.id} id={id} label={field.label}>
+                  {field.rows > 1 ? (
+                    <Textarea
+                      id={id}
+                      rows={field.rows + 1}
+                      value={draft[field.id] ?? ""}
+                      onChange={(event) => set(field.id, event.target.value)}
+                    />
+                  ) : (
+                    <Input
+                      id={id}
+                      value={draft[field.id] ?? ""}
+                      onChange={(event) => set(field.id, event.target.value)}
+                    />
+                  )}
+                </FormRow>
+              );
+            })}
           </div>
         </Panel>
-        <Panel title={text.preview} className="sticky top-24 max-md:static">
-          <h3 className="mb-4 text-14 font-medium">{text.previewTitle}</h3>
-          <dl className="grid text-12">
+        <Panel title={text.preview} className="sticky top-20 max-md:static">
+          <h2 className="mb-4 text-sm font-semibold">{text.previewTitle}</h2>
+          <dl className="grid text-xs">
             {legalFields.map((field) => (
-              <div
-                key={field.id}
-                className="grid grid-cols-detail gap-3 border-t border-line py-2.5"
-              >
-                <dt className="text-mute">{field.label}</dt>
+              <div key={field.id} className="grid grid-cols-detail gap-3 border-t py-2.5">
+                <dt className="text-muted-foreground">{field.label}</dt>
                 <dd className="leading-relaxed whitespace-pre-wrap">{draft[field.id]}</dd>
               </div>
             ))}
@@ -72,10 +77,11 @@ export function LegalSettings() {
         dirty={dirty}
         onDiscard={reset}
         onSave={() => {
-          office.update("legal", () => draft);
-          toast(settingsPage.saved);
+          legal.save();
+          toast.success(settingsPage.saved);
         }}
       />
+      <LeaveGuard when={dirty} />
     </>
   );
 }

@@ -1,109 +1,116 @@
+import { useId } from "react";
+import { toast } from "sonner";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "../../components/ui/field";
+import { Input } from "../../components/ui/input";
+import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group";
+import { Separator } from "../../components/ui/separator";
 import { settingsPage } from "../../content/office/settings";
-import { useOffice } from "../../store/office/OfficeContext";
 import type { TaxSettings as Tax } from "../../store/office/types";
 import { yen } from "../../store/pricing";
-import { useToast } from "../../ui/ToastContext";
-import { Field, SaveBar, useDraft } from "../kit";
-import { control, mute, smallControl } from "../ui";
-import { Section, toNumber } from "./parts";
+import { FormRow } from "../common/FormRow";
+import { LeaveGuard } from "../common/LeaveGuard";
+import { NumberInput } from "../common/NumberInput";
+import { PageHeader } from "../common/PageHeader";
+import { SaveBar } from "../common/SaveBar";
+import { SettingsSection } from "../common/SettingsSection";
+import type { ScreenProps } from "../screens";
+import { TAX_EXAMPLE, useTaxSettings } from "./useTaxSettings";
 
 const text = settingsPage.tax;
-const EXAMPLE = 198000;
-const displays = Object.keys(text.displayOptions) as Tax["display"][];
-const roundings = Object.keys(text.roundingOptions) as Tax["rounding"][];
-const round = { floor: Math.floor, round: Math.round, ceil: Math.ceil };
+const rates = ["rate", "reduced"] as const;
+const displays: Tax["display"][] = ["included", "excluded"];
+const roundings: Tax["rounding"][] = ["floor", "round", "ceil"];
 
-const fallback: Tax = { rate: 10, reduced: 8, display: "included", rounding: "floor", invoice: "" };
-
-export function TaxSettings() {
-  const office = useOffice();
-  const toast = useToast();
-  const { draft, set, dirty, reset } = useDraft(office.data?.tax ?? fallback);
-  const tax = round[draft.rounding]((EXAMPLE * draft.rate) / (100 + draft.rate));
-  const validInvoice = /^T\d{13}$/.test(draft.invoice);
+export function TaxSettings({ title }: ScreenProps) {
+  const formId = useId();
+  const field = (key: string) => `${formId}-${key}`;
+  const tax = useTaxSettings();
+  const { draft, set } = tax;
   return (
     <>
-      <div className="max-w-auth">
-        <Section title={text.rateTitle} lead={text.lead}>
+      <PageHeader title={title} description={text.lead} />
+      <div>
+        <SettingsSection title={text.rateTitle} lead={text.reducedNote}>
           <div className="flex flex-wrap gap-6">
-            {(["rate", "reduced"] as const).map((key) => (
-              <div key={key} className="grid gap-1.5">
-                <span className={mute}>{text[key]}</span>
-                <span className="inline-flex items-center gap-1.5">
-                  <input
-                    className={smallControl}
-                    type="number"
-                    min={0}
-                    max={30}
-                    aria-label={text[key]}
-                    value={draft[key]}
-                    onChange={(event) => set(key, toNumber(event.target.value))}
-                  />
-                  <span className={mute}>{text.percent}</span>
-                </span>
-              </div>
+            {rates.map((key) => (
+              <FormRow key={key} id={field(key)} label={text[key]} className="w-28">
+                <NumberInput
+                  id={field(key)}
+                  value={draft[key]}
+                  unit={text.percent}
+                  grouped={false}
+                  onChange={(value) => set(key, Math.min(30, value))}
+                />
+              </FormRow>
             ))}
           </div>
-          <p className={mute}>{text.reducedNote}</p>
-          <p className="font-en text-12.5 tabular-nums">{text.example(yen(EXAMPLE), yen(tax))}</p>
-        </Section>
-        <Section title={text.display}>
-          <fieldset className="grid gap-2">
-            <legend className="sr-only">{text.display}</legend>
-            {displays.map((value) => (
-              <label key={value} className="flex items-center gap-2.5 text-12.5">
-                <input
-                  type="radio"
-                  name="display"
-                  className="size-3.5 accent-ink"
-                  checked={draft.display === value}
-                  onChange={() => set("display", value)}
-                />
-                {text.displayOptions[value]}
-              </label>
-            ))}
-            <p className={`${mute} mt-1`}>{text.displayNote}</p>
-          </fieldset>
-          <hr className="border-line" />
-          <fieldset className="grid gap-2">
-            <legend className={`${mute} mb-2`}>{text.rounding}</legend>
-            <div className="flex flex-wrap gap-5">
-              {roundings.map((value) => (
-                <label key={value} className="flex items-center gap-2.5 text-12.5">
-                  <input
-                    type="radio"
-                    name="rounding"
-                    className="size-3.5 accent-ink"
-                    checked={draft.rounding === value}
-                    onChange={() => set("rounding", value)}
-                  />
-                  {text.roundingOptions[value]}
-                </label>
+          <p className="font-en text-sm tabular-nums">
+            {text.example(yen(TAX_EXAMPLE), yen(tax.exampleTax))}
+          </p>
+        </SettingsSection>
+        <SettingsSection title={text.display}>
+          <FieldSet>
+            <FieldLegend className="sr-only">{text.display}</FieldLegend>
+            <RadioGroup
+              value={draft.display}
+              onValueChange={(value) => set("display", value as Tax["display"])}
+            >
+              {displays.map((value) => (
+                <Field key={value} orientation="horizontal">
+                  <RadioGroupItem id={field(value)} value={value} />
+                  <FieldLabel htmlFor={field(value)} className="font-normal">
+                    {text.displayOptions[value]}
+                  </FieldLabel>
+                </Field>
               ))}
-            </div>
-          </fieldset>
-        </Section>
-        <Section title={text.invoiceTitle}>
-          <Field label={text.invoice} hint={text.invoiceHint}>
-            <input
-              className={`${control} font-en tracking-4`}
+            </RadioGroup>
+            <p className="text-sm text-muted-foreground">{text.displayNote}</p>
+          </FieldSet>
+          <Separator />
+          <FieldSet>
+            <FieldLegend variant="label">{text.rounding}</FieldLegend>
+            <RadioGroup
+              className="flex flex-wrap gap-5"
+              value={draft.rounding}
+              onValueChange={(value) => set("rounding", value as Tax["rounding"])}
+            >
+              {roundings.map((value) => (
+                <Field key={value} orientation="horizontal" className="w-auto">
+                  <RadioGroupItem id={field(value)} value={value} />
+                  <FieldLabel htmlFor={field(value)} className="font-normal">
+                    {text.roundingOptions[value]}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+          </FieldSet>
+        </SettingsSection>
+        <SettingsSection title={text.invoiceTitle}>
+          <FormRow
+            id={field("invoice")}
+            label={text.invoice}
+            hint={text.invoiceHint}
+            error={tax.invoiceInvalid ? text.invoiceError : undefined}
+          >
+            <Input
+              id={field("invoice")}
+              className="font-en tracking-wider"
               value={draft.invoice}
-              aria-invalid={draft.invoice && !validInvoice ? true : undefined}
-              onChange={(event) =>
-                set("invoice", event.target.value.toUpperCase().replace(/[^T0-9]/g, ""))
-              }
+              aria-invalid={tax.invoiceInvalid || undefined}
+              onChange={(event) => tax.setInvoice(event.target.value)}
             />
-          </Field>
-        </Section>
+          </FormRow>
+        </SettingsSection>
       </div>
       <SaveBar
-        dirty={dirty}
-        onDiscard={reset}
+        dirty={tax.dirty}
+        onDiscard={tax.reset}
         onSave={() => {
-          office.update("tax", () => draft);
-          toast(settingsPage.saved);
+          tax.save();
+          toast.success(settingsPage.saved);
         }}
       />
+      <LeaveGuard when={tax.dirty} />
     </>
   );
 }

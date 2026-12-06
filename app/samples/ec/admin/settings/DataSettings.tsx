@@ -1,55 +1,52 @@
+import { RotateCcwIcon } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "../../components/ui/button";
 import { settingsPage } from "../../content/office/settings";
-import { useOffice } from "../../store/office/OfficeContext";
-import { useShop } from "../../store/ShopContext";
-import { useToast } from "../../ui/ToastContext";
-import { Lead, Panel } from "../kit";
-import { secondary } from "../ui";
+import { ConfirmButton } from "../common/ConfirmButton";
+import { KpiCard } from "../common/KpiCard";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import type { ScreenProps } from "../screens";
+import { useDataSettings } from "./useDataSettings";
 
 const text = settingsPage.data;
 
-export function DataSettings() {
-  const shop = useShop();
-  const office = useOffice();
-  const toast = useToast();
-  const data = office.data;
-  const counts = {
-    orders: shop.orders.all.length,
-    users: Object.keys(shop.users).length,
-    returns: data?.returns.length ?? 0,
-    inquiries: data?.inquiries.length ?? 0,
-    newsletters: data?.newsletters.length ?? 0,
-    coupons: data?.coupons.length ?? 0,
-  };
+export function DataSettings({ title }: ScreenProps) {
+  const { counts, reset } = useDataSettings();
+  const keys = Object.keys(counts) as (keyof typeof counts)[];
   return (
-    <div className="max-w-auth">
-      <Lead>{text.lead}</Lead>
-      <Panel title={text.counts}>
-        <dl className="grid grid-cols-three gap-x-6 gap-y-4 max-md:grid-cols-two">
-          {(Object.keys(counts) as (keyof typeof counts)[]).map((key) => (
-            <div key={key} className="grid gap-1">
-              <dt className="text-12 text-mute">{text.labels[key]}</dt>
-              <dd className="font-en text-18 font-light tabular-nums">{text.unit(counts[key])}</dd>
-            </div>
+    <>
+      <PageHeader title={title} description={text.lead} />
+      <section className="grid gap-3">
+        <h2 className="text-sm font-semibold">{text.counts}</h2>
+        <div className="grid grid-cols-three gap-3 max-md:grid-cols-two">
+          {keys.map((key) => (
+            <KpiCard key={key} label={text.labels[key]} value={text.unit(counts[key])} />
           ))}
-        </dl>
-      </Panel>
-      <Panel className="mt-4">
-        <p className="text-12.5 leading-cozy text-body-soft">{text.resetText}</p>
-        <div className="mt-4 flex justify-end">
-          <button
-            type="button"
-            className={`${secondary} text-sale`}
-            onClick={() => {
-              if (!window.confirm(text.confirm)) return;
-              shop.admin.reset();
-              office.reload();
-              toast(text.done);
+        </div>
+      </section>
+      <Panel className="border-destructive/30">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <p className="max-w-prose text-sm leading-relaxed text-muted-foreground">
+            {text.resetText}
+          </p>
+          <ConfirmButton
+            title={text.reset}
+            description={text.confirm}
+            confirm={text.reset}
+            destructive
+            onConfirm={() => {
+              reset();
+              toast.success(text.done);
             }}
           >
-            {text.reset}
-          </button>
+            <Button variant="destructive">
+              <RotateCcwIcon />
+              {text.reset}
+            </Button>
+          </ConfirmButton>
         </div>
       </Panel>
-    </div>
+    </>
   );
 }

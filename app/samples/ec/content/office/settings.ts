@@ -333,6 +333,7 @@ export const settingsPage = {
     invoiceTitle: "インボイス制度",
     invoice: "適格請求書発行事業者の登録番号",
     invoiceHint: "T と13桁の数字。納品書と領収書に載ります。",
+    invoiceError: "T のあとに13桁の数字を入れてください。",
     percent: "%",
     example: (price: string, tax: string) => `例：${price} のうち消費税 ${tax}`,
   },
@@ -355,6 +356,7 @@ export const settingsPage = {
     tested: "管理者のアドレスにテストメールを送りました",
     restore: "初期の文面に戻す",
     restored: "初期の文面に戻しました",
+    notFound: "このメールは見つかりませんでした。",
   },
   staff: {
     lead: "管理画面にログインできるスタッフです。役割ごとに、使える画面が決まります。",
@@ -367,7 +369,6 @@ export const settingsPage = {
       status: "状態",
     },
     roles: "役割と権限",
-    online: "ログイン中",
     hoursAgo: (hours: number) =>
       hours < 1 ? "ログイン中" : hours < 24 ? `${hours}時間前` : `${Math.floor(hours / 24)}日前`,
     twoFactorOn: "設定済み",

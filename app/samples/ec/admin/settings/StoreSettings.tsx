@@ -1,12 +1,22 @@
+import { useId } from "react";
+import { toast } from "sonner";
+import { Input } from "../../components/ui/input";
 import { profileFields, settingsPage } from "../../content/office/settings";
-import { useOffice } from "../../store/office/OfficeContext";
-import { useToast } from "../../ui/ToastContext";
-import { Field, SaveBar, useDraft } from "../kit";
-import { control } from "../ui";
-import { Section } from "./parts";
+import { cn } from "../../lib/utils";
+import type { StoreProfile } from "../../store/office/types";
+import { FormRow } from "../common/FormRow";
+import { LeaveGuard } from "../common/LeaveGuard";
+import { PageHeader } from "../common/PageHeader";
+import { SaveBar } from "../common/SaveBar";
+import { SettingsSection } from "../common/SettingsSection";
+import type { ScreenProps } from "../screens";
+import { useOfficeDraft } from "./useOfficeDraft";
 
 const text = settingsPage.store;
-const groups = [
+const empty: StoreProfile = {};
+type FieldId = (typeof profileFields)[number]["id"];
+
+const groups: { title: string; ids: FieldId[] }[] = [
   {
     title: text.sections.basics,
     ids: ["storeName", "company", "representative", "zip", "address"],
@@ -14,48 +24,49 @@ const groups = [
   { title: text.sections.contact, ids: ["tel", "email", "hours"] },
   { title: text.sections.salon, ids: ["salon", "salonHours"] },
 ];
+const wide: FieldId[] = ["address", "hours", "salon"];
+const latin: FieldId[] = ["zip", "tel", "email"];
 
-export function StoreSettings() {
-  const office = useOffice();
-  const toast = useToast();
-  const { draft, set, dirty, reset } = useDraft(office.data?.profile ?? {});
+export function StoreSettings({ title }: ScreenProps) {
+  const formId = useId();
+  const { draft, set, dirty, reset, save } = useOfficeDraft("profile", empty);
   return (
     <>
-      <div className="max-w-auth">
-        {groups.map((group, index) => (
-          <Section key={group.title} title={group.title} lead={index === 0 ? text.lead : undefined}>
+      <PageHeader title={title} description={text.lead} />
+      <div>
+        {groups.map((group) => (
+          <SettingsSection key={group.title} title={group.title}>
             <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
               {profileFields
                 .filter((field) => group.ids.includes(field.id))
                 .map((field) => (
-                  <Field
+                  <FormRow
                     key={field.id}
+                    id={`${formId}-${field.id}`}
                     label={field.label}
-                    className={
-                      field.id === "address" || field.id === "salon" || field.id === "hours"
-                        ? "col-span-full"
-                        : ""
-                    }
+                    className={cn(wide.includes(field.id) && "col-span-full")}
                   >
-                    <input
-                      className={`${control} ${field.id === "email" || field.id === "tel" || field.id === "zip" ? "font-en" : ""}`}
+                    <Input
+                      id={`${formId}-${field.id}`}
+                      className={cn(latin.includes(field.id) && "font-en")}
                       value={draft[field.id] ?? ""}
                       onChange={(event) => set(field.id, event.target.value)}
                     />
-                  </Field>
+                  </FormRow>
                 ))}
             </div>
-          </Section>
+          </SettingsSection>
         ))}
       </div>
       <SaveBar
         dirty={dirty}
         onDiscard={reset}
         onSave={() => {
-          office.update("profile", () => draft);
-          toast(settingsPage.saved);
+          save();
+          toast.success(settingsPage.saved);
         }}
       />
+      <LeaveGuard when={dirty} />
     </>
   );
 }

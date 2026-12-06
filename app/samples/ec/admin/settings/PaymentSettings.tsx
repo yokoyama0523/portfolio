@@ -1,174 +1,174 @@
+import { useId } from "react";
+import { toast } from "sonner";
+import { Checkbox } from "../../components/ui/checkbox";
+import { Field, FieldLabel, FieldLegend, FieldSet } from "../../components/ui/field";
+import { RadioGroup, RadioGroupItem } from "../../components/ui/radio-group";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "../../components/ui/table";
 import { adminPage } from "../../content/admin";
 import { settingsPage } from "../../content/office/settings";
 import { allBrands } from "../../content/shipping";
 import { yen } from "../../store/pricing";
-import { useShop } from "../../store/ShopContext";
-import type { Capture, Payment, Settings } from "../../store/types";
-import { useToast } from "../../ui/ToastContext";
-import { Badge, SaveBar, Toggle, useDraft } from "../kit";
-import { check, mute, smallControl, tableBase, td, th, thRight } from "../ui";
-import { Section, toNumber, YenField, YenInput } from "./parts";
+import type { Capture } from "../../store/types";
+import { FormRow } from "../common/FormRow";
+import { LeaveGuard } from "../common/LeaveGuard";
+import { NumberInput } from "../common/NumberInput";
+import { PageHeader } from "../common/PageHeader";
+import { SaveBar } from "../common/SaveBar";
+import { SettingsSection } from "../common/SettingsSection";
+import { StatusBadge } from "../common/StatusBadge";
+import { SwitchRow } from "../common/SwitchRow";
+import type { ScreenProps } from "../screens";
+import { paymentMethods, useShopSettings } from "./useShopSettings";
 
 const text = settingsPage.payments;
 const cod = adminPage.settings.payment;
-const methods = Object.keys(text.methodNames) as Payment[];
-const captures = Object.keys(text.captureOptions) as Capture[];
+const units = adminPage.settings;
+const captures: Capture[] = ["order", "ship"];
 
-export function PaymentSettings() {
-  const { settings, admin } = useShop();
-  const toast = useToast();
-  const { draft, setDraft, dirty, reset } = useDraft<Settings>(settings);
-  const set = (changes: Partial<Settings>) => setDraft((current) => ({ ...current, ...changes }));
+export function PaymentSettings({ title }: ScreenProps) {
+  const formId = useId();
+  const field = (key: string) => `${formId}-${key}`;
+  const settings = useShopSettings();
+  const { draft, patch } = settings;
+  const cvsOn = draft.methods.includes("cvs");
 
   return (
     <>
-      <div className="max-w-auth">
-        <Section title={text.methods} lead={text.methodsLead}>
-          <div className="grid gap-3">
-            {methods.map((method) => (
-              <Toggle
+      <PageHeader title={title} />
+      <div>
+        <SettingsSection title={text.methods} lead={text.methodsLead}>
+          <div className="grid gap-4">
+            {paymentMethods.map((method) => (
+              <SwitchRow
                 key={method}
                 checked={draft.methods.includes(method)}
                 disabled={method === "card"}
                 label={text.methodNames[method]}
-                onChange={(on) =>
-                  set({
-                    methods: methods.filter((item) =>
-                      item === method ? on : draft.methods.includes(item),
-                    ),
-                  })
-                }
+                onChange={(on) => settings.toggleMethod(method, on)}
               />
             ))}
           </div>
-          <p className="flex items-center gap-2 border-t border-line pt-4 text-12.5">
-            <span className={mute}>{text.providerTitle}</span>
-            <Badge tone="ok">{text.provider}</Badge>
+          <p className="flex flex-wrap items-center gap-2 border-t pt-4 text-sm">
+            <span className="text-muted-foreground">{text.providerTitle}</span>
+            <StatusBadge tone="ok">{text.provider}</StatusBadge>
           </p>
-        </Section>
+        </SettingsSection>
 
-        <Section title={text.card}>
-          <fieldset>
-            <legend className={`${mute} mb-2.5`}>{text.brands}</legend>
-            <div className="flex flex-wrap gap-x-5 gap-y-2.5">
+        <SettingsSection title={text.card}>
+          <FieldSet>
+            <FieldLegend variant="label">{text.brands}</FieldLegend>
+            <div className="flex flex-wrap gap-x-5 gap-y-3">
               {allBrands.map((brand) => (
-                <label
-                  key={brand}
-                  className="inline-flex cursor-pointer items-center gap-2 text-12.5"
-                >
-                  <input
-                    className={check}
-                    type="checkbox"
+                <Field key={brand} orientation="horizontal" className="w-auto">
+                  <Checkbox
+                    id={field(brand)}
                     checked={draft.brands.includes(brand)}
-                    onChange={() =>
-                      set({
-                        brands: allBrands.filter((item) =>
-                          item === brand
-                            ? !draft.brands.includes(brand)
-                            : draft.brands.includes(item),
-                        ),
-                      })
-                    }
+                    onCheckedChange={(on) => settings.toggleBrand(brand, on === true)}
                   />
-                  <span className="font-en">{brand}</span>
-                </label>
+                  <FieldLabel htmlFor={field(brand)} className="font-en font-normal">
+                    {brand}
+                  </FieldLabel>
+                </Field>
               ))}
             </div>
-          </fieldset>
-          <Toggle
+          </FieldSet>
+          <SwitchRow
             checked={draft.secure}
             label={text.secure}
             hint={text.secureNote}
-            onChange={(secure) => set({ secure })}
+            onChange={(secure) => patch({ secure })}
           />
-          <fieldset className="grid gap-2">
-            <legend className={`${mute} mb-2`}>{text.capture}</legend>
-            {captures.map((capture) => (
-              <label key={capture} className="flex items-center gap-2.5 text-12.5">
-                <input
-                  type="radio"
-                  name="capture"
-                  className="size-3.5 accent-ink"
-                  checked={draft.capture === capture}
-                  onChange={() => set({ capture })}
-                />
-                {text.captureOptions[capture]}
-              </label>
-            ))}
-            <p className={`${mute} mt-1 leading-relaxed`}>{text.captureNote}</p>
-          </fieldset>
-        </Section>
+          <FieldSet>
+            <FieldLegend variant="label">{text.capture}</FieldLegend>
+            <RadioGroup
+              value={draft.capture}
+              onValueChange={(value) => patch({ capture: value as Capture })}
+            >
+              {captures.map((capture) => (
+                <Field key={capture} orientation="horizontal">
+                  <RadioGroupItem id={field(capture)} value={capture} />
+                  <FieldLabel htmlFor={field(capture)} className="font-normal">
+                    {text.captureOptions[capture]}
+                  </FieldLabel>
+                </Field>
+              ))}
+            </RadioGroup>
+            <p className="text-sm text-muted-foreground">{text.captureNote}</p>
+          </FieldSet>
+        </SettingsSection>
 
-        <Section title={text.cvs}>
-          <div className="grid gap-1.5">
-            <span className={mute}>{text.cvsDays}</span>
-            <span className="inline-flex items-center gap-1.5">
-              <input
-                className={smallControl}
-                type="number"
-                min={1}
-                max={14}
-                aria-label={text.cvsDays}
+        <SettingsSection title={text.cvs}>
+          <FormRow id={field("cvsDays")} label={text.cvsDays} hint={text.cvsNote}>
+            <div>
+              <NumberInput
+                id={field("cvsDays")}
+                className="w-40"
                 value={draft.cvsDays}
-                disabled={!draft.methods.includes("cvs")}
-                onChange={(event) => set({ cvsDays: Math.max(1, toNumber(event.target.value)) })}
+                unit={text.cvsDaysUnit}
+                min={1}
+                disabled={!cvsOn}
+                onChange={(cvsDays) => patch({ cvsDays })}
               />
-              <span className={mute}>{text.cvsDaysUnit}</span>
-            </span>
-            <p className={`${mute} leading-relaxed`}>{text.cvsNote}</p>
-          </div>
-        </Section>
+            </div>
+          </FormRow>
+        </SettingsSection>
 
-        <Section title={cod.title} lead={cod.text}>
-          <div className="relative -mx-5 -mt-5 overflow-x-auto">
-            <table className={tableBase}>
-              <thead>
-                <tr>
-                  <th className={th}>{cod.columns.upTo}</th>
-                  <th className={thRight}>{cod.columns.fee}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {draft.codTiers.map((tier, i) => (
-                  <tr key={tier.upTo}>
-                    <td className={`${td} font-en tabular-nums`}>{cod.upTo(yen(tier.upTo))}</td>
-                    <td className={`${td} w-36`}>
-                      <YenInput
-                        id={`cod-${tier.upTo}`}
+        <SettingsSection title={cod.title} lead={cod.text}>
+          <div className="-mx-5 -mt-5 border-b">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="px-5">{cod.columns.upTo}</TableHead>
+                  <TableHead className="px-5 text-right">{cod.columns.fee}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {draft.codTiers.map((tier) => (
+                  <TableRow key={tier.upTo} className="hover:bg-transparent">
+                    <TableCell className="px-5 font-en tabular-nums">
+                      {cod.upTo(yen(tier.upTo))}
+                    </TableCell>
+                    <TableCell className="w-40 px-5">
+                      <NumberInput
                         label={`${cod.upTo(yen(tier.upTo))} ${cod.columns.fee}`}
                         value={tier.fee}
-                        onChange={(fee) =>
-                          set({
-                            codTiers: draft.codTiers.map((item, index) =>
-                              index === i ? { ...item, fee } : item,
-                            ),
-                          })
-                        }
+                        unit={units.yen}
+                        onChange={(fee) => settings.setTier(tier.upTo, { fee })}
                       />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
           <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-            <YenField
-              id="s-limit"
-              label={cod.payLimit}
-              value={draft.payLimit}
-              onChange={(payLimit) => set({ payLimit })}
-            />
+            <FormRow id={field("limit")} label={cod.payLimit}>
+              <NumberInput
+                id={field("limit")}
+                value={draft.payLimit}
+                unit={units.yen}
+                onChange={(payLimit) => patch({ payLimit })}
+              />
+            </FormRow>
           </div>
-        </Section>
+        </SettingsSection>
       </div>
       <SaveBar
-        dirty={dirty}
-        onDiscard={reset}
+        dirty={settings.dirty}
+        onDiscard={settings.reset}
         onSave={() => {
-          admin.saveSettings(draft);
-          toast(settingsPage.saved);
+          settings.save();
+          toast.success(settingsPage.saved);
         }}
       />
+      <LeaveGuard when={settings.dirty} />
     </>
   );
 }
