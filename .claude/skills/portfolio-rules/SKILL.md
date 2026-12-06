@@ -11,7 +11,7 @@ description: このリポジトリ（ポートフォリオと制作サンプル�
 
 - 会話の始まり・再開・要約のあとに、この決まりを読み込ませる（`.claude/hooks/rules-context.ts`）。
 - Write・Edit のたびに、書き込む内容を `scripts/rules.ts` で確かめ、違反なら書き込みを止める（`.claude/hooks/guard.ts`）。
-- 作業を終える前にリポジトリ全体を確かめ、違反が残っていれば終わらせない（`.claude/hooks/stop.ts`）。
+- 依頼を受けたときの違反を控えておき（`.claude/hooks/baseline.ts`）、作業を終える前にリポジトリ全体を確かめて、その作業で増えた違反があれば終わらせない（`.claude/hooks/stop.ts`）。
 - `npm run check`（CI でも走る）が同じチェックをかける。
 
 ## 1. アーキテクチャ
