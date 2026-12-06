@@ -2,16 +2,22 @@ import "@fontsource-variable/noto-sans-jp";
 import "@fontsource/shippori-mincho/500.css";
 import "@fontsource/shippori-mincho/700.css";
 import { Outlet, useMatches } from "react-router";
-import { cx } from "./lib/cx";
 import "./app.css";
 import { Credit } from "./components/Credit";
+import { pageText } from "./lib/chrome";
+import { cn } from "./lib/utils";
 
-type Handle = { root?: string };
+const textScale = {
+  home: "palt text-13 leading-prose font-normal",
+  form: "text-13.5 leading-loose font-light",
+};
 
 export default function HouseLayout() {
-  const page = useMatches().at(-1)?.handle as Handle | undefined;
+  const text = pageText(useMatches());
   return (
-    <div className={cx("bg-white font-got tracking-4 text-sumi antialiased", page?.root)}>
+    <div
+      className={cn("bg-white font-got tracking-4 text-sumi antialiased", text && textScale[text])}
+    >
       <Outlet />
       <Credit />
     </div>

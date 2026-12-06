@@ -8,11 +8,12 @@ import { Perf } from "../components/home/Perf";
 import { Think } from "../components/home/Think";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
 export const meta = () => pageMeta(home.meta);
 
-export const handle = { root: "palt text-13 leading-prose font-normal" };
+export const handle: ChromeHandle = { text: "home" };
 
 export default function HouseHome() {
   return (

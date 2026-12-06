@@ -1,5 +1,6 @@
 import { StepIndicator } from "../components/form/StepIndicator";
 import { openhouse } from "../content/openhouse";
+import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../openhouse/ConfirmPane";
 import { ContactPane } from "../openhouse/ContactPane";
@@ -13,7 +14,7 @@ import { STEP, useOpenhouseForm } from "../openhouse/useOpenhouseForm";
 
 export const meta = () => pageMeta(openhouse.meta);
 
-export const handle = { root: "text-13.5 leading-loose font-light" };
+export const handle: ChromeHandle = { text: "form" };
 
 const panes = {
   [STEP.schedule]: SchedulePane,
