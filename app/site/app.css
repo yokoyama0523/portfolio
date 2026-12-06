@@ -1,5 +1,6 @@
 @import "tailwindcss" source(none);
 @source "./";
+@source inline("animate-delay-{0..1500..10}");
 
 @custom-variant mv-dark ([data-mv="dark"] &);
 @custom-variant in-current-page (:where(.group)[aria-current="page"] &);
@@ -199,6 +200,15 @@
   transition-property: padding;
   transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
   transition-duration: var(--tw-duration, var(--default-transition-duration));
+}
+
+@utility text-outline {
+  -webkit-text-stroke: 0.22em var(--color-charcoal);
+  paint-order: stroke fill;
+}
+
+@utility animate-delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
 }
 
 @utility underline-grow {

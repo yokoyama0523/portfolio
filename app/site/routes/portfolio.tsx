@@ -4,6 +4,7 @@ import { site } from "~/config";
 import { absoluteUrl } from "~/shared/meta";
 import { ContactBand } from "~/site/components/ContactBand";
 import { Lines } from "~/site/components/Lines";
+import { delayClass, fadeUpClass } from "~/site/components/MotionText";
 import { PageTitle } from "~/site/components/PageTitle";
 import { ResponsiveImg } from "~/site/components/ResponsiveImg";
 import { cases } from "~/site/data/cases";
@@ -134,10 +135,9 @@ export default function Portfolio() {
                 <li
                   key={`${category ?? "all"}-${c.id}`}
                   data-reveal
-                  className={filtered ? "animate-fade-up motion-reduce:animate-none" : undefined}
-                  style={
+                  className={
                     filtered
-                      ? { animationDelay: `${Math.min(i, STAGGER_LIMIT) * STAGGER_MS}ms` }
+                      ? `${fadeUpClass} ${delayClass(Math.min(i, STAGGER_LIMIT) * STAGGER_MS)}`
                       : undefined
                   }
                 >

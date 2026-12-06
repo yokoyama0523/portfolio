@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
 import { Breadcrumb } from "./Breadcrumb";
-import { delayStyle, fadeUpClass, RiseText } from "./MotionText";
+import { delayClass, fadeUpClass, RiseText } from "./MotionText";
 
-const SUBTITLE_DELAY_S = 0.35;
-const BODY_DELAY_S = 0.5;
+const SUBTITLE_DELAY_MS = 350;
+const BODY_DELAY_MS = 500;
 
 type Props = { en: string; jp: string; crumbs: [string, string][]; children?: ReactNode };
 
@@ -16,17 +16,12 @@ export function PageTitle({ en, jp, crumbs, children }: Props) {
           <RiseText text={en} />
         </span>{" "}
         <span
-          className={`mt-6 block text-md font-medium tracking-12 text-mute ${fadeUpClass}`}
-          style={delayStyle(SUBTITLE_DELAY_S)}
+          className={`mt-6 block text-md font-medium tracking-12 text-mute ${fadeUpClass} ${delayClass(SUBTITLE_DELAY_MS)}`}
         >
           {jp}
         </span>
       </h1>
-      {children && (
-        <div className={fadeUpClass} style={delayStyle(BODY_DELAY_S)}>
-          {children}
-        </div>
-      )}
+      {children && <div className={`${fadeUpClass} ${delayClass(BODY_DELAY_MS)}`}>{children}</div>}
     </div>
   );
 }

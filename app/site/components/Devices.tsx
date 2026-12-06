@@ -1,4 +1,4 @@
-import type { ResponsiveImage } from "~/samples/catalog";
+import type { ResponsiveImage } from "../data/samples";
 import { ResponsiveImg } from "./ResponsiveImg";
 
 type Props = { image: ResponsiveImage; sizes: string; alt?: string };

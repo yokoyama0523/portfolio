@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
-
-const RISE_STEP_S = 0.04;
+const RISE_STEP_MS = 40;
+const DELAY_STEP_MS = 10;
+const DELAY_MAX_MS = 1500;
 
 const HARD_SPACE = String.fromCharCode(0xa0);
 
@@ -8,9 +8,8 @@ const letters = (text: string, hardSpace = false) =>
   [...text].map((ch, i) => ({ ch: hardSpace && ch === " " ? HARD_SPACE : ch, id: `${i}-${ch}` }));
 
 export const fadeUpClass = "animate-fade-up motion-reduce:animate-none";
-export const delayStyle = (seconds: number): CSSProperties => ({
-  animationDelay: `${seconds}s`,
-});
+export const delayClass = (ms: number) =>
+  `animate-delay-${Math.min(Math.round(ms / DELAY_STEP_MS) * DELAY_STEP_MS, DELAY_MAX_MS)}`;
 
 export function RiseText({ text, delay = 0 }: { text: string; delay?: number }) {
   return (
@@ -20,8 +19,7 @@ export function RiseText({ text, delay = 0 }: { text: string; delay?: number }) 
         {letters(text, true).map((l, i) => (
           <span
             key={l.id}
-            className="inline-block animate-rise motion-reduce:animate-none"
-            style={delayStyle(delay + i * RISE_STEP_S)}
+            className={`inline-block animate-rise motion-reduce:animate-none ${delayClass(delay + i * RISE_STEP_MS)}`}
           >
             {l.ch}
           </span>
