@@ -1,87 +1,100 @@
+import { DownloadIcon, MailPlusIcon } from "lucide-react";
 import { Link } from "react-router";
-import { marketingPage, segmentRules } from "../../content/office/marketing";
+import { Button } from "../../components/ui/button";
+import { marketingPage } from "../../content/office/marketing";
 import { paths } from "../../content/paths";
-import { membersOf, segmentMembers } from "../../store/office/segments";
-import { useShop } from "../../store/ShopContext";
-import { DownloadIcon } from "../Icons";
-import { download, Lead, Panel, ratio, useNow } from "../kit";
-import { ordersCsv } from "../stats";
-import { mute, quiet, secondary, tableBase, tableWrap, td, tdRight, th, thRight } from "../ui";
+import { PageHeader } from "../common/PageHeader";
+import { Panel } from "../common/Panel";
+import type { ScreenProps } from "../screens";
+import { ratio } from "../stats";
+import { DataTable } from "../table/DataTable";
+import { columnsOf } from "../table/features";
+import { useNow } from "../useNow";
+import { type SegmentRow, useSegments } from "./useSegments";
 
 const text = marketingPage.segments;
-const c = text.columns;
+const head = text.columns;
 
-export function Segments() {
-  const { users, orders } = useShop();
-  const now = useNow() ?? new Date();
-  const members = membersOf(users, orders.all);
+type Export = (row: SegmentRow) => void;
+
+const helper = columnsOf<SegmentRow>();
+const segmentColumns = (total: number, exportCsv: Export) =>
+  helper.columns([
+    helper.accessor("name", {
+      header: head.name,
+      cell: ({ getValue }) => <span className="font-medium whitespace-nowrap">{getValue()}</span>,
+    }),
+    helper.accessor("rule", {
+      header: head.rule,
+      cell: ({ getValue }) => <span className="text-muted-foreground">{getValue()}</span>,
+    }),
+    helper.accessor((row) => row.list.length, {
+      id: "count",
+      header: head.count,
+      enableSorting: true,
+      sortDescFirst: true,
+      meta: { align: "end" },
+      cell: ({ getValue }) => text.people(getValue()),
+    }),
+    helper.accessor((row) => row.list.length, {
+      id: "share",
+      header: head.share,
+      meta: { align: "end" },
+      cell: ({ getValue }) => ratio(getValue(), total),
+    }),
+    helper.display({
+      id: "actions",
+      header: () => <span className="sr-only">{text.send}</span>,
+      meta: { align: "end" },
+      cell: ({ row }) => (
+        <span className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label={`${row.original.name} ${text.csv}`}
+            onClick={() => exportCsv(row.original)}
+          >
+            <DownloadIcon />
+            <span className="max-md:sr-only">{text.csv}</span>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link
+              to={paths.admin("marketing", "compose", row.original.id)}
+              aria-label={`${row.original.name} ${text.send}`}
+            >
+              <MailPlusIcon />
+              {text.send}
+            </Link>
+          </Button>
+        </span>
+      ),
+    }),
+  ]);
+
+function Board({ now }: { now: Date }) {
+  const { rows, total, exportCsv } = useSegments(now);
   return (
     <>
-      <Lead>{text.lead}</Lead>
       <Panel flush>
-        <div className={tableWrap}>
-          <table className={tableBase}>
-            <thead>
-              <tr>
-                <th className={th}>{c.name}</th>
-                <th className={th}>{c.rule}</th>
-                <th className={thRight}>{c.count}</th>
-                <th className={thRight}>{c.share}</th>
-                <th className={th}>
-                  <span className="sr-only">{text.send}</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {segmentRules.map((rule) => {
-                const list = segmentMembers(members, rule.id, now);
-                return (
-                  <tr key={rule.id}>
-                    <td className={`${td} whitespace-nowrap`}>{rule.name}</td>
-                    <td className={`${td} text-mute`}>{rule.rule}</td>
-                    <td className={tdRight}>{text.people(list.length)}</td>
-                    <td className={tdRight}>{ratio(list.length, members.length)}</td>
-                    <td className={`${td} whitespace-nowrap`}>
-                      <span className="flex justify-end gap-3">
-                        <button
-                          type="button"
-                          className={quiet}
-                          aria-label={`${rule.name} ${text.csv}`}
-                          onClick={() =>
-                            download(
-                              `segment-${rule.id}.csv`,
-                              ordersCsv(
-                                text.csvHead,
-                                list.map((member) => [
-                                  member.user.name,
-                                  member.user.kana,
-                                  member.email,
-                                  member.user.since,
-                                  member.user.news ? text.subscribed.yes : text.subscribed.no,
-                                ]),
-                              ),
-                            )
-                          }
-                        >
-                          <DownloadIcon className="size-3.5" />
-                          <span className="max-md:sr-only">{text.csv}</span>
-                        </button>
-                        <Link
-                          className={`${secondary} h-8 px-3`}
-                          to={paths.admin("marketing", "", `edit=new&segment=${rule.id}`)}
-                        >
-                          {text.send}
-                        </Link>
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <DataTable
+          columns={segmentColumns(total, (row) => exportCsv(row.id, row.list))}
+          data={rows}
+          rowId={(row) => row.id}
+          empty={text.total(0)}
+          paginate={false}
+        />
       </Panel>
-      <p className={`${mute} mt-3`}>{text.total(members.length)}</p>
+      <p className="text-sm text-muted-foreground">{text.total(total)}</p>
+    </>
+  );
+}
+
+export function Segments({ title }: ScreenProps) {
+  const now = useNow();
+  return (
+    <>
+      <PageHeader title={title} description={text.lead} />
+      {now && <Board now={now} />}
     </>
   );
 }
