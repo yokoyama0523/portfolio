@@ -1,13 +1,21 @@
+import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { btn } from "../components/ui";
+import { PillButton } from "../components/PillButton";
 import { clinic } from "../content/clinic";
 import { reserve } from "../content/reserve";
 import { jpDate } from "../lib/dates";
 import type { ReserveForm } from "./useReserveForm";
 
 const text = reserve.done;
-const box = "mt-3.5 rounded-box bg-mist px-6 py-5 text-14 leading-body";
-const boxTitle = "mb-1 block font-min font-semibold tracking-10";
+
+function InfoBox({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="mt-3.5 rounded-box bg-mist px-6 py-5 text-14 leading-body">
+      <b className="mb-1 block font-min font-semibold tracking-10">{title}</b>
+      {children}
+    </div>
+  );
+}
 
 export function DonePane({ form }: { form: ReserveForm }) {
   return (
@@ -24,22 +32,18 @@ export function DonePane({ form }: { form: ReserveForm }) {
       {form.date && (
         <p className="mt-3 mb-7 text-15">{`${jpDate(form.date)}　${form.time}　／　${form.menu}`}</p>
       )}
-      <div className={box}>
-        <b className={boxTitle}>{text.bring.title}</b>
+      <InfoBox title={text.bring.title}>
         <ul>
           {text.bring.items.map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
-      </div>
-      <div className={box}>
-        <b className={boxTitle}>{text.place.title}</b>
-        {text.place.text}
-      </div>
+      </InfoBox>
+      <InfoBox title={text.place.title}>{text.place.text}</InfoBox>
       <p className="mt-9">
-        <Link className={btn({ line: true })} to={clinic.paths.home}>
-          {text.back}
-        </Link>
+        <PillButton asChild tone="line">
+          <Link to={clinic.paths.home}>{text.back}</Link>
+        </PillButton>
       </p>
     </section>
   );

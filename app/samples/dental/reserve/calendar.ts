@@ -1,13 +1,5 @@
-import {
-  fits,
-  freeChairs,
-  isClosed,
-  type Reservation,
-  type Settings,
-  slotTimes,
-  toMinutes,
-} from "../admin/store";
 import { addDays, ymd } from "../lib/dates";
+import { type ClinicData, fits, freeChairs, isClosed, slotTimes, toMinutes } from "../store/clinic";
 
 export const calendar = {
   dayNames: ["日", "月", "火", "水", "木", "金", "土"],
@@ -16,8 +8,6 @@ export const calendar = {
 };
 
 export type Availability = "x" | "few" | "ok";
-
-export type ClinicData = { reservations: Reservation[]; settings: Settings };
 
 export const minutesFor = (kind: string) => (kind === "初診" ? 60 : 30);
 

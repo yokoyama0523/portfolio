@@ -19,6 +19,11 @@ export const mondayOf = (date: Date) => addDays(date, -((date.getDay() + 6) % 7)
 
 export const isWeekend = (date: Date) => date.getDay() === SUNDAY || date.getDay() === SATURDAY;
 
+export const fromYmd = (value: string) => {
+  const [y, m, d] = value.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
 export const ymd = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 

@@ -1,21 +1,43 @@
-import { Summary } from "../components/form/Summary";
+import { Fragment } from "react";
 import { Sentences } from "../components/Sentences";
-import { btn } from "../components/ui";
+import { Button } from "../components/ui/button";
 import { reserve } from "../content/reserve";
 import { jpDate } from "../lib/dates";
-import { fieldset, hintText, legend, nav, navButton } from "./ui";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
 
 const text = reserve.confirm;
 const { labels } = text;
 
-const summary = {
-  list: "grid grid-cols-sum items-center border-t border-t-line text-14 leading-note max-sm:grid-cols-1",
-  term: "border-b border-b-line py-3.5 text-ink-2 max-sm:border-b-0 max-sm:pb-0",
-  detail:
-    "flex items-center justify-between gap-4 border-b border-b-line py-3.5 whitespace-pre-wrap",
-  edit: "flex-none cursor-pointer rounded-pill border border-line bg-paper px-3 py-0.5 font-got text-12 leading-relaxed font-normal tracking-normal text-ink",
-};
+type Row = { label: string; value: string; step: number };
+
+function SummaryList({ rows, onEdit }: { rows: Row[]; onEdit: (step: number) => void }) {
+  return (
+    <dl className="grid grid-cols-sum items-center border-t border-t-line text-14 leading-note max-sm:grid-cols-1">
+      {rows.map((row) => (
+        <Fragment key={row.label}>
+          <dt className="border-b border-b-line py-3.5 text-ink-2 max-sm:border-b-0 max-sm:pb-0">
+            {row.label}
+          </dt>
+          <dd className="flex items-center justify-between gap-4 border-b border-b-line py-3.5 whitespace-pre-wrap">
+            {row.value}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="h-auto flex-none rounded-pill bg-paper px-3 py-0.5 font-got text-12 leading-relaxed font-normal text-ink shadow-none"
+              aria-label={`${row.label}を${text.edit}`}
+              onClick={() => onEdit(row.step)}
+            >
+              {text.edit}
+            </Button>
+          </dd>
+        </Fragment>
+      ))}
+    </dl>
+  );
+}
 
 export function ConfirmPane({ form }: { form: ReserveForm }) {
   const { values } = form.fields;
@@ -36,25 +58,17 @@ export function ConfirmPane({ form }: { form: ReserveForm }) {
   ];
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{text.legend}</legend>
-        <Summary rows={rows} editLabel={text.edit} onEdit={form.go} classes={summary} />
-        <p className={`${hintText} mt-4.5`}>
+      <ReserveFieldset legend={text.legend}>
+        <SummaryList rows={rows} onEdit={form.go} />
+        <p className="text-13 leading-note text-ink-2">
           <Sentences text={text.hint} />
         </p>
-      </fieldset>
-      <div className={nav}>
-        <button
-          type="button"
-          className={`${btn({ line: true })} ${navButton}`}
-          onClick={() => form.go(STEP.contact)}
-        >
-          {reserve.back}
-        </button>
-        <button type="submit" className={`${btn()} ${navButton}`}>
-          {text.submit}
-        </button>
-      </div>
+      </ReserveFieldset>
+      <StepNav
+        back={{ label: reserve.back, onClick: () => form.go(STEP.contact) }}
+        next={{ label: text.submit }}
+        submit
+      />
     </section>
   );
 }

@@ -1,8 +1,9 @@
 import { StepIndicator, type StepState } from "../components/form/StepIndicator";
+import { Heading } from "../components/Heading";
 import { Lines } from "../components/Lines";
 import { Logo } from "../components/Logo";
-import { h1, prose, telNote, telNumber } from "../components/ui";
-import { clinic } from "../content/clinic";
+import { Prose } from "../components/Prose";
+import { TelLink } from "../components/TelLink";
 import { reserve } from "../content/reserve";
 import { pageMeta } from "../lib/meta";
 import { ConfirmPane } from "../reserve/ConfirmPane";
@@ -39,17 +40,20 @@ export default function DentalReserve() {
       <header className="flex items-center justify-between gap-4 border-b border-b-line px-gutter py-4.5">
         <Logo />
         <p className="text-right">
-          <small className={`${telNote} max-sm:hidden`}>{reserve.telLabel}</small>
-          <a className={`${telNumber} text-20 max-sm:text-16`} href={clinic.telHref}>
-            {clinic.tel}
-          </a>
+          <TelLink
+            label={reserve.telLabel}
+            labelClassName="max-sm:hidden"
+            className="text-20 max-sm:text-16"
+          />
         </p>
       </header>
       <main className="mx-auto max-w-reserve px-gutter pt-16 pb-28 max-sm:pt-10">
-        <h1 className={`${h1} mb-3.5`}>{reserve.title}</h1>
-        <p className={prose}>
+        <Heading as="h1" size="h1" className="mb-3.5">
+          {reserve.title}
+        </Heading>
+        <Prose>
           <Lines lines={reserve.lead} />
-        </p>
+        </Prose>
         <StepIndicator
           labels={reserve.steps}
           step={form.step}

@@ -1,47 +1,56 @@
-import { Choice } from "../components/form/Choice";
-import { btn } from "../components/ui";
+import {
+  Field,
+  FieldContent,
+  FieldDescription,
+  FieldLabel,
+  FieldTitle,
+} from "../components/ui/field";
+import { RadioGroup, RadioGroupItem } from "../components/ui/radio-group";
 import { reserve } from "../content/reserve";
-import { fieldset, hint, legend, nav, navButton } from "./ui";
+import { ReserveFieldset } from "./ReserveFieldset";
+import { StepNav } from "./StepNav";
 import { type ReserveForm, STEP } from "./useReserveForm";
-
-const choices = "grid grid-cols-2 gap-3 max-sm:grid-cols-1";
-const choice =
-  "relative block cursor-pointer rounded-box border border-line bg-paper py-4 pr-4.5 pl-12.5 transition-choice hover:border-sky has-checked:border-ink has-checked:bg-mist has-checked:shadow-picked";
-const radio = "absolute top-5 left-4.5 m-0 size-4.5 accent-ink";
-const title = "block text-15 leading-relaxed font-medium";
-const note = "block text-12 leading-cozy text-ink-2";
 
 type Option = { value: string; title: string; note: string };
 
-function Options({
-  name,
-  options,
-  value,
-  onChange,
-}: {
+type OptionsProps = {
   name: string;
   options: readonly Option[];
   value: string;
   onChange: (value: string) => void;
-}) {
+};
+
+function Options({ name, options, value, onChange }: OptionsProps) {
   return (
-    <div className={choices}>
-      {options.map((option) => (
-        <Choice
-          key={option.value}
-          type="radio"
-          name={name}
-          value={option.value}
-          checked={value === option.value}
-          onChange={() => onChange(option.value)}
-          className={choice}
-          inputClassName={radio}
-        >
-          <b className={title}>{option.title}</b>
-          <small className={note}>{option.note}</small>
-        </Choice>
-      ))}
-    </div>
+    <RadioGroup
+      name={name}
+      value={value}
+      onValueChange={onChange}
+      className="grid-cols-2 gap-3 max-sm:grid-cols-1"
+    >
+      {options.map((option) => {
+        const id = `${name}-${option.value}`;
+        return (
+          <FieldLabel
+            key={option.value}
+            htmlFor={id}
+            className="w-full cursor-pointer bg-paper transition-choice hover:border-sky has-aria-checked:shadow-picked"
+          >
+            <Field orientation="horizontal" className="items-start gap-3.5">
+              <RadioGroupItem id={id} value={option.value} className="mt-0.5 size-4.5 border-ink" />
+              <FieldContent className="gap-0.5">
+                <FieldTitle className="text-15 leading-relaxed font-medium text-ink">
+                  {option.title}
+                </FieldTitle>
+                <FieldDescription className="text-12 leading-cozy text-ink-2">
+                  {option.note}
+                </FieldDescription>
+              </FieldContent>
+            </Field>
+          </FieldLabel>
+        );
+      })}
+    </RadioGroup>
   );
 }
 
@@ -49,30 +58,18 @@ export function MenuPane({ form }: { form: ReserveForm }) {
   const menus = reserve.menu.options.map((option) => ({ ...option, title: option.value }));
   return (
     <section>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{reserve.kind.legend}</legend>
+      <ReserveFieldset legend={reserve.kind.legend}>
         <Options
           name="kind"
           options={reserve.kind.options}
           value={form.kind}
           onChange={form.setKind}
         />
-      </fieldset>
-      <fieldset className={fieldset}>
-        <legend className={legend}>{reserve.menu.legend}</legend>
-        <p className={hint}>{reserve.menu.hint}</p>
+      </ReserveFieldset>
+      <ReserveFieldset legend={reserve.menu.legend} hint={reserve.menu.hint}>
         <Options name="menu" options={menus} value={form.menu} onChange={form.setMenu} />
-      </fieldset>
-      <div className={nav}>
-        <span />
-        <button
-          type="button"
-          className={`${btn()} ${navButton}`}
-          onClick={() => form.go(STEP.date)}
-        >
-          {reserve.menu.next}
-        </button>
-      </div>
+      </ReserveFieldset>
+      <StepNav next={{ label: reserve.menu.next, onClick: () => form.go(STEP.date) }} />
     </section>
   );
 }

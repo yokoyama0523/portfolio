@@ -9,6 +9,7 @@ export const reserve = {
   back: "戻る",
   required: "必須",
   empty: "—",
+  availability: { ok: "空きあり", few: "残りわずか", x: "予約できません" },
   kind: {
     legend: "来院は初めてですか",
     options: [
