@@ -1,27 +1,27 @@
 import { Fragment } from "react";
 import { home } from "../../content/home";
-import { cx } from "../../lib/cx";
-import { reveal } from "../../ui";
+import { cn } from "../../lib/utils";
 import { Reveal } from "../Reveal";
-import { h2, sec } from "./ui";
+import { Section } from "./Section";
+import { SectionTitle } from "./SectionTitle";
 
 const { care } = home;
 
 export function Care() {
   return (
-    <section className={sec} id={care.id}>
+    <Section id={care.id}>
       <div className="grid grid-cols-info gap-care max-md:grid-cols-one">
-        <Reveal className={reveal}>
-          <h2 className={`${h2} vertical h-auto leading-normal tracking-30 max-md:horizontal`}>
+        <Reveal>
+          <SectionTitle className="vertical h-auto leading-normal tracking-30 max-md:horizontal">
             {care.title}
-          </h2>
+          </SectionTitle>
         </Reveal>
-        <Reveal className={reveal}>
+        <Reveal>
           <dl className="max-w-notes">
             {care.items.map((item, i) => (
               <Fragment key={item.term}>
                 <dt
-                  className={cx(
+                  className={cn(
                     "font-min text-17 tracking-16",
                     i > 0 && "mt-5.5 border-t border-line pt-5.5",
                   )}
@@ -34,6 +34,6 @@ export function Care() {
           </dl>
         </Reveal>
       </div>
-    </section>
+    </Section>
   );
 }

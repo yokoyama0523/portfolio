@@ -7,6 +7,7 @@ import { Outlet, useMatches } from "react-router";
 import { CartProvider } from "./cart/CartContext";
 import { cx } from "./lib/cx";
 import "./app.css";
+import { CartToaster } from "./components/CartToaster";
 import { Credit } from "./components/Credit";
 
 type Handle = { root?: string };
@@ -24,6 +25,7 @@ export default function CeramicLayout() {
         <Outlet />
         <Credit />
       </div>
+      <CartToaster />
     </CartProvider>
   );
 }

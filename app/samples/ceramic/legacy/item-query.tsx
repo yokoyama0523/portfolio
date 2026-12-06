@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
+import { Notice } from "../components/Notice";
 import { itemPage } from "../content/item";
 import { isItemId, itemIds, items, store } from "../content/store";
 import { pageMeta } from "../lib/meta";
-import { legacy, legacyTitle } from "../ui";
 
 export const meta = () => pageMeta({ ...itemPage.legacy, noindex: true });
 
@@ -17,8 +17,7 @@ export default function CeramicItemIndex() {
   }, [asked, navigate]);
 
   return (
-    <main className={legacy}>
-      <h1 className={legacyTitle}>{itemPage.legacy.lead}</h1>
+    <Notice title={itemPage.legacy.lead}>
       <ul className="my-p list-disc pl-10">
         {itemIds.map((id) => (
           <li key={id} className="py-1.5">
@@ -26,6 +25,6 @@ export default function CeramicItemIndex() {
           </li>
         ))}
       </ul>
-    </main>
+    </Notice>
   );
 }
