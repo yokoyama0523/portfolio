@@ -30,11 +30,7 @@ const head = text.columns;
 type Editing = { member: Staff; isNew: boolean } | null;
 
 const helper = columnsOf<Staff>();
-const staffColumns = (
-  now: Date,
-  roleName: (id: string) => string,
-  open: (member: Staff) => void,
-) =>
+const staffColumns = (now: Date, roleName: (id: string) => string, open: (member: Staff) => void) =>
   helper.columns([
     helper.accessor("name", {
       header: head.name,
