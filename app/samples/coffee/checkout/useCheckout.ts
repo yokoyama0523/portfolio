@@ -1,10 +1,11 @@
-import { type FormEvent, useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { type FormEvent, useState } from "react";
+import { useNavigate } from "react-router";
 import { useCart } from "../cart/CartContext";
 import { useFields } from "../components/form/useFields";
 import { useStepper } from "../components/form/useStepper";
 import { checkout } from "../content/checkout";
-import { plans } from "../content/plans";
+import { findPlan, type Plan } from "../content/plans";
+import { store } from "../content/store";
 import {
   isCardNumber,
   isCvc,
@@ -21,12 +22,9 @@ const { delivery, payment } = checkout;
 const SERIAL_MIN = 1000;
 const SERIAL_SPAN = 9000;
 
-export function useCheckout() {
+export function useCheckout(plan: Plan | null) {
   const { step, go } = useStepper();
   const cart = useCart();
-  const [params] = useSearchParams();
-  const [subscribing, setSubscribing] = useState(false);
-  const [planName, setPlanName] = useState(checkout.subscription.initial);
   const [method, setMethod] = useState(payment.methods[0].value);
   const [placed, setPlaced] = useState<null | { lines: typeof cart.lines; totals: Totals }>(null);
   const [receipt, setReceipt] = useState("");
@@ -48,16 +46,18 @@ export function useCheckout() {
     { cno: isCardNumber, exp: isExpiry, cvc: isCvc },
   );
 
-  useEffect(() => {
-    setSubscribing(params.get("sub") === "1");
-  }, [params]);
-
-  const plan = subscribing ? (plans.find((item) => item.name === planName) ?? null) : null;
+  const navigate = useNavigate();
+  const subscribing = plan !== null;
   const fee = payment.methods.find((item) => item.value === method)?.fee ?? 0;
   const subtotal = cart.totals.subtotal + (plan?.price ?? 0);
   const shipping = subscribing && cart.lines.length === 0 ? 0 : cart.totals.shipping;
   const totals = { subtotal, shipping, fee, total: subtotal + shipping + fee };
   const paysByCard = method === payment.card;
+
+  const choosePlan = (id: string) => {
+    const next = findPlan(id);
+    if (next) navigate(store.paths.subscribe(next.id), { replace: true, preventScrollReset: true });
+  };
 
   const leaveDelivery = () => {
     if (address.validate()) go(STEP.payment);
@@ -83,7 +83,7 @@ export function useCheckout() {
     cart,
     subscribing,
     plan,
-    setPlanName,
+    choosePlan,
     method,
     setMethod,
     paysByCard,

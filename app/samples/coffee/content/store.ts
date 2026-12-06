@@ -1,10 +1,17 @@
+import type { PlanId } from "./plans";
 import { site } from "./site";
 
 const home = site.home;
 
 export const store = {
   name: "KUMO ROASTERY",
-  paths: { home, beans: `${home}#beans`, checkout: `${home}checkout/` },
+  paths: {
+    home,
+    beans: `${home}#beans`,
+    checkout: `${home}checkout/`,
+    subscribe: (plan: PlanId) => `${home}checkout/subscription/${plan}/`,
+    plans: `${home}#sub`,
+  },
   cartKey: "kumo_cart",
   freeShippingFrom: 5000,
   shipping: 660,

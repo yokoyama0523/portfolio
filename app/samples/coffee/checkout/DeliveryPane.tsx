@@ -12,7 +12,7 @@ import type { Checkout } from "./useCheckout";
 const text = checkout.delivery;
 
 const planOptions = plans.map((plan) => ({
-  value: plan.name,
+  value: plan.id,
   title: plan.name,
   note: plan.checkoutNote,
   price: perMonth(plan.price),
@@ -64,8 +64,8 @@ export function DeliveryPane({ form }: { form: Checkout }) {
             name="plan"
             label={checkout.subscription.legend}
             options={planOptions}
-            value={form.plan?.name ?? ""}
-            onChange={form.setPlanName}
+            value={form.plan?.id ?? ""}
+            onChange={form.choosePlan}
           />
           <p className="mt-2.5 mb-2.5 text-12 text-fg-2">{checkout.subscription.hint}</p>
         </CheckoutFieldset>
