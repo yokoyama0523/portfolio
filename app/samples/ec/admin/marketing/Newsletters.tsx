@@ -31,9 +31,10 @@ const helper = columnsOf<Newsletter>();
 const columns = helper.columns([
   helper.accessor("subject", {
     header: head.subject,
+    meta: { wrap: true },
     cell: ({ row, getValue }) => (
       <RowLink
-        className="whitespace-normal"
+        className="inline-block min-w-52 whitespace-normal"
         to={paths.admin("marketing", "newsletter", row.original.id)}
       >
         {getValue()}
@@ -42,12 +43,14 @@ const columns = helper.columns([
   }),
   helper.accessor("segment", {
     header: head.segment,
+    meta: { hideBelow: "xl" },
     cell: ({ getValue }) => <span className="whitespace-nowrap">{segmentName(getValue())}</span>,
   }),
   helper.accessor("at", {
     header: head.at,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "md" },
     cell: ({ row, getValue }) => (
       <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
         {row.original.status === "draft" ? text.none : timeStamp(getValue())}
@@ -57,30 +60,29 @@ const columns = helper.columns([
   helper.accessor("recipients", {
     header: head.recipients,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
     cell: ({ row, getValue }) => sentOnly(row.original, text.people(getValue())),
   }),
   helper.accessor((letter) => (letter.recipients ? letter.opens / letter.recipients : 0), {
     id: "open",
     header: head.open,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
     cell: ({ row }) => sentOnly(row.original, ratio(row.original.opens, row.original.recipients)),
   }),
   helper.accessor((letter) => (letter.recipients ? letter.clicks / letter.recipients : 0), {
     id: "click",
     header: head.click,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "2xl" },
     cell: ({ row }) => sentOnly(row.original, ratio(row.original.clicks, row.original.recipients)),
   }),
   helper.accessor("sales", {
     header: head.sales,
     enableSorting: true,
-    meta: { align: "end" },
-    cell: ({ getValue }) => (
-      <span className="font-en">{getValue() ? yen(getValue()) : text.none}</span>
-    ),
+    meta: { align: "end", hideBelow: "md" },
+    cell: ({ getValue }) =>
+      getValue() ? <span className="font-en">{yen(getValue())}</span> : text.none,
   }),
   helper.accessor("status", {
     header: head.status,

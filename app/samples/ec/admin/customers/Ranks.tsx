@@ -60,7 +60,7 @@ function Editor({ now }: { now: Date }) {
                         unit={officeCommon.yen}
                         onChange={(threshold) => ranks.change(rank.id, { threshold })}
                       />
-                      <span className="text-xs text-muted-foreground">
+                      <span className="text-xs text-muted-foreground max-xl:hidden">
                         {text.from(yen(rank.threshold))}
                       </span>
                     </span>
@@ -68,7 +68,7 @@ function Editor({ now }: { now: Date }) {
                 </TableCell>
                 <TableCell className="px-4">
                   <Input
-                    className="min-w-60"
+                    className="min-w-60 xl:min-w-80"
                     aria-label={`${rank.name} ${head.perks}`}
                     value={rank.perks}
                     onChange={(event) => ranks.change(rank.id, { perks: event.target.value })}

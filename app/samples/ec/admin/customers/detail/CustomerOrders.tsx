@@ -26,6 +26,7 @@ const columns = helper.columns([
     header: ordersPage.returns.columns.at,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => (
       <span className="font-en text-muted-foreground tabular-nums">{dateStamp(getValue())}</span>
     ),
@@ -33,7 +34,7 @@ const columns = helper.columns([
   helper.accessor((order) => order.items.reduce((sum, item) => sum + item.qty, 0), {
     id: "items",
     header: head.items,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "md" },
     cell: ({ getValue }) => ordersPage.shipping.units(getValue()),
   }),
   helper.accessor("total", {

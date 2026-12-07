@@ -34,36 +34,39 @@ const columns = helper.columns([
     id: "product",
     header: head.product,
     enableSorting: true,
+    meta: { wrap: true },
     cell: ({ row }) => {
       const item = row.original;
       return (
-        <span className="flex items-center gap-3">
+        <span className="flex min-w-48 items-center gap-3">
           <Thumb id={item.id} />
           <span className="grid min-w-0">
-            <RowLink className="truncate" to={paths.admin("products", "edit", item.id)}>
+            <RowLink
+              className="line-clamp-2 whitespace-normal"
+              to={paths.admin("products", "edit", item.id)}
+            >
               {item.meta.name}
             </RowLink>
-            {item.product && (
-              <span className="text-xs text-muted-foreground">
-                {text.colors(item.product.variants.length)}　{text.skus(item.skus)}
-              </span>
-            )}
+            <span className="text-xs text-muted-foreground">
+              <span className="font-en">{item.meta.code}</span>
+              {item.product &&
+                `　${text.colors(item.product.variants.length)}　${text.skus(item.skus)}`}
+            </span>
+            <StatusBadge
+              tone={productStatusTone[item.meta.status]}
+              className="mt-1 justify-self-start md:hidden"
+            >
+              {productsPage.status[item.meta.status]}
+            </StatusBadge>
           </span>
         </span>
       );
     },
   }),
-  helper.accessor((item) => item.meta.code, {
-    id: "code",
-    header: head.code,
-    enableSorting: true,
-    cell: ({ getValue }) => (
-      <span className="font-en whitespace-nowrap text-muted-foreground">{getValue()}</span>
-    ),
-  }),
   helper.accessor((item) => item.meta.category, {
     id: "category",
     header: head.category,
+    meta: { hideBelow: "xl" },
     cell: ({ getValue }) => <span className="whitespace-nowrap">{categoryLabel(getValue())}</span>,
   }),
   helper.accessor((item) => item.meta.price, {
@@ -77,13 +80,13 @@ const columns = helper.columns([
     id: "margin",
     header: head.margin,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "xl" },
     cell: ({ getValue }) => <span className="font-en">{getValue()}%</span>,
   }),
   helper.accessor("units", {
     header: head.stock,
     enableSorting: true,
-    meta: { align: "end" },
+    meta: { align: "end", hideBelow: "md" },
     cell: ({ row }) => (
       <span className="grid whitespace-nowrap">
         {text.units(row.original.units)}
@@ -96,6 +99,7 @@ const columns = helper.columns([
   helper.accessor((item) => item.meta.status, {
     id: "status",
     header: head.status,
+    meta: { hideBelow: "md" },
     cell: ({ getValue }) => (
       <StatusBadge tone={productStatusTone[getValue()]}>
         {productsPage.status[getValue()]}
@@ -107,6 +111,7 @@ const columns = helper.columns([
     header: head.updated,
     enableSorting: true,
     sortDescFirst: true,
+    meta: { hideBelow: "xl" },
     cell: ({ getValue }) => (
       <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
         {dateStamp(getValue())}

@@ -50,8 +50,9 @@ const couponColumns = (edit: (coupon: Coupon) => void) =>
     helper.accessor((row) => row.coupon.name, {
       id: "name",
       header: head.name,
+      meta: { wrap: true },
       cell: ({ row, getValue }) => (
-        <span className="grid min-w-36">
+        <span className="grid min-w-32">
           {getValue()}
           <span className="text-xs text-muted-foreground">{effectOf(row.original.coupon)}</span>
         </span>
@@ -60,6 +61,7 @@ const couponColumns = (edit: (coupon: Coupon) => void) =>
     helper.display({
       id: "rule",
       header: head.rule,
+      meta: { wrap: true, hideBelow: "xl" },
       cell: ({ row }) => (
         <span className="block min-w-40 text-muted-foreground">{rulesOf(row.original.coupon)}</span>
       ),
@@ -68,8 +70,9 @@ const couponColumns = (edit: (coupon: Coupon) => void) =>
       id: "period",
       header: head.period,
       enableSorting: true,
+      meta: { wrap: true, hideBelow: "md" },
       cell: ({ row }) => (
-        <span className="font-en whitespace-nowrap text-muted-foreground tabular-nums">
+        <span className="font-en text-muted-foreground tabular-nums">
           {text.period(slash(row.original.coupon.starts), slash(row.original.coupon.ends))}
         </span>
       ),
@@ -77,13 +80,13 @@ const couponColumns = (edit: (coupon: Coupon) => void) =>
     helper.accessor("uses", {
       header: head.used,
       enableSorting: true,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "md" },
       cell: ({ row }) => text.used(row.original.uses, row.original.coupon.limit),
     }),
     helper.accessor("discount", {
       header: head.discount,
       enableSorting: true,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "xl" },
       cell: ({ getValue }) => <span className="font-en">{yen(getValue())}</span>,
     }),
     helper.accessor("state", {

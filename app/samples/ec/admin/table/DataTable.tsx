@@ -34,6 +34,13 @@ type Props<T extends RowData> = {
 
 const sortIcon = { asc: ArrowUp, desc: ArrowDown, none: ChevronsUpDown };
 
+const hiddenBelow = {
+  md: "max-md:hidden",
+  lg: "max-lg:hidden",
+  xl: "max-xl:hidden",
+  "2xl": "max-2xl:hidden",
+};
+
 export function DataTable<T extends RowData>({
   columns,
   data,
@@ -54,6 +61,7 @@ export function DataTable<T extends RowData>({
     return helper.columns([
       helper.display({
         id: "select",
+        meta: { hideBelow: "md" },
         header: ({ table }) => (
           <Checkbox
             className="relative z-1"
@@ -116,15 +124,17 @@ export function DataTable<T extends RowData>({
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id} className="hover:bg-transparent">
               {group.headers.map((header) => {
-                const end = header.column.columnDef.meta?.align === "end";
+                const meta = header.column.columnDef.meta;
+                const end = meta?.align === "end";
                 const sorted = header.column.getIsSorted();
                 const Icon = sortIcon[sorted || "none"];
                 return (
                   <TableHead
                     key={header.id}
                     className={cn(
-                      "h-10 px-4 text-xs text-muted-foreground",
+                      "h-10 px-4 text-xs text-muted-foreground max-md:px-3",
                       end && "text-right",
+                      meta?.hideBelow && hiddenBelow[meta.hideBelow],
                       header.column.id === "select" && "w-10 pr-0",
                     )}
                     aria-sort={sorted ? (sorted === "asc" ? "ascending" : "descending") : undefined}
@@ -160,18 +170,23 @@ export function DataTable<T extends RowData>({
                 data-state={row.getIsSelected() ? "selected" : undefined}
                 aria-current={row.id === active || undefined}
               >
-                {row.getAllCells().map((cell) => (
-                  <TableCell
-                    key={cell.id}
-                    className={cn(
-                      "px-4 py-3",
-                      cell.column.columnDef.meta?.align === "end" && "text-right tabular-nums",
-                      cell.column.id === "select" && "w-10 pr-0",
-                    )}
-                  >
-                    <table.FlexRender cell={cell} />
-                  </TableCell>
-                ))}
+                {row.getAllCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta;
+                  return (
+                    <TableCell
+                      key={cell.id}
+                      className={cn(
+                        "px-4 py-3 max-md:px-3",
+                        meta?.align === "end" && "text-right tabular-nums",
+                        meta?.wrap && "whitespace-normal",
+                        meta?.hideBelow && hiddenBelow[meta.hideBelow],
+                        cell.column.id === "select" && "w-10 pr-0",
+                      )}
+                    >
+                      <table.FlexRender cell={cell} />
+                    </TableCell>
+                  );
+                })}
               </TableRow>
             ))
           ) : (

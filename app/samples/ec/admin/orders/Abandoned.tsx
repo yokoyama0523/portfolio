@@ -35,6 +35,7 @@ const cartColumns = (now: Date, members: Record<string, unknown>) =>
       header: head.at,
       enableSorting: true,
       sortDescFirst: true,
+      meta: { hideBelow: "md" },
       cell: ({ getValue }) => (
         <span className="grid whitespace-nowrap">
           {text.ago(hoursSince(getValue(), now))}
@@ -65,6 +66,7 @@ const cartColumns = (now: Date, members: Record<string, unknown>) =>
     helper.display({
       id: "items",
       header: head.items,
+      meta: { hideBelow: "xl" },
       cell: ({ row }) => (
         <span className="flex items-center gap-1">
           {row.original.lines.map((line) => (
@@ -87,10 +89,12 @@ const cartColumns = (now: Date, members: Record<string, unknown>) =>
     }),
     helper.accessor("step", {
       header: head.step,
+      meta: { hideBelow: "xl" },
       cell: ({ getValue }) => <span className="whitespace-nowrap">{text.steps[getValue()]}</span>,
     }),
     helper.accessor("device", {
       header: head.device,
+      meta: { hideBelow: "2xl" },
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap text-muted-foreground">{text.devices[getValue()]}</span>
       ),
@@ -98,11 +102,12 @@ const cartColumns = (now: Date, members: Record<string, unknown>) =>
     helper.accessor(cartStateOf, {
       id: "status",
       header: head.status,
+      meta: { wrap: true },
       cell: ({ row, getValue }) => {
         const state = getValue();
         const cart = row.original;
         return (
-          <span className="grid justify-items-start gap-1 whitespace-nowrap">
+          <span className="grid justify-items-start gap-1">
             <StatusBadge tone={tones[state]}>{text.status[state]}</StatusBadge>
             {state === "reminded" && (
               <span className="font-en text-xs text-muted-foreground">

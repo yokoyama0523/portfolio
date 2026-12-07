@@ -15,7 +15,11 @@ import {
   tableFeatures,
 } from "@tanstack/react-table";
 
-export type AdminColumnMeta = { align?: "end" };
+export type AdminColumnMeta = {
+  align?: "end";
+  wrap?: boolean;
+  hideBelow?: "md" | "lg" | "xl" | "2xl";
+};
 
 export const adminTable = tableFeatures({
   rowSortingFeature,

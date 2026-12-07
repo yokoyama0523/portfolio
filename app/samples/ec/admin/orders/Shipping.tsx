@@ -45,18 +45,23 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
   helper.columns([
     helper.accessor("no", {
       header: head.no,
-      cell: ({ getValue }) => (
-        <RowLink to={paths.admin("orders", "detail", getValue())}>{getValue()}</RowLink>
+      cell: ({ row, getValue }) => (
+        <span className="grid">
+          <RowLink to={paths.admin("orders", "detail", getValue())}>{getValue()}</RowLink>
+          <span className="text-xs text-muted-foreground md:hidden">{row.original.addr.name}</span>
+        </span>
       ),
     }),
     helper.accessor((order) => order.addr.name, {
       id: "name",
       header: head.name,
+      meta: { hideBelow: "md" },
       cell: ({ getValue }) => <span className="whitespace-nowrap">{getValue()}</span>,
     }),
     helper.accessor((order) => order.addr.pref, {
       id: "area",
       header: head.area,
+      meta: { hideBelow: "xl" },
       cell: ({ row }) => {
         const island = islandOf(row.original.addr.zip);
         return (
@@ -71,6 +76,7 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
       id: "shipBy",
       header: head.shipBy,
       enableSorting: true,
+      meta: { hideBelow: "md" },
       cell: ({ getValue }) => {
         const day = getValue();
         return (
@@ -89,6 +95,7 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
     helper.accessor((order) => order.delivery.date, {
       id: "delivery",
       header: head.delivery,
+      meta: { hideBelow: "md" },
       cell: ({ row }) => {
         const { date, time } = row.original.delivery;
         return (
@@ -102,11 +109,12 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
     helper.accessor((order) => order.items.reduce((sum, item) => sum + item.qty, 0), {
       id: "items",
       header: head.items,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: "xl" },
       cell: ({ getValue }) => <span className="font-en">{text.units(getValue())}</span>,
     }),
     helper.accessor("pay", {
       header: head.pay,
+      meta: { hideBelow: "xl" },
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap text-muted-foreground">
           {adminPage.payShort[getValue()]}
@@ -119,7 +127,7 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
       cell: ({ row }) =>
         tab === readyTab.id ? (
           <CommitInput
-            className="relative z-1 h-8 w-36 font-en"
+            className="relative z-1 h-8 w-44 font-en tabular-nums"
             aria-label={`${row.original.no} ${head.tracking}`}
             placeholder={ordersPage.detail.trackingPlaceholder}
             value={trackingOf(row.original)}

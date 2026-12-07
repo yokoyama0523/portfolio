@@ -17,7 +17,7 @@ export function SaveBar({
   note = officeCommon.unsaved,
 }: Props) {
   return (
-    <div className="sticky bottom-0 z-2 mt-2 flex items-center justify-end gap-2 border-t bg-background/95 py-3 backdrop-blur-header max-md:pb-safe-12">
+    <div className="sticky bottom-0 z-10 -mx-6 -mb-6 flex items-center justify-end gap-2 border-t bg-background px-6 py-3 max-md:-mx-4 max-md:-mb-4 max-md:px-4 max-md:pb-safe-12 print:hidden">
       {dirty && <span className="mr-auto text-sm text-muted-foreground">{note}</span>}
       <Button variant="outline" disabled={!dirty} onClick={onDiscard}>
         {officeCommon.discard}

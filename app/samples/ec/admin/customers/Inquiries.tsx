@@ -35,7 +35,7 @@ export function Inquiries({ title, id }: ScreenProps) {
       <div className="grid grid-cols-inbox items-start gap-4 max-lg:grid-cols-one">
         <Panel flush>
           <div className="border-b px-3 py-3">
-            <CountTabs items={tabs} value={active} label={title} onChange={setStatus} />
+            <CountTabs items={tabs} value={active} label={title} onChange={setStatus} fill />
           </div>
           {rows.length ? (
             <ul className="divide-y">

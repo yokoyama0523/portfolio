@@ -48,7 +48,7 @@ export function TaxSettings({ title }: ScreenProps) {
             {text.example(yen(TAX_EXAMPLE), yen(tax.exampleTax))}
           </p>
         </SettingsSection>
-        <SettingsSection title={text.display}>
+        <SettingsSection title={text.display} lead={text.displayLead}>
           <FieldSet>
             <FieldLegend className="sr-only">{text.display}</FieldLegend>
             <RadioGroup
@@ -85,7 +85,7 @@ export function TaxSettings({ title }: ScreenProps) {
             </RadioGroup>
           </FieldSet>
         </SettingsSection>
-        <SettingsSection title={text.invoiceTitle}>
+        <SettingsSection title={text.invoiceTitle} lead={text.invoiceLead}>
           <FormRow
             id={field("invoice")}
             label={text.invoice}

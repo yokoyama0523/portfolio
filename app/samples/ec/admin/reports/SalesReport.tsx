@@ -3,6 +3,7 @@ import { Button } from "../../components/ui/button";
 import { TableCell, TableRow } from "../../components/ui/table";
 import { officeCommon } from "../../content/office/nav";
 import { reportsPage } from "../../content/office/reports";
+import { cn } from "../../lib/utils";
 import { yen } from "../../store/pricing";
 import { TrendChart } from "../charts/TrendChart";
 import { BarList } from "../common/BarList";
@@ -23,6 +24,8 @@ const text = reportsPage.sales;
 const head = text.columns;
 const k = text.kpis;
 const amounts = ["gross", "discount", "ship", "total"] as const;
+const amountHidden = { gross: undefined, discount: "md", ship: "xl", total: undefined } as const;
+const footerHidden = { gross: "", discount: "max-md:hidden", ship: "max-xl:hidden", total: "" };
 const minus = (value: number) => (value ? `−${yen(value)}` : officeCommon.none);
 
 const helper = columnsOf<SalesDay>();
@@ -42,12 +45,16 @@ const columns = helper.columns([
     enableSorting: true,
     meta: { align: "end" },
   }),
-  helper.accessor("units", { header: head.units, enableSorting: true, meta: { align: "end" } }),
+  helper.accessor("units", {
+    header: head.units,
+    enableSorting: true,
+    meta: { align: "end", hideBelow: "xl" },
+  }),
   ...amounts.map((key) =>
     helper.accessor(key, {
       header: head[key],
       enableSorting: true,
-      meta: { align: "end" },
+      meta: { align: "end", hideBelow: amountHidden[key] },
       cell: ({ getValue }) => (
         <span className="font-en">{key === "discount" ? minus(getValue()) : yen(getValue())}</span>
       ),
@@ -60,9 +67,12 @@ function Totals({ row }: { row: SalesDay }) {
     <TableRow className="font-medium">
       <TableCell className="px-4">{row.day}</TableCell>
       <TableCell className="px-4 text-right tabular-nums">{row.orders}</TableCell>
-      <TableCell className="px-4 text-right tabular-nums">{row.units}</TableCell>
+      <TableCell className="px-4 text-right tabular-nums max-xl:hidden">{row.units}</TableCell>
       {amounts.map((key) => (
-        <TableCell key={key} className="px-4 text-right font-en tabular-nums">
+        <TableCell
+          key={key}
+          className={cn("px-4 text-right font-en tabular-nums", footerHidden[key])}
+        >
           {key === "discount" ? minus(row[key]) : yen(row[key])}
         </TableCell>
       ))}
