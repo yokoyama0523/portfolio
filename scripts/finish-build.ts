@@ -10,9 +10,12 @@ const samples = resolve(here, "../app/samples");
 
 const ids = readdirSync(samples).filter((id) => existsSync(join(samples, id, "case.json")));
 const retired: string[] = JSON.parse(readFileSync(join(here, "retired-paths.json"), "utf8"));
+const moved: Record<string, string> = JSON.parse(
+  readFileSync(join(here, "moved-paths.json"), "utf8"),
+);
 
 const pages = writeSitemap(out, site.url);
 copyFileSync(join(out, "__spa-fallback.html"), join(out, "404.html"));
 writeHeaders(out);
-writeRedirects(out, ids, retired);
+writeRedirects(out, ids, retired, moved);
 console.log(`finish-build: ${pages} pages in sitemap, ${ids.length} samples`);
