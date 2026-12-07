@@ -1,5 +1,5 @@
 import type { ReactTable, RowData } from "@tanstack/react-table";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import {
   Select,
@@ -18,21 +18,22 @@ export function DataTablePagination<T extends RowData>({ table }: Props<T>) {
   const total = table.getRowCount();
   const from = pageIndex * pageSize + 1;
   const to = Math.min(total, from + pageSize - 1);
-  const pages = Math.max(1, table.getPageCount());
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 text-sm">
-      <span className="text-muted-foreground tabular-nums">{text.range(from, to, total)}</span>
-      <div className="flex flex-wrap items-center gap-4">
+    <div className="flex w-full flex-wrap items-center justify-between gap-x-4 gap-y-2">
+      <span className="text-sm text-muted-foreground tabular-nums">
+        {text.range(from, to, total)}
+      </span>
+      <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-muted-foreground max-sm:hidden">{text.rowsPerPage}</span>
+          <span className="text-sm text-muted-foreground max-sm:hidden">{text.rowsPerPage}</span>
           <Select
             value={String(pageSize)}
             onValueChange={(value) => table.setPageSize(Number(value))}
           >
-            <SelectTrigger size="sm" className="w-20" aria-label={text.rowsPerPage}>
+            <SelectTrigger size="sm" className="w-fit" aria-label={text.rowsPerPage}>
               <SelectValue />
             </SelectTrigger>
-            <SelectContent side="top">
+            <SelectContent>
               {text.pageSizes.map((size) => (
                 <SelectItem key={size} value={String(size)}>
                   {size}
@@ -41,18 +42,7 @@ export function DataTablePagination<T extends RowData>({ table }: Props<T>) {
             </SelectContent>
           </Select>
         </div>
-        <span className="font-medium tabular-nums">{text.pageOf(pageIndex + 1, pages)}</span>
-        <div className="flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className="max-sm:hidden"
-            aria-label={text.first}
-            disabled={!table.getCanPreviousPage()}
-            onClick={() => table.firstPage()}
-          >
-            <ChevronsLeft />
-          </Button>
+        <nav aria-label={text.pagination} className="flex items-center gap-1">
           <Button
             variant="outline"
             size="icon-sm"
@@ -60,7 +50,7 @@ export function DataTablePagination<T extends RowData>({ table }: Props<T>) {
             disabled={!table.getCanPreviousPage()}
             onClick={() => table.previousPage()}
           >
-            <ChevronLeft />
+            <ChevronLeftIcon />
           </Button>
           <Button
             variant="outline"
@@ -69,19 +59,9 @@ export function DataTablePagination<T extends RowData>({ table }: Props<T>) {
             disabled={!table.getCanNextPage()}
             onClick={() => table.nextPage()}
           >
-            <ChevronRight />
+            <ChevronRightIcon />
           </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            className="max-sm:hidden"
-            aria-label={text.last}
-            disabled={!table.getCanNextPage()}
-            onClick={() => table.lastPage()}
-          >
-            <ChevronsRight />
-          </Button>
-        </div>
+        </nav>
       </div>
     </div>
   );
