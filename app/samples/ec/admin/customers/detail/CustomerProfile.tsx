@@ -1,9 +1,9 @@
 import { Progress } from "../../../components/ui/progress";
 import { customersPage } from "../../../content/office/customers";
 import { yen } from "../../../store/pricing";
-import { Panel } from "../../common/Panel";
 import { StatusBadge } from "../../common/StatusBadge";
 import { SwitchRow } from "../../common/SwitchRow";
+import { PageBlock } from "../../page/PageBlock";
 import type { Customer } from "../useCustomer";
 
 const text = customersPage.detail;
@@ -12,7 +12,7 @@ function RankPanel({ customer }: { customer: Customer }) {
   const { rank, next, year } = customer;
   if (!rank) return null;
   return (
-    <Panel title={text.rank}>
+    <PageBlock title={text.rank}>
       <div className="grid gap-3">
         <p className="flex items-baseline justify-between gap-3">
           <span className="text-base font-medium">{rank.name}</span>
@@ -25,7 +25,7 @@ function RankPanel({ customer }: { customer: Customer }) {
           {next ? text.toNext(next.name, yen(next.threshold - year)) : text.top}
         </p>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }
 
@@ -34,7 +34,7 @@ export function CustomerProfile({ customer }: { customer: Customer }) {
   return (
     <>
       <RankPanel customer={customer} />
-      <Panel title={text.contact}>
+      <PageBlock title={text.contact}>
         <div className="grid gap-4">
           <dl className="grid gap-3 text-sm">
             <div className="grid gap-0.5">
@@ -57,8 +57,8 @@ export function CustomerProfile({ customer }: { customer: Customer }) {
             </div>
           )}
         </div>
-      </Panel>
-      <Panel title={text.addresses}>
+      </PageBlock>
+      <PageBlock title={text.addresses}>
         {customer.addresses.length ? (
           <ul className="grid gap-4">
             {customer.addresses.map((address) => (
@@ -77,7 +77,7 @@ export function CustomerProfile({ customer }: { customer: Customer }) {
         ) : (
           <p className="text-sm text-muted-foreground">{text.noAddress}</p>
         )}
-      </Panel>
+      </PageBlock>
     </>
   );
 }

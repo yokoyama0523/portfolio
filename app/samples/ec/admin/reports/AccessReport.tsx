@@ -1,11 +1,11 @@
 import { reportsPage } from "../../content/office/reports";
 import { TrendChart } from "../charts/TrendChart";
 import { BarList } from "../common/BarList";
-import { DeltaBadge } from "../common/DeltaBadge";
-import { KpiCard } from "../common/KpiCard";
-import { KpiGrid } from "../common/KpiGrid";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
+import { StatCard } from "../page/StatCard";
 import type { ScreenProps } from "../screens";
 import { ratio } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -71,22 +71,22 @@ function Report({ now, days }: { now: Date; days: number }) {
   return (
     <>
       <div className="grid gap-2">
-        <KpiGrid>
-          <KpiCard
+        <div className="grid grid-cols-kpi gap-4">
+          <StatCard
             label={text.kpis.sessions}
             value={count(kpis.sessions.value)}
-            note={<DeltaBadge value={kpis.sessions.delta} />}
+            delta={{ value: kpis.sessions.delta }}
           />
-          <KpiCard label={text.kpis.users} value={count(kpis.users)} />
-          <KpiCard label={text.kpis.cvr} value={ratio(kpis.placed, kpis.sessions.value)} />
-          <KpiCard label={text.kpis.bounce} value={`${(kpis.bounce * 100).toFixed(1)}%`} />
-        </KpiGrid>
+          <StatCard label={text.kpis.users} value={count(kpis.users)} />
+          <StatCard label={text.kpis.cvr} value={ratio(kpis.placed, kpis.sessions.value)} />
+          <StatCard label={text.kpis.bounce} value={`${(kpis.bounce * 100).toFixed(1)}%`} />
+        </div>
         <p className="text-xs text-muted-foreground">
           {reportsPage.compare}
           {text.note}
         </p>
       </div>
-      <Panel title={text.chart}>
+      <PageBlock title={text.chart}>
         <TrendChart
           data={report.trend}
           labels={{ now: text.chartNow, before: text.chartBefore }}
@@ -94,38 +94,36 @@ function Report({ now, days }: { now: Date; days: number }) {
           axis={count}
           label={text.chart}
         />
-      </Panel>
+      </PageBlock>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-        <Panel title={text.sources} flush>
-          <DataTable
-            columns={sourceColumns}
-            data={report.sources}
-            rowId={(row) => row.id}
-            empty={reportsPage.products.none}
-            paginate={false}
-          />
-        </Panel>
+        <DataTable
+          title={text.sources}
+          columns={sourceColumns}
+          data={report.sources}
+          rowId={(row) => row.id}
+          empty={reportsPage.products.none}
+          paginate={false}
+        />
         <div className="grid content-start gap-4">
-          <Panel title={text.devices}>
+          <PageBlock title={text.devices}>
             <BarList
               rows={report.devices.map((row) => ({ ...row, display: percent(row.value) }))}
               max={1}
             />
-          </Panel>
-          <Panel title={text.funnel}>
+          </PageBlock>
+          <PageBlock title={text.funnel}>
             <BarList rows={report.funnel.map((row) => ({ ...row, display: count(row.value) }))} />
-          </Panel>
+          </PageBlock>
         </div>
       </div>
-      <Panel title={text.pages} flush>
-        <DataTable
-          columns={pageColumns}
-          data={report.pages}
-          rowId={(row) => row.path}
-          empty={reportsPage.products.none}
-          paginate={false}
-        />
-      </Panel>
+      <DataTable
+        title={text.pages}
+        columns={pageColumns}
+        data={report.pages}
+        rowId={(row) => row.path}
+        empty={reportsPage.products.none}
+        paginate={false}
+      />
     </>
   );
 }
@@ -134,9 +132,12 @@ export function AccessReport({ title }: ScreenProps) {
   const now = useNow();
   const range = useRange();
   return (
-    <>
-      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <RangePicker value={range.id} onChange={range.set} />
+      </PageActionBar>
       {now && <Report now={now} days={range.days} />}
-    </>
+    </Page>
   );
 }

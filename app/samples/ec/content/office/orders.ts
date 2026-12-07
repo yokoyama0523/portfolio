@@ -103,7 +103,8 @@ export const abandonedSeeds = [
 export const ordersPage = {
   list: {
     create: "注文を登録",
-    channels: { "": "すべての経路", web: "オンラインストア", phone: "電話・メール" },
+    channelTitle: "経路",
+    channels: { web: "オンラインストア", phone: "電話・メール" },
     waiting: "入金待ち",
   },
   detail: {
@@ -359,12 +360,6 @@ export const ordersPage = {
   },
   abandoned: {
     lead: "ご注文の手続きの途中で止まったカートです。会員とメールアドレスを入れたお客さまに、リマインドを送れます。",
-    stats: {
-      count: "かご落ち（30日）",
-      value: "かご落ちの金額",
-      recovered: "リマインドから購入",
-      rate: "回収率",
-    },
     tabs: [
       { id: "", label: "すべて" },
       { id: "open", label: "未対応" },

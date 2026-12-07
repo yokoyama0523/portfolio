@@ -3,7 +3,7 @@ import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { productsPage } from "../../../content/office/products";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { ProductEditor } from "./useProductEditor";
 
 const text = productsPage.edit;
@@ -13,7 +13,7 @@ export function BasicsPanel({ editor }: { editor: ProductEditor }) {
   const formId = useId();
   const { draft, set } = editor;
   return (
-    <Panel title={text.basics}>
+    <PageBlock title={text.basics}>
       <div className="grid gap-4">
         <FormRow
           id={`${formId}-name`}
@@ -36,7 +36,7 @@ export function BasicsPanel({ editor }: { editor: ProductEditor }) {
             onChange={(event) => set("description", event.target.value)}
           />
         </FormRow>
-        <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
+        <div className="grid items-start gap-6 @md:grid-cols-2">
           {details.map((key) => (
             <FormRow
               key={key}
@@ -53,6 +53,6 @@ export function BasicsPanel({ editor }: { editor: ProductEditor }) {
           ))}
         </div>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

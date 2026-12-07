@@ -287,8 +287,6 @@ export const settingsPage = {
   cancel: "やめる",
   save: "保存する",
   saved: "設定を保存しました",
-  discard: "変更を取り消す",
-  unsaved: "保存していない変更があります",
   store: {
     title: "ストアの情報",
     lead: "納品書やメール、特定商取引法の表記に使われます。",
@@ -299,6 +297,7 @@ export const settingsPage = {
     },
   },
   legal: {
+    fieldsTitle: "表記の内容",
     lead: "ストアの「特定商取引法に基づく表記」のページに載ります。",
     preview: "ストアでの見え方",
     previewTitle: "特定商取引法に基づく表記",
@@ -347,6 +346,7 @@ export const settingsPage = {
     example: (price: string, tax: string) => `例：${price} のうち消費税 ${tax}`,
   },
   mail: {
+    listTitle: "自動で送るメール",
     lead: "お客さまに自動で送るメールです。{{ }} で囲んだ部分は、送るときに注文の内容に置きかわります。",
     back: "メールの一覧",
     sender: "差出人",

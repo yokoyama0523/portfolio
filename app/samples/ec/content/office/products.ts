@@ -113,6 +113,7 @@ export const productsPage = {
     variantColumns: { color: "色", size: "サイズ", sku: "SKU", stock: "在庫" },
     variantsNew: "保存すると、色とサイズを登録できます。",
     publish: "公開",
+    organize: "分類",
     category: "カテゴリー",
     code: "商品コード",
     tags: "タグ",
@@ -128,8 +129,6 @@ export const productsPage = {
     notCreated: "まだ登録していません",
     saved: "商品を保存しました",
     created: "商品を登録しました",
-    discard: "変更を取り消す",
-    unsaved: "保存していない変更があります",
     needName: "商品名を入れてください",
     notFound: "この商品は見つかりませんでした。",
     newName: "",
@@ -139,6 +138,7 @@ export const productsPage = {
   stockSaved: "在庫を保存しました",
   stockOut: (count: number) => `${count} SKU 在庫切れ`,
   categories: {
+    listTitle: "メニューの並び",
     lead: "ストアのメニューに並ぶ順番と、表示するかどうかを決めます。",
     columns: {
       order: "順番",
@@ -158,8 +158,6 @@ export const productsPage = {
     newJa: "日本語の名前",
     added: "カテゴリーを追加しました",
     addNote: "追加したカテゴリーは、保存したあと商品を入れてから表示にしてください。",
-    unsaved: "保存していない変更があります",
-    discard: "変更を取り消す",
   },
   restock: {
     lead: "売り切れのサイズに「再入荷のお知らせ」を申し込んだお客さまです。在庫が戻ったら、まとめてお知らせできます。",

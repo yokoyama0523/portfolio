@@ -10,8 +10,8 @@ import {
 import { Input } from "../../../components/ui/input";
 import { ordersPage } from "../../../content/office/orders";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
 import { Person } from "../../common/Person";
+import { PageBlock } from "../../page/PageBlock";
 import type { OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
@@ -55,14 +55,14 @@ export function CustomerPanel({ customer }: { customer: OrderDraft["customer"] }
 
   if (customer.member)
     return (
-      <Panel title={text.customer} action={change}>
+      <PageBlock title={text.customer} action={change}>
         <Person name={customer.member.name} sub={customer.email} />
-      </Panel>
+      </PageBlock>
     );
 
   if (customer.guest)
     return (
-      <Panel title={text.customer} action={change}>
+      <PageBlock title={text.customer} action={change}>
         <FormRow id={emailId} label={text.email}>
           <Input
             id={emailId}
@@ -72,12 +72,12 @@ export function CustomerPanel({ customer }: { customer: OrderDraft["customer"] }
             onChange={(event) => customer.setEmail(event.target.value)}
           />
         </FormRow>
-      </Panel>
+      </PageBlock>
     );
 
   return (
-    <Panel title={text.customer}>
+    <PageBlock title={text.customer}>
       <MemberSearch customer={customer} />
-    </Panel>
+    </PageBlock>
   );
 }

@@ -36,8 +36,9 @@ export const adminPage = {
     kpis: { sales: "売上", orders: "注文数", average: "平均注文額", units: "販売点数" },
     orders: (count: number) => `${count}件`,
     units: (count: number) => `${count}点`,
-    chartTitle: "売上の推移",
-    chartLabel: (days: number) => `${days}日間の売上の折れ線グラフ`,
+    chartTitle: "推移",
+    chartLabel: (days: number, metric: string) => `${days}日間の${metric}の折れ線グラフ`,
+    metricLabel: "グラフに出す指標",
     legend: { now: "この期間", before: "前の期間" },
     tasksTitle: "対応が必要なこと",
     tasks: {
@@ -120,8 +121,7 @@ export const adminPage = {
       { id: "out", label: "在庫切れ" },
     ],
     search: "商品名で検索",
-    allCategories: "すべてのカテゴリー",
-    count: (products: number, skus: number) => `${products}商品 / ${skus} SKU`,
+    categoryTitle: "カテゴリー",
     columns: {
       product: "商品",
       price: "価格",
@@ -129,14 +129,12 @@ export const adminPage = {
       total: "合計",
       status: "状態",
     },
-    hint: "数を変えて Enter を押すか、枠の外を押すと保存されます。",
     stockLabel: (name: string, size: string) => `${name} サイズ${size} の在庫`,
     status: { ok: "在庫あり", low: "残りわずか", partial: "一部在庫切れ", out: "在庫切れ" },
     saved: "在庫を保存しました",
     empty: "条件に合う商品はありません。",
   },
   customers: {
-    stats: { count: "顧客数", repeat: "リピートした顧客", average: "1人あたりの購入額" },
     people: (count: number) => `${count}人`,
     search: "氏名・メール・都道府県で検索",
     columns: {
@@ -194,9 +192,7 @@ export const adminPage = {
     yen: "円",
     dayUnit: "日",
     save: "変更を保存する",
-    discard: "変更を取り消す",
     saved: "設定を保存しました",
-    unsaved: "保存していない変更があります",
     demo: {
       title: "デモのデータ",
       text: "このデモはブラウザの中（localStorage）だけで動いています。注文・在庫・会員・設定を、はじめの状態に戻せます。",

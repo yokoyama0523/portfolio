@@ -50,7 +50,7 @@ export function AdminSearch() {
     <>
       <Button
         variant="outline"
-        className="h-9 w-search justify-start gap-2 bg-background px-3 font-normal text-muted-foreground shadow-none max-md:w-9 max-md:px-0 max-md:justify-center"
+        className="h-9 w-search justify-start gap-2 bg-background px-3 font-normal text-muted-foreground shadow-none max-xl:w-64 max-md:w-9 max-md:px-0 max-md:justify-center"
         onClick={() => setOpen(true)}
         aria-label={text.search}
       >

@@ -1,14 +1,10 @@
 import type { SegmentId } from "../../content/office/marketing";
 import { segmentRules } from "../../content/office/marketing";
-import { addDays } from "../../lib/dates";
 import { useOffice } from "../../store/office/OfficeContext";
 import { membersOf, reachOf } from "../../store/office/segments";
 import type { Newsletter } from "../../store/office/types";
 import { useShop } from "../../store/ShopContext";
 import type { Tone } from "../common/StatusBadge";
-
-const RECENT = 3;
-const MONTH = 30;
 
 export const newsletterTone: Record<Newsletter["status"], Tone> = {
   sent: "ok",
@@ -28,9 +24,6 @@ export function useNewsletters(now: Date) {
   const office = useOffice();
   const { users, orders } = useShop();
   const letters = [...(office.data?.newsletters ?? [])].sort((a, b) => b.at.localeCompare(a.at));
-  const sent = letters.filter((item) => item.status === "sent");
-  const recent = sent.slice(0, RECENT);
-  const since = addDays(now, -MONTH).toISOString();
   const members = membersOf(users, orders.all);
 
   const save = (entry: Newsletter) =>
@@ -45,12 +38,6 @@ export function useNewsletters(now: Date) {
 
   return {
     letters,
-    stats: {
-      subscribers: Object.values(users).filter((user) => user.news).length,
-      opens: recent.reduce((sum, item) => sum + item.opens, 0),
-      recipients: recent.reduce((sum, item) => sum + item.recipients, 0),
-      sales: sent.filter((item) => item.at >= since).reduce((sum, item) => sum + item.sales, 0),
-    },
     reach: (segment: SegmentId) => reachOf(members, segment, now),
     save,
     remove,

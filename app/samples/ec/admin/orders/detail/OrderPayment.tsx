@@ -8,8 +8,8 @@ import { yen } from "../../../store/pricing";
 import { useShop } from "../../../store/ShopContext";
 import { islandOf, zoneOf } from "../../../store/shipping";
 import type { Order } from "../../../store/types";
-import { Panel } from "../../common/Panel";
 import { StatusBadge } from "../../common/StatusBadge";
+import { PageBlock } from "../../page/PageBlock";
 import { OrderAmounts } from "../OrderAmounts";
 import { cardOf, paymentStateOf, taxIn } from "../payment";
 import { cvsDueOf } from "../shipment";
@@ -26,7 +26,7 @@ export function OrderPayment({ order }: { order: Order }) {
   const card = cardOf(settings, order);
 
   return (
-    <Panel title={text.summary}>
+    <PageBlock title={text.summary}>
       <OrderAmounts
         order={order}
         shipNote={zone && adminPage.detail.shipZone(zone.name, islandOf(order.addr.zip))}
@@ -62,6 +62,6 @@ export function OrderPayment({ order }: { order: Order }) {
           </>
         )}
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

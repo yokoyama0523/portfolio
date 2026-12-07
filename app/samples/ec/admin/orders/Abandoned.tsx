@@ -8,15 +8,13 @@ import type { AbandonedCart } from "../../store/office/types";
 import { yen } from "../../store/pricing";
 import { useShop } from "../../store/ShopContext";
 import { CountTabs } from "../common/CountTabs";
-import { KpiCard } from "../common/KpiCard";
-import { KpiGrid } from "../common/KpiGrid";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { Person } from "../common/Person";
 import { StatusBadge, type Tone } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
+import { Page } from "../page/Page";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
-import { compactYen, timeStamp } from "../stats";
+import { timeStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
 import { columnsOf } from "../table/features";
 import { useNow } from "../useNow";
@@ -130,7 +128,7 @@ const cartColumns = (now: Date, members: Record<string, unknown>) =>
 
 function Board({ now }: { now: Date }) {
   const { users } = useShop();
-  const { carts, stats, remind } = useAbandoned(now);
+  const { carts, remind } = useAbandoned();
   const [status, setStatus] = useQueryState("status");
   const rows = carts.filter((cart) => !status || cartStateOf(cart) === status);
   const tabs = text.tabs.map((item) => ({
@@ -140,54 +138,44 @@ function Board({ now }: { now: Date }) {
   }));
 
   return (
-    <>
-      <KpiGrid>
-        <KpiCard label={text.stats.count} value={stats.count} />
-        <KpiCard label={text.stats.value} value={compactYen(stats.value)} />
-        <KpiCard label={text.stats.recovered} value={stats.recovered} />
-        <KpiCard label={text.stats.rate} value={`${stats.rate}%`} />
-      </KpiGrid>
-      <Panel flush>
-        <div className="border-b px-4 py-3">
-          <CountTabs
-            items={tabs}
-            value={status || ALL}
-            label={text.lead}
-            onChange={(id) => setStatus(id === ALL ? "" : id)}
-          />
-        </div>
-        <DataTable
-          columns={cartColumns(now, users)}
-          data={rows}
-          rowId={(cart) => cart.id}
-          empty={text.empty}
-          selectable={(cart) => cart.id}
-          canSelect={(cart) => cartStateOf(cart) === "open"}
-          bulk={(picked, clear) => (
-            <Button
-              size="sm"
-              onClick={() => {
-                remind(picked.map((cart) => cart.id));
-                toast.success(text.reminded(picked.length));
-                clear();
-              }}
-            >
-              <SendIcon />
-              {text.remindSelected(picked.length)}
-            </Button>
-          )}
+    <DataTable
+      columns={cartColumns(now, users)}
+      data={rows}
+      rowId={(cart) => cart.id}
+      empty={text.empty}
+      views={
+        <CountTabs
+          items={tabs}
+          value={status || ALL}
+          label={text.lead}
+          onChange={(id) => setStatus(id === ALL ? "" : id)}
         />
-      </Panel>
-    </>
+      }
+      selectable={(cart) => cart.id}
+      canSelect={(cart) => cartStateOf(cart) === "open"}
+      bulk={(picked, clear) => (
+        <Button
+          size="sm"
+          onClick={() => {
+            remind(picked.map((cart) => cart.id));
+            toast.success(text.reminded(picked.length));
+            clear();
+          }}
+        >
+          <SendIcon />
+          {text.remindSelected(picked.length)}
+        </Button>
+      )}
+    />
   );
 }
 
 export function Abandoned({ title }: ScreenProps) {
   const now = useNow();
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
       {now && <Board now={now} />}
-    </>
+    </Page>
   );
 }

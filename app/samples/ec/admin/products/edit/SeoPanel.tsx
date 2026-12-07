@@ -3,7 +3,7 @@ import { Input } from "../../../components/ui/input";
 import { Textarea } from "../../../components/ui/textarea";
 import { productsPage } from "../../../content/office/products";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { ProductEditor } from "./useProductEditor";
 
 const text = productsPage.edit;
@@ -14,7 +14,7 @@ export function SeoPanel({ editor }: { editor: ProductEditor }) {
   const formId = useId();
   const { draft, set } = editor;
   return (
-    <Panel title={text.seo}>
+    <PageBlock title={text.seo}>
       <div className="grid gap-4">
         <FormRow
           id={`${formId}-title`}
@@ -49,6 +49,6 @@ export function SeoPanel({ editor }: { editor: ProductEditor }) {
           </p>
         </figure>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

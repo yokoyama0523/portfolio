@@ -4,16 +4,15 @@ import { categories } from "../../content/catalog";
 import { priceOf, yen } from "../../store/pricing";
 import { CommitInput } from "../common/CommitInput";
 import { CountTabs } from "../common/CountTabs";
-import { FilterSelect } from "../common/FilterSelect";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
-import { SearchInput } from "../common/SearchInput";
 import { StatusBadge, type Tone } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
-import { Toolbar } from "../common/Toolbar";
+import { Page } from "../page/Page";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { DataTable } from "../table/DataTable";
+import { DataTableFacetedFilter } from "../table/DataTableFacetedFilter";
 import { columnsOf } from "../table/features";
+import { useQueryList } from "../useQueryList";
 import { useQueryState } from "../useQueryState";
 import { categoryLabel } from "./productMeta";
 import { isLow, type StockLevel, type StockRow, stockFilters, useStockRows } from "./useStockRows";
@@ -101,19 +100,21 @@ const stockColumns = (setStock: SetStock) =>
 
 export function Stock({ title }: ScreenProps) {
   const [filter, setFilter] = useQueryState("stock");
-  const [category, setCategory] = useQueryState("category");
+  const [category, setCategory] = useQueryList("category");
   const [query, setQuery] = useQueryState("q");
   const { rows, setStock } = useStockRows(category, query);
   const active = filter in stockFilters ? filter : allTab.id;
   const shown = rows.filter((item) => stockFilters[active](item.left));
-  const productCount = new Set(shown.map((item) => item.product.id)).size;
-  const skuCount = shown.reduce((sum, item) => sum + item.left.length, 0);
 
   return (
-    <>
-      <PageHeader title={title} description={text.hint} />
-      <Panel flush>
-        <div className="px-4 pt-3">
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <DataTable
+        columns={stockColumns(setStock)}
+        data={shown}
+        rowId={(item) => item.id}
+        empty={text.empty}
+        views={
           <CountTabs
             items={text.tabs.map((item) => ({
               ...item,
@@ -123,32 +124,22 @@ export function Stock({ title }: ScreenProps) {
             label={text.tabsLabel}
             onChange={(id) => setFilter(id === allTab.id ? "" : id)}
           />
-        </div>
-        <Toolbar>
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            label={text.search}
-            className="flex-1 max-md:basis-full"
-          />
-          <FilterSelect
+        }
+        search={{ value: query, onChange: setQuery, label: text.search }}
+        filters={
+          <DataTableFacetedFilter
+            title={text.categoryTitle}
             value={category}
             onChange={setCategory}
-            label={text.allCategories}
-            allLabel={text.allCategories}
             options={categories.map((item) => ({ value: item.id, label: item.name }))}
           />
-          <span className="ml-auto font-en text-sm text-muted-foreground tabular-nums max-md:ml-0">
-            {text.count(productCount, skuCount)}
-          </span>
-        </Toolbar>
-        <DataTable
-          columns={stockColumns(setStock)}
-          data={shown}
-          rowId={(item) => item.id}
-          empty={text.empty}
-        />
-      </Panel>
-    </>
+        }
+        filtered={Boolean(category.length || query)}
+        onClearFilters={() => {
+          setCategory([]);
+          setQuery("");
+        }}
+      />
+    </Page>
   );
 }

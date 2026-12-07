@@ -6,9 +6,12 @@ import { paths } from "../../content/paths";
 import type { Policy } from "../../store/office/types";
 import { CountTabs } from "../common/CountTabs";
 import { LeaveGuard } from "../common/LeaveGuard";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
-import { SaveBar } from "../common/SaveBar";
+import { DiscardItem } from "../page/DiscardItem";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
+import { SaveButton } from "../page/SaveButton";
 import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
 import { useDraft } from "../useDraft";
@@ -17,15 +20,30 @@ import { policyTitle, usePolicies } from "./usePolicies";
 const text = settingsPage.policies;
 const tabPath = (id: string) => paths.admin("settings", "policies", id);
 
-type EditorProps = { policy: Policy; tabs: ReactNode; onSave: (body: string) => void };
+type EditorProps = {
+  title: string;
+  policy: Policy;
+  tabs: ReactNode;
+  onSave: (body: string) => void;
+};
 
-function PolicyEditor({ policy, tabs, onSave }: EditorProps) {
+function PolicyEditor({ title, policy, tabs, onSave }: EditorProps) {
   const { draft, setDraft, dirty, reset } = useDraft(policy.body);
   return (
-    <>
-      <Panel flush>
-        <div className="border-b px-4 py-3">{tabs}</div>
-        <div className="grid gap-2 p-5">
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar menu={<DiscardItem dirty={dirty} onDiscard={reset} />}>
+        <SaveButton
+          dirty={dirty}
+          onSave={() => {
+            onSave(draft);
+            toast.success(settingsPage.saved);
+          }}
+        />
+      </PageActionBar>
+      <PageBlock flush className="gap-0 py-0">
+        <div className="border-b border-border/50 px-6 py-4">{tabs}</div>
+        <div className="grid gap-2 p-6">
           <Textarea
             className="min-h-96 leading-relaxed"
             aria-label={policyTitle(policy.id)}
@@ -36,41 +54,35 @@ function PolicyEditor({ policy, tabs, onSave }: EditorProps) {
             {text.updated(dateStamp(policy.updated))}
           </p>
         </div>
-      </Panel>
-      <SaveBar
-        dirty={dirty}
-        onDiscard={reset}
-        onSave={() => {
-          onSave(draft);
-          toast.success(settingsPage.saved);
-        }}
-      />
+      </PageBlock>
       <LeaveGuard when={dirty} />
-    </>
+    </Page>
   );
 }
 
 export function PolicySettings({ title, id }: ScreenProps) {
   const { policies, save } = usePolicies();
   const policy = policies.find((item) => item.id === id) ?? policies[0];
+  if (!policy)
+    return (
+      <Page>
+        <PageTitle>{title}</PageTitle>
+      </Page>
+    );
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      {policy && (
-        <PolicyEditor
-          key={policy.id}
-          policy={policy}
-          onSave={(body) => save(policy.id, body)}
-          tabs={
-            <CountTabs
-              items={policies.map((item) => ({ id: item.id, label: policyTitle(item.id) }))}
-              value={policy.id}
-              label={title}
-              hrefOf={tabPath}
-            />
-          }
+    <PolicyEditor
+      key={policy.id}
+      title={title}
+      policy={policy}
+      onSave={(body) => save(policy.id, body)}
+      tabs={
+        <CountTabs
+          items={policies.map((item) => ({ id: item.id, label: policyTitle(item.id) }))}
+          value={policy.id}
+          label={title}
+          hrefOf={tabPath}
         />
-      )}
-    </>
+      }
+    />
   );
 }

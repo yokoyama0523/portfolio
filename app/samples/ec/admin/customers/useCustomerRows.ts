@@ -4,8 +4,6 @@ import type { Order, User } from "../../store/types";
 import { liveOrders } from "../stats";
 import { rankOf, yearTotals } from "./rank";
 
-const PERCENT = 100;
-
 const prefOf = (user: User | null, order?: Order) =>
   (user ? (user.addresses.find((address) => address.main) ?? user.addresses[0])?.pref : "") ||
   order?.addr.pref ||
@@ -43,17 +41,7 @@ export function useCustomerRows(now: Date) {
     })
     .sort((a, b) => b.total - a.total || b.since.localeCompare(a.since));
 
-  const members = rows.filter((item) => item.user);
-  const buyers = members.filter((item) => item.count > 0);
-  const stats = {
-    members: members.length,
-    repeat: buyers.length
-      ? Math.round((buyers.filter((item) => item.count > 1).length / buyers.length) * PERCENT)
-      : 0,
-    average: buyers.length ? buyers.reduce((sum, item) => sum + item.total, 0) / buyers.length : 0,
-  };
-
-  return { rows, stats };
+  return { rows };
 }
 
 export type CustomerRow = ReturnType<typeof useCustomerRows>["rows"][number];
