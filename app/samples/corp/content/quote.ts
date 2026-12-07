@@ -12,7 +12,6 @@ export const quote = {
       tab: "図面で見積もり",
       title: "図面で見積もる",
       lead: "図面と、材質・数量・納期を送ってください。3営業日以内に、担当からお見積もりを返します。",
-      receiptPrefix: "Q",
       confirmNote:
         "受け付けのメールをすぐに、お見積もりは3営業日以内にお送りします。図面は見積もりの目的以外に使いません。",
       submit: "見積もりを依頼する",
@@ -24,7 +23,6 @@ export const quote = {
       tab: "工場見学の申し込み",
       title: "工場見学の申し込み",
       lead: "横浜工場をご案内します。加工の現場と測定室を、技術の担当が90分で。",
-      receiptPrefix: "V",
       confirmNote: "前日までに、工場の場所と入館の案内をメールでお送りします。",
       submit: "見学を申し込む",
       doneTitle: "工場見学の申し込みを受け付けました",
@@ -101,7 +99,6 @@ export const quote = {
     slotLegend: "日時",
     slotHint: "工場見学は平日の午後、90分。安全のため、サンダル・ヒールではご案内できません。",
     slotCount: 8,
-    time: "14:00",
     full: "受付終了",
     open: "90分・空きあり",
     interestLegend: "見たいこと（いくつでも）",
@@ -116,6 +113,8 @@ export const quote = {
     peopleLegend: "人数",
     people: ["1名", "2名", "3名", "4〜6名"],
     initialPeople: "2名",
+    noteLegend: "ご質問・ご要望",
+    notePlaceholder: "例：測定室の温度管理の仕組みを詳しく聞きたい。駐車場を1台使いたい。",
   },
   next: { content: "会社と連絡先へ", contact: "内容を確認する" },
   contact: {
@@ -146,6 +145,7 @@ export const quote = {
       slot: "日時",
       interests: "見たいこと",
       people: "人数",
+      visitNote: "ご質問・ご要望",
       company: "会社",
       name: "お名前",
       contact: "連絡先",
@@ -156,8 +156,9 @@ export const quote = {
   },
   done: {
     number: "受付番号",
-    files: (count: number) => `${count}ファイル`,
+    files: (count: number) => (count ? `図面 ${count}ファイル` : "図面なし"),
     duePrefix: "希望納期",
+    separator: "、",
     quote: {
       title: "このあとの流れ",
       steps: [
@@ -173,5 +174,6 @@ export const quote = {
     back: "会社のページへ戻る",
   },
   modesLabel: "申し込みの種類",
-  footer: "このページはポートフォリオ用です。図面や申し込みは実際には送信されません。",
+  footer:
+    "このページはポートフォリオ用です。図面や申し込みは外には送られず、このブラウザの管理画面にだけ届きます。",
 };

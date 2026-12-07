@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { paths } from "../content/paths";
 import { quote } from "../content/quote";
+import { dayAt } from "../lib/dates";
 import { QuoteButton } from "./QuoteButton";
 import type { QuoteForm } from "./useQuoteForm";
 
@@ -14,18 +15,26 @@ function BoxTitle({ children }: { children: ReactNode }) {
 export function DonePane({ form }: { form: QuoteForm }) {
   const summary =
     form.mode === "quote"
-      ? `${text.files(form.drawings.length)}　／　${text.duePrefix} ${form.due}`
-      : `${form.slot}　／　${form.people}`;
+      ? [text.files(form.drawings.length), `${text.duePrefix} ${form.due}`]
+      : form.booked
+        ? [dayAt(form.booked.date, form.booked.time), form.booked.people]
+        : [];
   return (
     <section className="py-7.5 text-center">
-      <h2 className="font-min text-24 font-semibold">{quote.modes[form.mode].doneTitle}</h2>
+      <h2
+        ref={(node) => node?.focus({ preventScroll: true })}
+        tabIndex={-1}
+        className="font-min text-24 font-semibold outline-none"
+      >
+        {quote.modes[form.mode].doneTitle}
+      </h2>
       <div className="mt-4 mb-1 font-min text-30 tracking-6">
         <small className="block font-got text-11 font-normal tracking-16 text-mute">
           {text.number}
         </small>
         <span>{form.receipt}</span>
       </div>
-      <p className="my-p text-mute">{summary}</p>
+      <p className="my-p text-mute">{summary.filter(Boolean).join(text.separator)}</p>
       <div className="mx-auto mt-6.5 max-w-box border border-ink bg-white px-5.5 py-4.5 text-left text-12.5">
         {form.mode === "quote" ? (
           <>
