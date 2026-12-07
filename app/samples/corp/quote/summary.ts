@@ -1,4 +1,5 @@
 import { quote } from "../content/quote";
+import { dayAt } from "../lib/dates";
 import { type QuoteForm, STEP } from "./useQuoteForm";
 
 export type SummaryRow = { label: string; value: string; step: number };
@@ -39,13 +40,18 @@ export const summaryRows = (form: QuoteForm): SummaryRow[] => {
           { label: labels.note, value: or(form.note) },
         ]
       : [
-          { label: labels.slot, value: or(form.slot) },
+          { label: labels.slot, value: form.slot ? dayAt(form.slot, form.visitTime) : quote.empty },
           { label: labels.interests, value: or(form.interests.join(quote.confirm.listSeparator)) },
           { label: labels.people, value: or(form.people) },
+          { label: labels.visitNote, value: or(form.note) },
         ];
   return [
     ...content.map((row) => ({ ...row, step: STEP.content })),
-    { label: labels.company, value: `${or(contact.company)}　${contact.dept}`, step: STEP.contact },
+    {
+      label: labels.company,
+      value: [or(contact.company), contact.dept].filter(Boolean).join("　"),
+      step: STEP.contact,
+    },
     { label: labels.name, value: or(contact.name), step: STEP.contact },
     {
       label: labels.contact,
