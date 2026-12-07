@@ -13,6 +13,7 @@ export const home = {
     link: "Discover",
     to: paths.list(),
     image: "hero",
+    focus: "right" as const,
     alt: "コンクリートの広い空間を、黒いツイードのコートで歩く女性",
   },
   intro: {
