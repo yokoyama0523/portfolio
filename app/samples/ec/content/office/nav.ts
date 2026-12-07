@@ -134,6 +134,7 @@ export const officeCommon = {
   sortAsc: "昇順に並べる",
   sortDesc: "降順に並べる",
   menu: "メニュー",
+  more: "その他の操作",
   columns: "表示",
   columnsHeading: "表示する列",
   filterClear: "絞り込みを解除",
