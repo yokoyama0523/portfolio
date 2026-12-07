@@ -14,9 +14,11 @@ import {
 import { officeCommon } from "../../content/office/nav";
 import { scopeLabels, settingsPage } from "../../content/office/settings";
 import type { Staff } from "../../store/office/types";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { initialOf } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -98,13 +100,13 @@ const staffColumns = (now: Date, roleName: (id: string) => string, open: (member
 function RoleMatrix() {
   const { roles, toggleScope } = useStaff();
   return (
-    <Panel title={text.roles} flush>
+    <PageBlock title={text.roles} flush>
       <Table>
         <TableHeader>
-          <TableRow>
-            <TableHead className="px-4">{head.role}</TableHead>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="pl-6">{head.role}</TableHead>
             {scopes.map((scope) => (
-              <TableHead key={scope} className="text-center">
+              <TableHead key={scope} className="text-center last:pr-6">
                 {scopeLabels[scope]}
               </TableHead>
             ))}
@@ -113,9 +115,9 @@ function RoleMatrix() {
         <TableBody>
           {roles.map((role) => (
             <TableRow key={role.id}>
-              <TableCell className="px-4 font-medium">{role.name}</TableCell>
+              <TableCell className="pl-6 font-medium">{role.name}</TableCell>
               {scopes.map((scope) => (
-                <TableCell key={scope} className="text-center">
+                <TableCell key={scope} className="text-center last:pr-6">
                   <Checkbox
                     aria-label={`${role.name} ${scopeLabels[scope]}`}
                     checked={role.scopes.includes(scope)}
@@ -128,7 +130,7 @@ function RoleMatrix() {
           ))}
         </TableBody>
       </Table>
-    </Panel>
+    </PageBlock>
   );
 }
 
@@ -138,27 +140,22 @@ export function StaffSettings({ title }: ScreenProps) {
   const [editing, setEditing] = useState<Editing>(null);
   const invite = () => setEditing({ member: blankStaff(roles.at(-1)?.id ?? ""), isNew: true });
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.lead}
-        actions={
-          <Button onClick={invite}>
-            <PlusIcon />
-            {text.invite}
-          </Button>
-        }
-      />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <Button onClick={invite}>
+          <PlusIcon />
+          {text.invite}
+        </Button>
+      </PageActionBar>
       {now && (
-        <Panel flush>
-          <DataTable
-            columns={staffColumns(now, roleName, (member) => setEditing({ member, isNew: false }))}
-            data={staff}
-            rowId={(member) => member.id}
-            empty={text.lead}
-            paginate={false}
-          />
-        </Panel>
+        <DataTable
+          columns={staffColumns(now, roleName, (member) => setEditing({ member, isNew: false }))}
+          data={staff}
+          rowId={(member) => member.id}
+          empty={text.lead}
+          paginate={false}
+        />
       )}
       <RoleMatrix />
       {editing && (
@@ -171,6 +168,6 @@ export function StaffSettings({ title }: ScreenProps) {
           onClose={() => setEditing(null)}
         />
       )}
-    </>
+    </Page>
   );
 }

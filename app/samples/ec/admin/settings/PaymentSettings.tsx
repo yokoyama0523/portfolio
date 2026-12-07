@@ -19,11 +19,15 @@ import type { Capture } from "../../store/types";
 import { FormRow } from "../common/FormRow";
 import { LeaveGuard } from "../common/LeaveGuard";
 import { NumberInput } from "../common/NumberInput";
-import { PageHeader } from "../common/PageHeader";
-import { SaveBar } from "../common/SaveBar";
-import { SettingsSection } from "../common/SettingsSection";
 import { StatusBadge } from "../common/StatusBadge";
 import { SwitchRow } from "../common/SwitchRow";
+import { DiscardItem } from "../page/DiscardItem";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageLayout } from "../page/PageLayout";
+import { PageTitle } from "../page/PageTitle";
+import { SaveButton } from "../page/SaveButton";
 import type { ScreenProps } from "../screens";
 import { paymentMethods, useShopSettings } from "./useShopSettings";
 
@@ -40,135 +44,144 @@ export function PaymentSettings({ title }: ScreenProps) {
   const cvsOn = draft.methods.includes("cvs");
 
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      <div>
-        <SettingsSection title={text.methods} lead={text.methodsLead}>
-          <div className="grid gap-4">
-            {paymentMethods.map((method) => (
-              <SwitchRow
-                key={method}
-                checked={draft.methods.includes(method)}
-                disabled={method === "card"}
-                label={text.methodNames[method]}
-                onChange={(on) => settings.toggleMethod(method, on)}
-              />
-            ))}
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar menu={<DiscardItem dirty={settings.dirty} onDiscard={settings.reset} />}>
+        <SaveButton
+          dirty={settings.dirty}
+          onSave={() => {
+            settings.save();
+            toast.success(settingsPage.saved);
+          }}
+        />
+      </PageActionBar>
+      <PageLayout>
+        <PageBlock title={text.methods} description={text.methodsLead}>
+          <div className="grid gap-6">
+            <div className="grid gap-4">
+              {paymentMethods.map((method) => (
+                <SwitchRow
+                  key={method}
+                  checked={draft.methods.includes(method)}
+                  disabled={method === "card"}
+                  label={text.methodNames[method]}
+                  onChange={(on) => settings.toggleMethod(method, on)}
+                />
+              ))}
+            </div>
+            <p className="flex flex-wrap items-center gap-2 border-t pt-4 text-sm">
+              <span className="text-muted-foreground">{text.providerTitle}</span>
+              <StatusBadge tone="ok">{text.provider}</StatusBadge>
+            </p>
           </div>
-          <p className="flex flex-wrap items-center gap-2 border-t pt-4 text-sm">
-            <span className="text-muted-foreground">{text.providerTitle}</span>
-            <StatusBadge tone="ok">{text.provider}</StatusBadge>
-          </p>
-        </SettingsSection>
+        </PageBlock>
 
-        <SettingsSection title={text.card} lead={text.cardLead}>
-          <FieldSet>
-            <FieldLegend variant="label">{text.brands}</FieldLegend>
-            <div className="flex flex-wrap gap-x-5 gap-y-3">
-              {allBrands.map((brand) => (
-                <Field key={brand} orientation="horizontal" className="w-auto">
-                  <Checkbox
-                    id={field(brand)}
-                    checked={draft.brands.includes(brand)}
-                    onCheckedChange={(on) => settings.toggleBrand(brand, on === true)}
-                  />
-                  <FieldLabel htmlFor={field(brand)} className="font-en font-normal">
-                    {brand}
-                  </FieldLabel>
-                </Field>
-              ))}
-            </div>
-          </FieldSet>
-          <SwitchRow
-            checked={draft.secure}
-            label={text.secure}
-            hint={text.secureNote}
-            onChange={(secure) => patch({ secure })}
-          />
-          <FieldSet>
-            <FieldLegend variant="label">{text.capture}</FieldLegend>
-            <RadioGroup
-              value={draft.capture}
-              onValueChange={(value) => patch({ capture: value as Capture })}
-            >
-              {captures.map((capture) => (
-                <Field key={capture} orientation="horizontal">
-                  <RadioGroupItem id={field(capture)} value={capture} />
-                  <FieldLabel htmlFor={field(capture)} className="font-normal">
-                    {text.captureOptions[capture]}
-                  </FieldLabel>
-                </Field>
-              ))}
-            </RadioGroup>
-            <p className="text-sm text-muted-foreground">{text.captureNote}</p>
-          </FieldSet>
-        </SettingsSection>
-
-        <SettingsSection title={text.cvs} lead={text.cvsLead}>
-          <FormRow id={field("cvsDays")} label={text.cvsDays} hint={text.cvsNote}>
-            <div>
-              <NumberInput
-                id={field("cvsDays")}
-                className="w-40"
-                value={draft.cvsDays}
-                unit={text.cvsDaysUnit}
-                min={1}
-                disabled={!cvsOn}
-                onChange={(cvsDays) => patch({ cvsDays })}
-              />
-            </div>
-          </FormRow>
-        </SettingsSection>
-
-        <SettingsSection title={cod.title} lead={cod.text}>
-          <div className="-mx-5 -mt-5 border-b">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="px-5">{cod.columns.upTo}</TableHead>
-                  <TableHead className="px-5 text-right">{cod.columns.fee}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {draft.codTiers.map((tier) => (
-                  <TableRow key={tier.upTo} className="hover:bg-transparent">
-                    <TableCell className="px-5 font-en tabular-nums">
-                      {cod.upTo(yen(tier.upTo))}
-                    </TableCell>
-                    <TableCell className="w-40 px-5">
-                      <NumberInput
-                        label={`${cod.upTo(yen(tier.upTo))} ${cod.columns.fee}`}
-                        value={tier.fee}
-                        unit={units.yen}
-                        onChange={(fee) => settings.setTier(tier.upTo, { fee })}
-                      />
-                    </TableCell>
-                  </TableRow>
+        <PageBlock title={text.card} description={text.cardLead}>
+          <div className="grid gap-6">
+            <FieldSet>
+              <FieldLegend variant="label">{text.brands}</FieldLegend>
+              <div className="flex flex-wrap gap-x-5 gap-y-3">
+                {allBrands.map((brand) => (
+                  <Field key={brand} orientation="horizontal" className="w-auto">
+                    <Checkbox
+                      id={field(brand)}
+                      checked={draft.brands.includes(brand)}
+                      onCheckedChange={(on) => settings.toggleBrand(brand, on === true)}
+                    />
+                    <FieldLabel htmlFor={field(brand)} className="font-en font-normal">
+                      {brand}
+                    </FieldLabel>
+                  </Field>
                 ))}
-              </TableBody>
-            </Table>
+              </div>
+            </FieldSet>
+            <SwitchRow
+              checked={draft.secure}
+              label={text.secure}
+              hint={text.secureNote}
+              onChange={(secure) => patch({ secure })}
+            />
+            <FieldSet>
+              <FieldLegend variant="label">{text.capture}</FieldLegend>
+              <RadioGroup
+                value={draft.capture}
+                onValueChange={(value) => patch({ capture: value as Capture })}
+              >
+                {captures.map((capture) => (
+                  <Field key={capture} orientation="horizontal">
+                    <RadioGroupItem id={field(capture)} value={capture} />
+                    <FieldLabel htmlFor={field(capture)} className="font-normal">
+                      {text.captureOptions[capture]}
+                    </FieldLabel>
+                  </Field>
+                ))}
+              </RadioGroup>
+              <p className="text-sm text-muted-foreground">{text.captureNote}</p>
+            </FieldSet>
           </div>
-          <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-            <FormRow id={field("limit")} label={cod.payLimit}>
-              <NumberInput
-                id={field("limit")}
-                value={draft.payLimit}
-                unit={units.yen}
-                onChange={(payLimit) => patch({ payLimit })}
-              />
+        </PageBlock>
+
+        <PageBlock title={text.cvs} description={text.cvsLead}>
+          <div className="grid gap-6">
+            <FormRow id={field("cvsDays")} label={text.cvsDays} hint={text.cvsNote}>
+              <div>
+                <NumberInput
+                  id={field("cvsDays")}
+                  className="w-40"
+                  value={draft.cvsDays}
+                  unit={text.cvsDaysUnit}
+                  min={1}
+                  disabled={!cvsOn}
+                  onChange={(cvsDays) => patch({ cvsDays })}
+                />
+              </div>
             </FormRow>
           </div>
-        </SettingsSection>
-      </div>
-      <SaveBar
-        dirty={settings.dirty}
-        onDiscard={settings.reset}
-        onSave={() => {
-          settings.save();
-          toast.success(settingsPage.saved);
-        }}
-      />
+        </PageBlock>
+
+        <PageBlock title={cod.title} description={cod.text}>
+          <div className="grid gap-6">
+            <div className="-mx-6 border-y border-border/50">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="px-6">{cod.columns.upTo}</TableHead>
+                    <TableHead className="px-6 text-right">{cod.columns.fee}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {draft.codTiers.map((tier) => (
+                    <TableRow key={tier.upTo} className="hover:bg-transparent">
+                      <TableCell className="px-6 font-en tabular-nums">
+                        {cod.upTo(yen(tier.upTo))}
+                      </TableCell>
+                      <TableCell className="w-40 px-6">
+                        <NumberInput
+                          label={`${cod.upTo(yen(tier.upTo))} ${cod.columns.fee}`}
+                          value={tier.fee}
+                          unit={units.yen}
+                          onChange={(fee) => settings.setTier(tier.upTo, { fee })}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+            <div className="grid items-start gap-6 @md:grid-cols-2">
+              <FormRow id={field("limit")} label={cod.payLimit}>
+                <NumberInput
+                  id={field("limit")}
+                  value={draft.payLimit}
+                  unit={units.yen}
+                  onChange={(payLimit) => patch({ payLimit })}
+                />
+              </FormRow>
+            </div>
+          </div>
+        </PageBlock>
+      </PageLayout>
       <LeaveGuard when={settings.dirty} />
-    </>
+    </Page>
   );
 }

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Badge } from "../components/ui/badge";
 import { Button } from "../components/ui/button";
 import { Progress } from "../components/ui/progress";
+import { Tabs, TabsList, TabsTrigger } from "../components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "../components/ui/toggle-group";
 import { adminPage } from "../content/admin";
 import { orderStatus, statusKey } from "../content/orderStatus";
@@ -13,15 +14,17 @@ import { productById, yen } from "../store/pricing";
 import { useShop } from "../store/ShopContext";
 import type { Order } from "../store/types";
 import { TrendChart } from "./charts/TrendChart";
-import { DeltaBadge } from "./common/DeltaBadge";
-import { KpiCard } from "./common/KpiCard";
 import { OrderStatusBadge } from "./common/OrderStatusBadge";
-import { PageHeader } from "./common/PageHeader";
-import { Panel } from "./common/Panel";
 import { Person } from "./common/Person";
 import { RowLink } from "./common/RowLink";
 import { Thumb } from "./common/Thumb";
 import { awaitingPayment, readyToShip } from "./orders/shipment";
+import { Page } from "./page/Page";
+import { PageActionBar } from "./page/PageActionBar";
+import { PageBlock } from "./page/PageBlock";
+import { PageLayout } from "./page/PageLayout";
+import { PageTitle } from "./page/PageTitle";
+import { StatCard } from "./page/StatCard";
 import { categoryLabel } from "./products/productMeta";
 import type { ScreenProps } from "./screens";
 import {
@@ -70,10 +73,21 @@ const recentColumns = helper.columns([
   }),
 ]);
 
+type Metric = keyof typeof metricFormats;
+
+const metricFormats = {
+  sales: { format: yen, axis: compactYen },
+  orders: { format: text.orders, axis: String },
+  average: { format: yen, axis: compactYen },
+};
+
+const metrics = Object.keys(metricFormats) as Metric[];
+
 function Overview({ now, title }: { now: Date; title: string }) {
   const office = useOffice();
   const { orders, stockOverrides } = useShop();
   const [days, setDays] = useState(defaultDays);
+  const [metric, setMetric] = useState<Metric>("sales");
   const all = orders.all;
   const current = period(all, now, days);
   const previous = period(all, now, days, days);
@@ -82,7 +96,7 @@ function Overview({ now, title }: { now: Date; title: string }) {
   const kpis = [
     {
       label: text.kpis.sales,
-      value: yen(current.sales),
+      value: compactYen(current.sales),
       delta: change(current.sales, previous.sales),
     },
     {
@@ -144,64 +158,76 @@ function Overview({ now, title }: { now: Date; title: string }) {
   const bestTop = Math.max(1, ...best.map((item) => item.sales));
   const trend = current.keys.map((day, i) => ({
     day,
-    now: current.daily[i].sales,
-    before: previous.daily[i]?.sales ?? 0,
+    now: current.daily[i][metric],
+    before: previous.daily[i]?.[metric] ?? 0,
   }));
 
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.compare}
-        actions={
-          <ToggleGroup
-            type="single"
-            variant="outline"
-            size="sm"
-            value={String(days)}
-            onValueChange={(value) => value && setDays(Number(value))}
-            aria-label={text.periodLabel}
-          >
-            {text.periods.map((option) => (
-              <ToggleGroupItem key={option} value={String(option)} className="px-3">
-                {text.period(option)}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        }
-      />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <ToggleGroup
+          type="single"
+          variant="outline"
+          size="sm"
+          value={String(days)}
+          onValueChange={(value) => value && setDays(Number(value))}
+          aria-label={text.periodLabel}
+        >
+          {text.periods.map((option) => (
+            <ToggleGroupItem key={option} value={String(option)} className="px-3">
+              {text.period(option)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </PageActionBar>
 
-      <div className="grid grid-cols-four gap-4 max-lg:grid-cols-two">
+      <div className="grid grid-cols-kpi gap-4">
         {kpis.map((kpi) => (
-          <KpiCard
+          <StatCard
             key={kpi.label}
             label={kpi.label}
             value={kpi.value}
-            note={<DeltaBadge value={kpi.delta} />}
+            delta={{ value: kpi.delta }}
           />
         ))}
       </div>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
-        <Panel title={text.chartTitle} description={text.period(days)}>
+      <PageLayout>
+        <PageBlock
+          column="main"
+          title={text.chartTitle}
+          description={text.compare}
+          action={
+            <Tabs value={metric} onValueChange={(value) => setMetric(value as Metric)}>
+              <TabsList aria-label={text.metricLabel}>
+                {metrics.map((key) => (
+                  <TabsTrigger key={key} value={key} className="px-3">
+                    {text.kpis[key]}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </Tabs>
+          }
+        >
           <TrendChart
             data={trend}
             labels={{ now: text.legend.now, before: text.legend.before }}
-            format={yen}
-            axis={compactYen}
-            label={text.chartLabel(days)}
+            format={metricFormats[metric].format}
+            axis={metricFormats[metric].axis}
+            label={text.chartLabel(days, text.kpis[metric])}
           />
-        </Panel>
+        </PageBlock>
 
-        <Panel title={text.tasksTitle} flush>
+        <PageBlock column="side" title={text.tasksTitle} flush>
           {tasks.length === 0 ? (
-            <p className="px-5 py-4 text-sm text-muted-foreground">{text.tasksDone}</p>
+            <p className="px-6 py-4 text-sm text-muted-foreground">{text.tasksDone}</p>
           ) : (
             <ul className="divide-y">
               {tasks.map((task) => (
                 <li key={task.label}>
                   <Link
-                    className="group flex items-center gap-3 px-5 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
+                    className="group flex items-center gap-3 px-6 py-3 text-sm transition-colors hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:outline-none"
                     to={task.to}
                   >
                     <span className="flex-1">{task.label}</span>
@@ -214,63 +240,67 @@ function Overview({ now, title }: { now: Date; title: string }) {
               ))}
             </ul>
           )}
-        </Panel>
-      </div>
+        </PageBlock>
 
-      <div className="grid grid-cols-dash items-start gap-4 max-xl:grid-cols-one">
-        <Panel
-          title={text.recentTitle}
-          flush
-          action={
-            <Button variant="ghost" size="sm" asChild>
-              <Link to={paths.admin("orders")}>
-                {text.all}
-                <ChevronRightIcon />
-              </Link>
-            </Button>
-          }
-        >
+        <PageBlock column="main" layout="bare">
           <DataTable
+            title={text.recentTitle}
+            actions={
+              <Button variant="ghost" size="sm" asChild>
+                <Link to={paths.admin("orders")}>
+                  {text.all}
+                  <ChevronRightIcon />
+                </Link>
+              </Button>
+            }
             columns={recentColumns}
             data={newestFirst(all).slice(0, text.recentCount)}
             rowId={(order) => order.no}
             empty={adminPage.orders.empty}
             paginate={false}
           />
-        </Panel>
+        </PageBlock>
 
-        <Panel title={text.bestTitle} description={text.period(days)}>
+        <PageBlock column="side" title={text.bestTitle} description={text.period(days)}>
           <ol className="grid gap-4">
             {best.map((item, i) => {
               const product = productById[item.id];
               return (
-                <li key={item.id} className="grid grid-cols-best items-center gap-3">
-                  <span className="font-en text-xs text-muted-foreground tabular-nums">
+                <li key={item.id} className="flex items-center gap-3">
+                  <span className="w-3 font-en text-xs text-muted-foreground tabular-nums">
                     {i + 1}
                   </span>
-                  <Thumb id={item.id} className="w-9" />
-                  <span className="grid min-w-0 gap-1.5">
+                  <Thumb id={item.id} className="w-9 shrink-0" />
+                  <span className="grid min-w-0 flex-1 grid-cols-one gap-1.5">
                     <span className="truncate text-sm">{product?.name ?? item.id}</span>
                     <Progress value={(item.sales / bestTop) * 100} className="h-1" />
-                    <span className="text-xs text-muted-foreground">
-                      {product ? categoryLabel(product.category) : ""}
+                    <span className="flex items-baseline justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="min-w-0 truncate">
+                        {product ? categoryLabel(product.category) : ""}
+                      </span>
+                      <span className="flex shrink-0 gap-2 font-en tabular-nums">
+                        <span className="text-foreground">{yen(item.sales)}</span>
+                        <span>{text.units(item.qty)}</span>
+                      </span>
                     </span>
-                  </span>
-                  <span className="grid justify-items-end gap-0.5">
-                    <span className="font-en text-sm tabular-nums">{yen(item.sales)}</span>
-                    <span className="text-xs text-muted-foreground">{text.units(item.qty)}</span>
                   </span>
                 </li>
               );
             })}
           </ol>
-        </Panel>
-      </div>
-    </>
+        </PageBlock>
+      </PageLayout>
+    </Page>
   );
 }
 
 export function Dashboard({ title }: ScreenProps) {
   const now = useNow();
-  return now ? <Overview now={now} title={title} /> : null;
+  return now ? (
+    <Overview now={now} title={title} />
+  ) : (
+    <Page>
+      <PageTitle>{title}</PageTitle>
+    </Page>
+  );
 }

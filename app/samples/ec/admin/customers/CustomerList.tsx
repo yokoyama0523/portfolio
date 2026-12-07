@@ -3,15 +3,11 @@ import { customersPage } from "../../content/office/customers";
 import { paths } from "../../content/paths";
 import { yen } from "../../store/pricing";
 import { CountTabs } from "../common/CountTabs";
-import { KpiCard } from "../common/KpiCard";
-import { KpiGrid } from "../common/KpiGrid";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { Person } from "../common/Person";
 import { RowLink } from "../common/RowLink";
-import { SearchInput } from "../common/SearchInput";
 import { StatusBadge } from "../common/StatusBadge";
-import { Toolbar } from "../common/Toolbar";
+import { Page } from "../page/Page";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -94,7 +90,7 @@ const columns = helper.columns([
 ]);
 
 function Board({ now }: { now: Date }) {
-  const { rows, stats } = useCustomerRows(now);
+  const { rows } = useCustomerRows(now);
   const [tab, setTab] = useQueryState("filter");
   const [query, setQuery] = useQueryState("q");
   const keyword = query.trim().toLowerCase();
@@ -107,40 +103,34 @@ function Board({ now }: { now: Date }) {
   const shown = matched.filter(customerTabs[active]);
 
   return (
-    <>
-      <KpiGrid>
-        <KpiCard label={text.stats.count} value={text.people(stats.members)} />
-        <KpiCard label={text.stats.repeat} value={`${stats.repeat}%`} />
-        <KpiCard label={text.stats.average} value={yen(stats.average)} />
-      </KpiGrid>
-      <Panel flush>
-        <div className="px-4 pt-3">
-          <CountTabs
-            items={extra.tabs.map((item) => ({
-              id: item.id || ALL,
-              label: item.label,
-              count: matched.filter(customerTabs[item.id || ALL]).length,
-            }))}
-            value={active}
-            label={text.search}
-            onChange={(id) => setTab(id === ALL ? "" : id)}
-          />
-        </div>
-        <Toolbar>
-          <SearchInput value={query} onChange={setQuery} label={text.search} className="flex-1" />
-        </Toolbar>
-        <DataTable columns={columns} data={shown} rowId={(item) => item.email} empty={text.empty} />
-      </Panel>
-    </>
+    <DataTable
+      columns={columns}
+      data={shown}
+      rowId={(item) => item.email}
+      empty={text.empty}
+      views={
+        <CountTabs
+          items={extra.tabs.map((item) => ({
+            id: item.id || ALL,
+            label: item.label,
+            count: matched.filter(customerTabs[item.id || ALL]).length,
+          }))}
+          value={active}
+          label={text.search}
+          onChange={(id) => setTab(id === ALL ? "" : id)}
+        />
+      }
+      search={{ value: query, onChange: setQuery, label: text.search }}
+    />
   );
 }
 
 export function CustomerList({ title }: ScreenProps) {
   const now = useNow();
   return (
-    <>
-      <PageHeader title={title} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
       {now && <Board now={now} />}
-    </>
+    </Page>
   );
 }

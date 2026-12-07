@@ -1,13 +1,13 @@
 import { marketingPage } from "../../../content/office/marketing";
 import { paths } from "../../../content/paths";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { fillLetter } from "../useNewsletters";
 
 const editor = marketingPage.newsletters.editor;
 
 export function NewsletterPreview({ subject, body }: { subject: string; body: string }) {
   return (
-    <Panel title={editor.preview}>
+    <PageBlock title={editor.preview}>
       <div className="rounded-md border">
         <div className="grid gap-0.5 border-b px-4 py-3">
           <span className="font-en text-xs text-muted-foreground">{editor.from}</span>
@@ -22,6 +22,6 @@ export function NewsletterPreview({ subject, body }: { subject: string; body: st
           </p>
         </div>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

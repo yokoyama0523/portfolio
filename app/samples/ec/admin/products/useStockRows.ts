@@ -21,13 +21,13 @@ export const stockFilters: Record<string, (left: number[]) => boolean> = {
   out: (left) => left.some((n) => n === 0),
 };
 
-export function useStockRows(category: string, query: string) {
+export function useStockRows(category: string[], query: string) {
   const { stock, admin } = useShop();
   const keyword = query.trim().toLowerCase();
   const rows = products
     .filter(
       (product) =>
-        (!category || product.category === category) &&
+        (!category.length || category.includes(product.category)) &&
         (!keyword || product.name.toLowerCase().includes(keyword)),
     )
     .flatMap((product) =>

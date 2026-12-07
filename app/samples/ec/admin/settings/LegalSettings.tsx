@@ -6,9 +6,13 @@ import { Textarea } from "../../components/ui/textarea";
 import { legalFields, settingsPage } from "../../content/office/settings";
 import { FormRow } from "../common/FormRow";
 import { LeaveGuard } from "../common/LeaveGuard";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
-import { SaveBar } from "../common/SaveBar";
+import { DiscardItem } from "../page/DiscardItem";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageLayout } from "../page/PageLayout";
+import { PageTitle } from "../page/PageTitle";
+import { SaveButton } from "../page/SaveButton";
 import type { ScreenProps } from "../screens";
 import { useLegalSettings } from "./useLegalSettings";
 
@@ -19,24 +23,28 @@ export function LegalSettings({ title }: ScreenProps) {
   const legal = useLegalSettings();
   const { draft, set, dirty, reset } = legal;
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.lead}
-        actions={
-          <Button
-            variant="outline"
-            onClick={() => {
-              legal.fillFromStore();
-              toast.success(text.filled);
-            }}
-          >
-            {text.fromStore}
-          </Button>
-        }
-      />
-      <div className="grid grid-cols-two items-start gap-4 max-md:grid-cols-one">
-        <Panel>
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar menu={<DiscardItem dirty={dirty} onDiscard={reset} />}>
+        <Button
+          variant="outline"
+          onClick={() => {
+            legal.fillFromStore();
+            toast.success(text.filled);
+          }}
+        >
+          {text.fromStore}
+        </Button>
+        <SaveButton
+          dirty={dirty}
+          onSave={() => {
+            legal.save();
+            toast.success(settingsPage.saved);
+          }}
+        />
+      </PageActionBar>
+      <PageLayout>
+        <PageBlock column="main" title={text.fieldsTitle} description={text.lead}>
           <div className="grid gap-4">
             {legalFields.map((field) => {
               const id = `${formId}-${field.id}`;
@@ -60,9 +68,9 @@ export function LegalSettings({ title }: ScreenProps) {
               );
             })}
           </div>
-        </Panel>
-        <Panel title={text.preview}>
-          <h2 className="mb-4 text-sm font-semibold">{text.previewTitle}</h2>
+        </PageBlock>
+        <PageBlock column="main" title={text.preview}>
+          <h3 className="mb-4 text-sm font-semibold">{text.previewTitle}</h3>
           <dl className="grid text-xs">
             {legalFields.map((field) => (
               <div
@@ -74,17 +82,9 @@ export function LegalSettings({ title }: ScreenProps) {
               </div>
             ))}
           </dl>
-        </Panel>
-      </div>
-      <SaveBar
-        dirty={dirty}
-        onDiscard={reset}
-        onSave={() => {
-          legal.save();
-          toast.success(settingsPage.saved);
-        }}
-      />
+        </PageBlock>
+      </PageLayout>
       <LeaveGuard when={dirty} />
-    </>
+    </Page>
   );
 }

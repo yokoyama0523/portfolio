@@ -209,11 +209,6 @@ export const marketingPage = {
   newsletters: {
     lead: "会員さまに送るメールです。配信先はセグメントから選びます。",
     create: "メールを作成",
-    stats: {
-      subscribers: "購読者",
-      open: "開封率（直近3通）",
-      sales: "メール経由の売上（30日）",
-    },
     tabs: [
       { id: "", label: "すべて" },
       { id: "sent", label: "配信済み" },
@@ -237,6 +232,7 @@ export const marketingPage = {
     editor: {
       newTitle: "メールを作成",
       editTitle: "メールを編集",
+      content: "メールの内容",
       subject: "件名",
       segment: "配信先",
       reach: (count: number) => `いまの条件で ${count.toLocaleString("ja-JP")}人に届きます`,

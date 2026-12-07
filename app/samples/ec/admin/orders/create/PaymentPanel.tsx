@@ -5,7 +5,7 @@ import { Textarea } from "../../../components/ui/textarea";
 import { ordersPage } from "../../../content/office/orders";
 import type { Payment } from "../../../store/types";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
@@ -13,7 +13,7 @@ const text = ordersPage.create;
 export function PaymentPanel({ payment }: { payment: OrderDraft["payment"] }) {
   const formId = useId();
   return (
-    <Panel title={text.payment}>
+    <PageBlock title={text.payment}>
       <div className="grid gap-5">
         <RadioGroup
           aria-label={text.payment}
@@ -37,6 +37,6 @@ export function PaymentPanel({ payment }: { payment: OrderDraft["payment"] }) {
           />
         </FormRow>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

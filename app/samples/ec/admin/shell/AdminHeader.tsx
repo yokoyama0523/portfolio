@@ -24,16 +24,18 @@ export type Crumb = { label: string; to?: string };
 export function AdminHeader({ crumbs }: { crumbs: Crumb[] }) {
   const now = useNow();
   return (
-    <header className="flex h-12 shrink-0 items-center gap-2 border-b print:hidden">
-      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
-        <SidebarTrigger className="-ml-1" aria-label={officeCommon.toggleSidebar} />
-        <Separator orientation="vertical" className="mx-2 vertical:h-4" />
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b border-border/60 px-4 print:hidden">
+      <div className="flex min-w-0 flex-1 items-center justify-start gap-2 overflow-hidden">
+        <SidebarTrigger className="-ml-1 shrink-0" aria-label={officeCommon.toggleSidebar} />
+        <Separator orientation="vertical" className="mr-2 shrink-0 vertical:h-4" />
         <Breadcrumb className="min-w-0">
-          <BreadcrumbList aria-label={officeShell.breadcrumb}>
+          <BreadcrumbList className="flex-nowrap" aria-label={officeShell.breadcrumb}>
             {crumbs.map((crumb, i) => (
               <Fragment key={crumb.label}>
                 {i > 0 && <BreadcrumbSeparator className="max-md:hidden" />}
-                <BreadcrumbItem className={i < crumbs.length - 1 ? "max-md:hidden" : undefined}>
+                <BreadcrumbItem
+                  className={i < crumbs.length - 1 ? "shrink-0 max-md:hidden" : "min-w-0"}
+                >
                   {crumb.to ? (
                     <BreadcrumbLink asChild>
                       <Link to={crumb.to}>{crumb.label}</Link>
@@ -46,18 +48,18 @@ export function AdminHeader({ crumbs }: { crumbs: Crumb[] }) {
             ))}
           </BreadcrumbList>
         </Breadcrumb>
-        <div className="ml-auto flex items-center gap-2">
-          <span className="text-xs text-muted-foreground tabular-nums max-lg:hidden">
-            {now ? text.updated(timeStamp(now.toISOString())) : ""}
-          </span>
-          <AdminSearch />
-          <Button variant="ghost" size="sm" asChild className="max-md:hidden">
-            <a href={paths.home} target="_blank" rel="noopener">
-              <ExternalLinkIcon />
-              {text.openShop}
-            </a>
-          </Button>
-        </div>
+      </div>
+      <div className="ms-auto flex shrink-0 items-center justify-end gap-2">
+        <span className="text-xs text-muted-foreground tabular-nums max-xl:hidden">
+          {now ? text.updated(timeStamp(now.toISOString())) : ""}
+        </span>
+        <AdminSearch />
+        <Button variant="ghost" size="sm" asChild className="max-md:hidden">
+          <a href={paths.home} target="_blank" rel="noopener">
+            <ExternalLinkIcon />
+            {text.openShop}
+          </a>
+        </Button>
       </div>
     </header>
   );

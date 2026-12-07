@@ -7,8 +7,8 @@ import { paths } from "../../../content/paths";
 import { useOffice } from "../../../store/office/OfficeContext";
 import { useShop } from "../../../store/ShopContext";
 import type { Order } from "../../../store/types";
-import { Panel } from "../../common/Panel";
 import { Person } from "../../common/Person";
+import { PageBlock } from "../../page/PageBlock";
 
 const text = ordersPage.detail;
 
@@ -33,7 +33,7 @@ export function OrderCustomer({ order }: { order: Order }) {
   const sub = `${member ? text.member : text.guest}　${text.orders(count)}`;
 
   return (
-    <Panel title={text.customer}>
+    <PageBlock title={text.customer}>
       <div className="grid gap-4">
         {member ? (
           <Link
@@ -80,6 +80,6 @@ export function OrderCustomer({ order }: { order: Order }) {
           <p className="text-muted-foreground">{text.sameAsShipping}</p>
         </Block>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

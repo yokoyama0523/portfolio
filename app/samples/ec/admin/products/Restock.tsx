@@ -8,10 +8,10 @@ import { paths } from "../../content/paths";
 import { productById } from "../../store/pricing";
 import { useShop } from "../../store/ShopContext";
 import type { User } from "../../store/types";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
+import { Page } from "../page/Page";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -133,16 +133,14 @@ export function Restock({ title }: ScreenProps) {
     toast.success(text.notified(group.waiting));
   };
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      <Panel flush>
-        <DataTable
-          columns={restockColumns(users, send)}
-          data={groups}
-          rowId={(group) => group.key}
-          empty={text.empty}
-        />
-      </Panel>
-    </>
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <DataTable
+        columns={restockColumns(users, send)}
+        data={groups}
+        rowId={(group) => group.key}
+        empty={text.empty}
+      />
+    </Page>
   );
 }

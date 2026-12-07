@@ -3,9 +3,10 @@ import { useState } from "react";
 import { Button } from "../../components/ui/button";
 import { cmsPage } from "../../content/office/cms";
 import type { FeaturePage } from "../../store/office/types";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { DataTable } from "../table/DataTable";
 import { columnsOf } from "../table/features";
@@ -70,25 +71,20 @@ export function FeaturePages({ title }: ScreenProps) {
   const pages = useFeaturePages();
   const [editing, setEditing] = useState<Editing>(null);
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.lead}
-        actions={
-          <Button onClick={() => setEditing({ page: blankPage(new Date()), isNew: true })}>
-            <PlusIcon />
-            {text.create}
-          </Button>
-        }
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <Button onClick={() => setEditing({ page: blankPage(new Date()), isNew: true })}>
+          <PlusIcon />
+          {text.create}
+        </Button>
+      </PageActionBar>
+      <DataTable
+        columns={pageColumns((page) => setEditing({ page, isNew: false }))}
+        data={pages.list}
+        rowId={(page) => page.id}
+        empty={text.empty}
       />
-      <Panel flush>
-        <DataTable
-          columns={pageColumns((page) => setEditing({ page, isNew: false }))}
-          data={pages.list}
-          rowId={(page) => page.id}
-          empty={text.empty}
-        />
-      </Panel>
       {editing && (
         <PageDialog
           key={editing.page.id}
@@ -99,6 +95,6 @@ export function FeaturePages({ title }: ScreenProps) {
           onClose={() => setEditing(null)}
         />
       )}
-    </>
+    </Page>
   );
 }

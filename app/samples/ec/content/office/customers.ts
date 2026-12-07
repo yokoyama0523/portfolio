@@ -197,6 +197,7 @@ export const customersPage = {
     notFound: "このお客さまは見つかりませんでした。",
     since: (date: string) => `${date} に会員登録`,
     guestSince: (date: string) => `${date} に初めてのご注文（ゲスト）`,
+    summary: "購入の概要",
     stats: {
       total: "累計のご購入",
       orders: "ご注文",
@@ -231,6 +232,7 @@ export const customersPage = {
     mail: "メールを送る",
   },
   ranks: {
+    listTitle: "ランクと特典",
     lead: "直近1年のご購入額で、ランクが決まります。ランクごとのご案内や特典は、ここで決めます。",
     columns: {
       name: "ランク",
@@ -244,8 +246,6 @@ export const customersPage = {
     share: "ランクの分布（購入のある会員）",
     save: "保存する",
     saved: "ランクを保存しました",
-    unsaved: "保存していない変更があります",
-    discard: "変更を取り消す",
   },
   inquiries: {
     lead: "お問い合わせフォームとメールで届いた内容です。返信はお客さまにメールで送られます。",

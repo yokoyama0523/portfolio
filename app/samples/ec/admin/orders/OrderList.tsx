@@ -2,6 +2,7 @@ import { DownloadIcon, PlusIcon } from "lucide-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
+import { DropdownMenuItem } from "../../components/ui/dropdown-menu";
 import { adminPage } from "../../content/admin";
 import { ordersPage } from "../../content/office/orders";
 import { orderStatus, orderStatuses, statusKey } from "../../content/orderStatus";
@@ -11,20 +12,20 @@ import { productById, yen } from "../../store/pricing";
 import { useShop } from "../../store/ShopContext";
 import type { Order, Payment } from "../../store/types";
 import { CountTabs } from "../common/CountTabs";
-import { FilterSelect } from "../common/FilterSelect";
 import { OrderStatusBadge } from "../common/OrderStatusBadge";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { Person } from "../common/Person";
 import { RowLink } from "../common/RowLink";
-import { SearchInput } from "../common/SearchInput";
 import { StatusBadge } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
-import { Toolbar } from "../common/Toolbar";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { newestFirst, ordersCsv, timeStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
+import { DataTableFacetedFilter } from "../table/DataTableFacetedFilter";
 import { columnsOf } from "../table/features";
+import { useQueryList } from "../useQueryList";
 import { useQueryState } from "../useQueryState";
 import { awaitingPayment } from "./shipment";
 import { useOrderActions } from "./useOrderActions";
@@ -140,15 +141,15 @@ export function OrderList({ title }: ScreenProps) {
   const { orders } = useShop();
   const actions = useOrderActions();
   const [status, setStatus] = useQueryState("status");
-  const [pay, setPay] = useQueryState("pay");
-  const [channel, setChannel] = useQueryState("channel");
+  const [pay, setPay] = useQueryList("pay");
+  const [channel, setChannel] = useQueryList("channel");
   const [query, setQuery] = useQueryState("q");
 
   const keyword = query.trim().toLowerCase();
   const matched = newestFirst(orders.all).filter(
     (order) =>
-      (!pay || order.pay === pay) &&
-      (!channel || order.channel === channel) &&
+      (!pay.length || pay.includes(order.pay)) &&
+      (!channel.length || channel.includes(order.channel)) &&
       (!keyword ||
         `${order.no}${order.name}${order.email}${order.coupon}`.toLowerCase().includes(keyword)),
   );
@@ -169,84 +170,91 @@ export function OrderList({ title }: ScreenProps) {
     clear();
   };
 
+  const channels = Object.entries(extra.channels);
+  const countBy = (pick: (order: Order) => string, value: string) =>
+    orders.all.filter((order) => pick(order) === value).length;
+
   return (
-    <>
-      <PageHeader
-        title={title}
-        actions={
-          <>
-            <Button
-              variant="outline"
-              onClick={() => download(text.csvName, ordersCsv(text.csvHead, shown.map(csvRow)))}
-            >
-              <DownloadIcon />
-              {text.csv}
-            </Button>
-            <Button asChild>
-              <Link to={paths.admin("orders", "new")}>
-                <PlusIcon />
-                {extra.create}
-              </Link>
-            </Button>
-          </>
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar
+        menu={
+          <DropdownMenuItem
+            onSelect={() => download(text.csvName, ordersCsv(text.csvHead, shown.map(csvRow)))}
+          >
+            <DownloadIcon />
+            {text.csv}
+          </DropdownMenuItem>
         }
-      />
-      <Panel flush>
-        <div className="px-4 pt-3">
+      >
+        <Button asChild>
+          <Link to={paths.admin("orders", "new")}>
+            <PlusIcon />
+            {extra.create}
+          </Link>
+        </Button>
+      </PageActionBar>
+      <DataTable
+        columns={columns}
+        data={shown}
+        rowId={(order) => order.no}
+        empty={text.empty}
+        views={
           <CountTabs
             items={tabs}
             value={status || ALL}
             label={text.tabsLabel}
             onChange={(id) => setStatus(id === ALL ? "" : id)}
           />
-        </div>
-        <Toolbar>
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            label={text.search}
-            className="flex-1 max-md:basis-full"
-          />
-          <FilterSelect
-            value={pay}
-            onChange={setPay}
-            label={text.allPayments}
-            allLabel={text.allPayments}
-            options={payments.map((item) => ({ value: item, label: text.payNames[item] }))}
-          />
-          <FilterSelect
-            value={channel}
-            onChange={setChannel}
-            label={extra.channels[""]}
-            allLabel={extra.channels[""]}
-            options={Object.entries(extra.channels)
-              .filter(([value]) => value)
-              .map(([value, label]) => ({ value, label }))}
-          />
-        </Toolbar>
-        <DataTable
-          columns={columns}
-          data={shown}
-          rowId={(order) => order.no}
-          empty={text.empty}
-          selectable={(order) => order.no}
-          bulk={(picked, clear) => (
-            <>
-              <span className="text-muted-foreground">{text.bulkLabel}</span>
-              {bulkStatuses.map((next) => (
-                <Button
-                  key={next}
-                  variant="outline"
-                  size="sm"
-                  onClick={() => bulkSet(picked, next, clear)}
-                >
-                  {next}
-                </Button>
-              ))}
-            </>
-          )}
-        />
-      </Panel>
-    </>
+        }
+        search={{ value: query, onChange: setQuery, label: text.search }}
+        filters={
+          <>
+            <DataTableFacetedFilter
+              title={head.pay}
+              value={pay}
+              onChange={setPay}
+              options={payments.map((item) => ({
+                value: item,
+                label: text.payNames[item],
+                count: countBy((order) => order.pay, item),
+              }))}
+            />
+            <DataTableFacetedFilter
+              title={extra.channelTitle}
+              value={channel}
+              onChange={setChannel}
+              options={channels.map(([value, label]) => ({
+                value,
+                label,
+                count: countBy((order) => order.channel, value),
+              }))}
+            />
+          </>
+        }
+        filtered={Boolean(pay.length || channel.length || query)}
+        onClearFilters={() => {
+          setPay([]);
+          setChannel([]);
+          setQuery("");
+        }}
+        selectable={(order) => order.no}
+        bulk={(picked, clear) => (
+          <>
+            <span className="text-muted-foreground">{text.bulkLabel}</span>
+            {bulkStatuses.map((next) => (
+              <Button
+                key={next}
+                variant="outline"
+                size="sm"
+                onClick={() => bulkSet(picked, next, clear)}
+              >
+                {next}
+              </Button>
+            ))}
+          </>
+        )}
+      />
+    </Page>
   );
 }

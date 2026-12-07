@@ -9,9 +9,9 @@ import type { ReturnRequest } from "../../store/office/types";
 import { productById, yen } from "../../store/pricing";
 import { ConfirmButton } from "../common/ConfirmButton";
 import { FormRow } from "../common/FormRow";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
+import { PageBlock } from "../page/PageBlock";
 import { returnTone } from "./returnTone";
 import { nextReturnStatus, reasonOf, useReturns } from "./useReturns";
 
@@ -31,7 +31,7 @@ export function ReturnDetail({ entry }: { entry: ReturnRequest }) {
   const next = nextReturnStatus[entry.status];
 
   return (
-    <Panel
+    <PageBlock
       title={<span className="font-en">{entry.id}</span>}
       action={
         <StatusBadge tone={returnTone[entry.status]}>{text.status[entry.status]}</StatusBadge>
@@ -128,6 +128,6 @@ export function ReturnDetail({ entry }: { entry: ReturnRequest }) {
           </div>
         )}
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

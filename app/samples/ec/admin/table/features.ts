@@ -1,5 +1,6 @@
 import {
   type ColumnHelper,
+  columnVisibilityFeature,
   createColumnHelper,
   createPaginatedRowModel,
   createSortedRowModel,
@@ -33,6 +34,7 @@ export const adminTable = tableFeatures({
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),
   rowSelectionFeature,
+  columnVisibilityFeature,
   columnMeta: metaHelper<AdminColumnMeta>(),
 });
 

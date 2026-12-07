@@ -7,10 +7,11 @@ import { cn } from "../../lib/utils";
 import { yen } from "../../store/pricing";
 import { TrendChart } from "../charts/TrendChart";
 import { BarList } from "../common/BarList";
-import { DeltaBadge } from "../common/DeltaBadge";
-import { KpiCard } from "../common/KpiCard";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
+import { StatCard } from "../page/StatCard";
 import type { ScreenProps } from "../screens";
 import { compactYen } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -65,13 +66,13 @@ const columns = helper.columns([
 function Totals({ row }: { row: SalesDay }) {
   return (
     <TableRow className="font-medium">
-      <TableCell className="px-4">{row.day}</TableCell>
-      <TableCell className="px-4 text-right tabular-nums">{row.orders}</TableCell>
-      <TableCell className="px-4 text-right tabular-nums max-xl:hidden">{row.units}</TableCell>
+      <TableCell className="h-12 pl-6">{row.day}</TableCell>
+      <TableCell className="text-right tabular-nums">{row.orders}</TableCell>
+      <TableCell className="text-right tabular-nums max-xl:hidden">{row.units}</TableCell>
       {amounts.map((key) => (
         <TableCell
           key={key}
-          className={cn("px-4 text-right font-en tabular-nums", footerHidden[key])}
+          className={cn("text-right font-en tabular-nums last:pr-6", footerHidden[key])}
         >
           {key === "discount" ? minus(row[key]) : yen(row[key])}
         </TableCell>
@@ -87,35 +88,35 @@ function Report({ now, days }: { now: Date; days: number }) {
     <>
       <div className="grid gap-2">
         <div className="grid grid-cols-three gap-4 max-md:grid-cols-two">
-          <KpiCard
+          <StatCard
             label={k.gross}
             value={compactYen(kpis.gross.value)}
-            note={<DeltaBadge value={kpis.gross.delta} />}
+            delta={{ value: kpis.gross.delta }}
           />
-          <KpiCard
+          <StatCard
             label={k.net}
             value={compactYen(kpis.net.value)}
-            note={<DeltaBadge value={kpis.net.delta} />}
+            delta={{ value: kpis.net.delta }}
           />
-          <KpiCard
+          <StatCard
             label={k.orders}
             value={kpis.orders.value}
-            note={<DeltaBadge value={kpis.orders.delta} />}
+            delta={{ value: kpis.orders.delta }}
           />
-          <KpiCard
+          <StatCard
             label={k.average}
             value={yen(kpis.average.value)}
-            note={<DeltaBadge value={kpis.average.delta} />}
+            delta={{ value: kpis.average.delta }}
           />
-          <KpiCard label={k.discount} value={yen(kpis.discount)} />
-          <KpiCard label={k.refund} value={yen(kpis.refund)} />
+          <StatCard label={k.discount} value={yen(kpis.discount)} />
+          <StatCard label={k.refund} value={yen(kpis.refund)} />
         </div>
         <p className="text-xs text-muted-foreground">
           {reportsPage.compare}
           {text.netNote}
         </p>
       </div>
-      <Panel title={text.chart}>
+      <PageBlock title={text.chart}>
         <TrendChart
           data={report.trend}
           labels={{ now: text.chartNow, before: text.chartBefore }}
@@ -123,34 +124,30 @@ function Report({ now, days }: { now: Date; days: number }) {
           axis={compactYen}
           label={text.chart}
         />
-      </Panel>
+      </PageBlock>
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-        <Panel title={text.byPay}>
+        <PageBlock title={text.byPay}>
           <BarList rows={report.byPay.map((row) => ({ ...row, display: yen(row.value) }))} />
-        </Panel>
-        <Panel title={text.byChannel}>
+        </PageBlock>
+        <PageBlock title={text.byChannel}>
           <BarList rows={report.byChannel.map((row) => ({ ...row, display: yen(row.value) }))} />
-        </Panel>
+        </PageBlock>
       </div>
-      <Panel
+      <DataTable
         title={text.table}
-        flush
-        action={
+        actions={
           <Button variant="outline" size="sm" onClick={report.exportCsv}>
             <DownloadIcon />
             {reportsPage.csv}
           </Button>
         }
-      >
-        <DataTable
-          columns={columns}
-          data={report.daily}
-          rowId={(row) => row.day}
-          empty={reportsPage.products.none}
-          sorting={[{ id: "day", desc: true }]}
-          footer={<Totals row={report.totals} />}
-        />
-      </Panel>
+        columns={columns}
+        data={report.daily}
+        rowId={(row) => row.day}
+        empty={reportsPage.products.none}
+        sorting={[{ id: "day", desc: true }]}
+        footer={<Totals row={report.totals} />}
+      />
     </>
   );
 }
@@ -159,9 +156,12 @@ export function SalesReport({ title }: ScreenProps) {
   const now = useNow();
   const range = useRange();
   return (
-    <>
-      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <RangePicker value={range.id} onChange={range.set} />
+      </PageActionBar>
       {now && <Report now={now} days={range.days} />}
-    </>
+    </Page>
   );
 }

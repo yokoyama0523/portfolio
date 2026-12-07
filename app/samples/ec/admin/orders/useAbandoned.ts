@@ -2,7 +2,6 @@ import { useOffice } from "../../store/office/OfficeContext";
 import type { AbandonedCart } from "../../store/office/types";
 
 const HOUR = 3600000;
-const WINDOW_DAYS = 30;
 
 export type CartState = "open" | "reminded" | "recovered";
 
@@ -15,13 +14,9 @@ export const cartTotal = (cart: AbandonedCart) =>
 export const hoursSince = (iso: string, now: Date) =>
   Math.max(1, Math.round((now.getTime() - new Date(iso).getTime()) / HOUR));
 
-export function useAbandoned(now: Date) {
+export function useAbandoned() {
   const office = useOffice();
   const carts = office.data?.abandoned ?? [];
-  const since = now.getTime() - WINDOW_DAYS * 24 * HOUR;
-  const recent = carts.filter((cart) => new Date(cart.at).getTime() >= since);
-  const recovered = recent.filter((cart) => cart.recoveredNo).length;
-  const reminded = recent.filter((cart) => cart.remindedAt).length;
 
   const remind = (ids: string[]) => {
     const at = new Date().toISOString();
@@ -32,12 +27,6 @@ export function useAbandoned(now: Date) {
 
   return {
     carts,
-    stats: {
-      count: recent.length,
-      value: recent.reduce((sum, cart) => sum + cartTotal(cart), 0),
-      recovered,
-      rate: reminded ? Math.round((recovered / reminded) * 100) : 0,
-    },
     remind,
   };
 }

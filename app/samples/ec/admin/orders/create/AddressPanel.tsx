@@ -10,7 +10,7 @@ import {
 import { ordersPage } from "../../../content/office/orders";
 import { prefectures } from "../../../content/prefectures";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { AddressDraft, OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
@@ -28,8 +28,8 @@ const fields: { key: keyof AddressDraft; wide?: boolean }[] = [
 export function AddressPanel({ address }: { address: OrderDraft["address"] }) {
   const formId = useId();
   return (
-    <Panel title={text.address}>
-      <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
+    <PageBlock title={text.address}>
+      <div className="grid items-start gap-6 @md:grid-cols-2">
         {fields.map(({ key, wide }) => {
           const id = `${formId}-${key}`;
           return (
@@ -66,6 +66,6 @@ export function AddressPanel({ address }: { address: OrderDraft["address"] }) {
           );
         })}
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

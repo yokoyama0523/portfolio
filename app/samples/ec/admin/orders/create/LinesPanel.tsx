@@ -13,8 +13,8 @@ import { products } from "../../../content/catalog";
 import { ordersPage } from "../../../content/office/orders";
 import { productById, yen } from "../../../store/pricing";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
 import { Thumb } from "../../common/Thumb";
+import { PageBlock } from "../../page/PageBlock";
 import type { OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
@@ -72,7 +72,7 @@ export function LinesPanel({ lines }: { lines: OrderDraft["lines"] }) {
   };
 
   return (
-    <Panel title={text.items}>
+    <PageBlock title={text.items}>
       <div className="grid gap-4">
         <div className="flex flex-wrap items-end gap-2">
           <Choice
@@ -163,6 +163,6 @@ export function LinesPanel({ lines }: { lines: OrderDraft["lines"] }) {
           )}
         </ul>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

@@ -2,23 +2,24 @@ import { DownloadIcon, PlusIcon } from "lucide-react";
 import { Link } from "react-router";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
+import { DropdownMenuItem } from "../../components/ui/dropdown-menu";
 import { categories } from "../../content/catalog";
 import { productsPage } from "../../content/office/products";
 import { paths } from "../../content/paths";
 import { yen } from "../../store/pricing";
 import { CountTabs } from "../common/CountTabs";
-import { FilterSelect } from "../common/FilterSelect";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { RowLink } from "../common/RowLink";
-import { SearchInput } from "../common/SearchInput";
 import { StatusBadge } from "../common/StatusBadge";
 import { Thumb } from "../common/Thumb";
-import { Toolbar } from "../common/Toolbar";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
+import { DataTableFacetedFilter } from "../table/DataTableFacetedFilter";
 import { columnsOf } from "../table/features";
+import { useQueryList } from "../useQueryList";
 import { useQueryState } from "../useQueryState";
 import { categoryLabel, marginOf, productStatusTone } from "./productMeta";
 import { type ProductRow, useProductRows } from "./useProductRows";
@@ -123,12 +124,12 @@ const columns = helper.columns([
 export function ProductList({ title }: ScreenProps) {
   const { rows, setStatus, exportCsv } = useProductRows();
   const [status, setTab] = useQueryState("status");
-  const [category, setCategory] = useQueryState("category");
+  const [category, setCategory] = useQueryList("category");
   const [query, setQuery] = useQueryState("q");
   const keyword = query.trim().toLowerCase();
   const matched = rows.filter(
     (item) =>
-      (!category || item.meta.category === category) &&
+      (!category.length || category.includes(item.meta.category)) &&
       (!keyword || `${item.meta.name}${item.meta.code}`.toLowerCase().includes(keyword)),
   );
   const shown = matched.filter((item) => !status || item.meta.status === status);
@@ -139,76 +140,75 @@ export function ProductList({ title }: ScreenProps) {
   }));
 
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.lead}
-        actions={
-          <>
-            <Button variant="outline" onClick={() => exportCsv(shown)}>
-              <DownloadIcon />
-              {text.csv}
-            </Button>
-            <Button asChild>
-              <Link to={paths.admin("products", "edit")}>
-                <PlusIcon />
-                {text.create}
-              </Link>
-            </Button>
-          </>
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar
+        menu={
+          <DropdownMenuItem onSelect={() => exportCsv(shown)}>
+            <DownloadIcon />
+            {text.csv}
+          </DropdownMenuItem>
         }
-      />
-      <Panel flush>
-        <div className="px-4 pt-3">
+      >
+        <Button asChild>
+          <Link to={paths.admin("products", "edit")}>
+            <PlusIcon />
+            {text.create}
+          </Link>
+        </Button>
+      </PageActionBar>
+      <DataTable
+        columns={columns}
+        data={shown}
+        rowId={(item) => item.id}
+        empty={text.empty}
+        views={
           <CountTabs
             items={tabs}
             value={status || ALL}
             label={title}
             onChange={(id) => setTab(id === ALL ? "" : id)}
           />
-        </div>
-        <Toolbar>
-          <SearchInput
-            value={query}
-            onChange={setQuery}
-            label={text.search}
-            className="flex-1 max-md:basis-full"
-          />
-          <FilterSelect
+        }
+        search={{ value: query, onChange: setQuery, label: text.search }}
+        filters={
+          <DataTableFacetedFilter
+            title={head.category}
             value={category}
             onChange={setCategory}
-            label={text.allCategories}
-            allLabel={text.allCategories}
-            options={categories.map((item) => ({ value: item.id, label: item.ja }))}
+            options={categories.map((item) => ({
+              value: item.id,
+              label: item.ja,
+              count: rows.filter((row) => row.meta.category === item.id).length,
+            }))}
           />
-        </Toolbar>
-        <DataTable
-          columns={columns}
-          data={shown}
-          rowId={(item) => item.id}
-          empty={text.empty}
-          selectable={(item) => item.meta.name}
-          bulk={(picked, clear) =>
-            bulkStatuses.map((next) => (
-              <Button
-                key={next}
-                variant="outline"
-                size="sm"
-                onClick={() => {
-                  setStatus(
-                    picked.map((item) => item.id),
-                    next,
-                  );
-                  toast.success(text.bulkDone(picked.length, productsPage.status[next]));
-                  clear();
-                }}
-              >
-                {text.bulk[next]}
-              </Button>
-            ))
-          }
-        />
-      </Panel>
-    </>
+        }
+        filtered={Boolean(category.length || query)}
+        onClearFilters={() => {
+          setCategory([]);
+          setQuery("");
+        }}
+        selectable={(item) => item.meta.name}
+        bulk={(picked, clear) =>
+          bulkStatuses.map((next) => (
+            <Button
+              key={next}
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setStatus(
+                  picked.map((item) => item.id),
+                  next,
+                );
+                toast.success(text.bulkDone(picked.length, productsPage.status[next]));
+                clear();
+              }}
+            >
+              {text.bulk[next]}
+            </Button>
+          ))
+        }
+      />
+    </Page>
   );
 }
