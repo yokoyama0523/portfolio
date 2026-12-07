@@ -19,6 +19,7 @@ export function DonePane({ form }: { form: QuoteForm }) {
       : form.booked
         ? [dayAt(form.booked.date, form.booked.time), form.booked.people]
         : [];
+  const kind = form.mode === "quote" ? "quotes" : "visits";
   return (
     <section className="py-7.5 text-center">
       <h2
@@ -51,6 +52,15 @@ export function DonePane({ form }: { form: QuoteForm }) {
             {text.visit.text}
           </>
         )}
+      </div>
+      <div className="mx-auto mt-4 max-w-box border border-line bg-steel px-5.5 py-4 text-left text-12.5">
+        <p>{text.demo.text}</p>
+        <Link
+          to={paths.admin(kind, form.receipt)}
+          className="mt-1.5 inline-block text-blue underline underline-offset-4"
+        >
+          {text.demo.action}
+        </Link>
       </div>
       <p className="mt-7 mb-p">
         <QuoteButton asChild tone="ghost">
