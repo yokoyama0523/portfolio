@@ -1,8 +1,8 @@
 import { Link } from "react-router";
-import { company } from "../../content/company";
 import { home } from "../../content/home";
+import { paths } from "../../content/paths";
 import { cn } from "../../lib/utils";
-import { Logo } from "./Logo";
+import { Logo } from "../Logo";
 
 export function Header({ solid }: { solid: boolean }) {
   return (
@@ -14,8 +14,8 @@ export function Header({ solid }: { solid: boolean }) {
           : "text-white text-shadow-header",
       )}
     >
-      <Link className="flex items-center gap-2.5" to={company.paths.home}>
-        <Logo className="text-17" />
+      <Link to={paths.home}>
+        <Logo />
       </Link>
       <nav className="flex gap-5 text-12" aria-label={home.navLabel}>
         {home.nav.map((item) => (
@@ -23,7 +23,7 @@ export function Header({ solid }: { solid: boolean }) {
             {item.label}
           </a>
         ))}
-        <Link className="ml-2 border border-current px-3.5 py-1.75" to={company.paths.quote}>
+        <Link className="ml-2 border border-current px-3.5 py-1.75" to={paths.quote}>
           {home.quoteLabel}
         </Link>
       </nav>

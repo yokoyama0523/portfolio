@@ -22,24 +22,24 @@ export function Tech() {
             preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <line x1="120" y1="640" x2="620" y2="640" />
-            <line x1="120" y1="600" x2="120" y2="660" />
-            <line x1="620" y1="600" x2="620" y2="660" />
-            <path className={mark} d="M120 640 l12 -4 v8 z" />
-            <path className={mark} d="M620 640 l-12 -4 v8 z" />
-            <text x="370" y="628" textAnchor="middle" className={label}>
+            <line x1="210" y1="610" x2="627" y2="610" />
+            <line x1="210" y1="545" x2="210" y2="628" />
+            <line x1="627" y1="575" x2="627" y2="628" />
+            <path className={mark} d="M210 610 l12 -4 v8 z" />
+            <path className={mark} d="M627 610 l-12 -4 v8 z" />
+            <text x="418" y="596" textAnchor="middle" className={label}>
               {tech.marks.length}
             </text>
-            <line x1="1140" y1="120" x2="1140" y2="420" />
-            <line x1="1100" y1="120" x2="1180" y2="120" />
-            <line x1="1100" y1="420" x2="1180" y2="420" />
-            <path className={mark} d="M1140 120 l-4 12 h8 z" />
-            <path className={mark} d="M1140 420 l-4 -12 h8 z" />
-            <text x="1160" y="276" writingMode="tb" textAnchor="middle" className={label}>
+            <line x1="700" y1="276" x2="700" y2="562" />
+            <line x1="640" y1="276" x2="716" y2="276" />
+            <line x1="640" y1="562" x2="716" y2="562" />
+            <path className={mark} d="M700 276 l-4 12 h8 z" />
+            <path className={mark} d="M700 562 l-4 -12 h8 z" />
+            <text x="722" y="419" writingMode="tb" textAnchor="middle" className={label}>
               {tech.marks.bore}
             </text>
-            <path d="M700 200 l60 -60 h120" />
-            <text x="884" y="135" className={label}>
+            <path d="M330 300 l60 -80 h120" />
+            <text x="516" y="226" className={label}>
               {tech.marks.surface}
             </text>
           </svg>
