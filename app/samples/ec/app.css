@@ -547,6 +547,10 @@
   border-width: 1.5px;
 }
 
+@utility object-focus-right {
+  object-position: 80% 50%;
+}
+
 @layer base {
   html:has([data-smooth-scroll]) {
     @apply motion-safe:scroll-smooth;
