@@ -77,7 +77,7 @@ export default function DentalAdmin({ params }: Route.ComponentProps) {
           description={view.description}
           news={data.news}
           onOpen={screen.openNews}
-          onNew={() => screen.openNews(newNewsId())}
+          onNew={() => screen.openNews(newNewsId(data.news))}
         />
       )}
       {view.id === "settings" && (
