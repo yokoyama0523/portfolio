@@ -72,11 +72,7 @@ export function MailEditor({ mail, onSave }: Props) {
             </div>
           </div>
         </Panel>
-        <Panel
-          title={text.preview}
-          description={text.previewNote}
-          className="sticky top-20 max-md:static"
-        >
+        <Panel title={text.preview} description={text.previewNote}>
           <div className="rounded-md border">
             <div className="grid gap-0.5 border-b px-4 py-3">
               <span className="font-en text-xs text-muted-foreground">

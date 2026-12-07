@@ -386,6 +386,7 @@
 @custom-variant current (&[aria-current]);
 @custom-variant state-open (&[data-state="open"]);
 @custom-variant state-on (&[data-state="on"]);
+@custom-variant vertical (&[data-orientation="vertical"]);
 @custom-variant legend (&[data-variant="legend"]);
 @custom-variant print-covered {
   @media print {

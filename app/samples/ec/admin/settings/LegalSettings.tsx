@@ -61,7 +61,7 @@ export function LegalSettings({ title }: ScreenProps) {
             })}
           </div>
         </Panel>
-        <Panel title={text.preview} className="sticky top-20 max-md:static">
+        <Panel title={text.preview}>
           <h2 className="mb-4 text-sm font-semibold">{text.previewTitle}</h2>
           <dl className="grid text-xs">
             {legalFields.map((field) => (
