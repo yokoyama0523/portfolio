@@ -119,7 +119,6 @@ export const officeCommon = {
   day: "日",
   times: "回",
   people: "人",
-  unsaved: "保存していない変更があります",
   discard: "変更を取り消す",
   prev: "前のページ",
   next: "次のページ",
