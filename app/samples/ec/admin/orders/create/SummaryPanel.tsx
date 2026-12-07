@@ -17,7 +17,7 @@ export function SummaryPanel({ draft, onSubmit }: Props) {
       ? text.missing
       : "";
   return (
-    <Panel title={text.summary} className="sticky top-20 max-xl:static">
+    <Panel title={text.summary}>
       <div className="grid gap-4">
         <OrderAmounts order={{ ...totals, discount: 0, coupon: "" }} shipUnknown={!totals.quote} />
         {problem && (
