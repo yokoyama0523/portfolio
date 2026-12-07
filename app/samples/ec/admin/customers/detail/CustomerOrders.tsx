@@ -4,7 +4,6 @@ import { paths } from "../../../content/paths";
 import { yen } from "../../../store/pricing";
 import type { Order } from "../../../store/types";
 import { OrderStatusBadge } from "../../common/OrderStatusBadge";
-import { Panel } from "../../common/Panel";
 import { RowLink } from "../../common/RowLink";
 import { dateStamp } from "../../stats";
 import { DataTable } from "../../table/DataTable";
@@ -53,15 +52,14 @@ type Props = { title: string; orders: Order[]; empty: string };
 
 export function CustomerOrders({ title, orders, empty }: Props) {
   return (
-    <Panel title={title} flush>
-      <DataTable
-        columns={columns}
-        data={orders}
-        rowId={(order) => order.no}
-        empty={empty}
-        pageSize={PAGE_SIZE}
-        paginate={orders.length > PAGE_SIZE}
-      />
-    </Panel>
+    <DataTable
+      title={title}
+      columns={columns}
+      data={orders}
+      rowId={(order) => order.no}
+      empty={empty}
+      pageSize={PAGE_SIZE}
+      paginate={orders.length > PAGE_SIZE}
+    />
   );
 }

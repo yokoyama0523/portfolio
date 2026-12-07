@@ -6,12 +6,11 @@ import { paths } from "../../content/paths";
 import type { Newsletter } from "../../store/office/types";
 import { yen } from "../../store/pricing";
 import { CountTabs } from "../common/CountTabs";
-import { KpiCard } from "../common/KpiCard";
-import { KpiGrid } from "../common/KpiGrid";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { RowLink } from "../common/RowLink";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { ratio, timeStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -93,7 +92,7 @@ const columns = helper.columns([
 ]);
 
 function Board({ now }: { now: Date }) {
-  const { letters, stats } = useNewsletters(now);
+  const { letters } = useNewsletters(now);
   const [status, setStatus] = useQueryState("status");
   const rows = letters.filter((item) => !status || item.status === status);
   const tabs = text.tabs.map((item) => ({
@@ -102,44 +101,37 @@ function Board({ now }: { now: Date }) {
     count: letters.filter((letter) => !item.id || letter.status === item.id).length,
   }));
   return (
-    <>
-      <KpiGrid>
-        <KpiCard label={text.stats.subscribers} value={text.people(stats.subscribers)} />
-        <KpiCard label={text.stats.open} value={ratio(stats.opens, stats.recipients)} />
-        <KpiCard label={text.stats.sales} value={yen(stats.sales)} />
-      </KpiGrid>
-      <Panel flush>
-        <div className="border-b px-4 py-3">
-          <CountTabs
-            items={tabs}
-            value={status || ALL}
-            label={text.lead}
-            onChange={(id) => setStatus(id === ALL ? "" : id)}
-          />
-        </div>
-        <DataTable columns={columns} data={rows} rowId={(letter) => letter.id} empty={text.empty} />
-      </Panel>
-    </>
+    <DataTable
+      columns={columns}
+      data={rows}
+      rowId={(letter) => letter.id}
+      empty={text.empty}
+      views={
+        <CountTabs
+          items={tabs}
+          value={status || ALL}
+          label={text.lead}
+          onChange={(id) => setStatus(id === ALL ? "" : id)}
+        />
+      }
+    />
   );
 }
 
 export function Newsletters({ title }: ScreenProps) {
   const now = useNow();
   return (
-    <>
-      <PageHeader
-        title={title}
-        description={text.lead}
-        actions={
-          <Button asChild>
-            <Link to={paths.admin("marketing", "newsletter")}>
-              <PlusIcon />
-              {text.create}
-            </Link>
-          </Button>
-        }
-      />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <Button asChild>
+          <Link to={paths.admin("marketing", "newsletter")}>
+            <PlusIcon />
+            {text.create}
+          </Link>
+        </Button>
+      </PageActionBar>
       {now && <Board now={now} />}
-    </>
+    </Page>
   );
 }

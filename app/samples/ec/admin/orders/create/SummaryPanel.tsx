@@ -1,15 +1,14 @@
-import { Button } from "../../../components/ui/button";
 import { ordersPage } from "../../../content/office/orders";
 import { yen } from "../../../store/pricing";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { OrderAmounts } from "../OrderAmounts";
 import type { OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
 
-type Props = { draft: OrderDraft; onSubmit: () => void };
+type Props = { draft: OrderDraft };
 
-export function SummaryPanel({ draft, onSubmit }: Props) {
+export function SummaryPanel({ draft }: Props) {
   const { totals } = draft;
   const problem = totals.overLimit
     ? text.overLimit(yen(draft.payLimit))
@@ -17,7 +16,7 @@ export function SummaryPanel({ draft, onSubmit }: Props) {
       ? text.missing
       : "";
   return (
-    <Panel title={text.summary}>
+    <PageBlock title={text.summary}>
       <div className="grid gap-4">
         <OrderAmounts order={{ ...totals, discount: 0, coupon: "" }} shipUnknown={!totals.quote} />
         {problem && (
@@ -25,10 +24,7 @@ export function SummaryPanel({ draft, onSubmit }: Props) {
             {problem}
           </p>
         )}
-        <Button className="w-full" onClick={onSubmit}>
-          {text.submit}
-        </Button>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

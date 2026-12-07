@@ -3,7 +3,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel } from "../../../comp
 import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group";
 import { productsPage } from "../../../content/office/products";
 import type { ProductStatus } from "../../../store/office/types";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { ProductEditor } from "./useProductEditor";
 
 const text = productsPage.edit;
@@ -12,7 +12,7 @@ const statuses = Object.keys(productsPage.status) as ProductStatus[];
 export function PublishPanel({ editor }: { editor: ProductEditor }) {
   const formId = useId();
   return (
-    <Panel title={text.publish}>
+    <PageBlock title={text.publish}>
       <RadioGroup
         aria-label={text.publish}
         value={editor.draft.status}
@@ -29,6 +29,6 @@ export function PublishPanel({ editor }: { editor: ProductEditor }) {
           </Field>
         ))}
       </RadioGroup>
-    </Panel>
+    </PageBlock>
   );
 }

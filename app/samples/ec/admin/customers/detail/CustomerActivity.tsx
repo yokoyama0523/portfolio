@@ -2,9 +2,9 @@ import { Link } from "react-router";
 import { customersPage } from "../../../content/office/customers";
 import { ordersPage } from "../../../content/office/orders";
 import { paths } from "../../../content/paths";
-import { Panel } from "../../common/Panel";
 import { StatusBadge } from "../../common/StatusBadge";
 import { returnTone } from "../../orders/returnTone";
+import { PageBlock } from "../../page/PageBlock";
 import { dateStamp } from "../../stats";
 import { inquiryTone } from "../inquiryTone";
 import type { Customer } from "../useCustomer";
@@ -15,7 +15,7 @@ export function CustomerActivity({ customer }: { customer: Customer }) {
   return (
     <>
       {customer.returns.length > 0 && (
-        <Panel title={text.returns}>
+        <PageBlock title={text.returns}>
           <ul className="grid gap-2.5">
             {customer.returns.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center gap-3 text-sm">
@@ -33,9 +33,9 @@ export function CustomerActivity({ customer }: { customer: Customer }) {
               </li>
             ))}
           </ul>
-        </Panel>
+        </PageBlock>
       )}
-      <Panel title={text.inquiries}>
+      <PageBlock title={text.inquiries}>
         {customer.inquiries.length ? (
           <ul className="grid gap-2.5">
             {customer.inquiries.map((item) => (
@@ -56,7 +56,7 @@ export function CustomerActivity({ customer }: { customer: Customer }) {
         ) : (
           <p className="text-sm text-muted-foreground">{text.noInquiries}</p>
         )}
-      </Panel>
+      </PageBlock>
     </>
   );
 }

@@ -10,8 +10,8 @@ import { checkoutPage } from "../../../content/checkout";
 import { ordersPage } from "../../../content/office/orders";
 import { fromYmd, jpDate } from "../../../lib/dates";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
 import { SwitchRow } from "../../common/SwitchRow";
+import { PageBlock } from "../../page/PageBlock";
 import type { OrderDraft } from "./useOrderDraft";
 
 const text = ordersPage.create;
@@ -21,9 +21,9 @@ export function DeliveryPanel({ delivery }: { delivery: OrderDraft["delivery"] }
   const formId = useId();
   const off = delivery.dates.length === 0;
   return (
-    <Panel title={text.delivery}>
+    <PageBlock title={text.delivery}>
       <div className="grid gap-5">
-        <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
+        <div className="grid items-start gap-6 @md:grid-cols-2">
           <FormRow id={`${formId}-date`} label={text.date}>
             <Select value={delivery.date} onValueChange={delivery.setDate} disabled={off}>
               <SelectTrigger id={`${formId}-date`} className="w-full">
@@ -57,6 +57,6 @@ export function DeliveryPanel({ delivery }: { delivery: OrderDraft["delivery"] }
         </div>
         <SwitchRow checked={delivery.gift} onChange={delivery.setGift} label={text.gift} />
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

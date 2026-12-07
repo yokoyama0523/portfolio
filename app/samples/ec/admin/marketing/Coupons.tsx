@@ -5,9 +5,10 @@ import { marketingPage } from "../../content/office/marketing";
 import { yen } from "../../store/pricing";
 import type { Coupon } from "../../store/types";
 import { CountTabs } from "../common/CountTabs";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { DataTable } from "../table/DataTable";
 import { columnsOf } from "../table/features";
@@ -97,7 +98,7 @@ const couponColumns = (edit: (coupon: Coupon) => void) =>
     }),
   ]);
 
-function Board({ now }: { now: Date }) {
+function Board({ title, now }: { title: string; now: Date }) {
   const { rows, ordersWith, save } = useCoupons(now);
   const [status, setStatus] = useQueryState("status");
   const [editing, setEditing] = useState<Editing>(null);
@@ -109,27 +110,28 @@ function Board({ now }: { now: Date }) {
   }));
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <CountTabs
-          items={tabs}
-          value={status || ALL}
-          label={text.lead}
-          onChange={(id) => setStatus(id === ALL ? "" : id)}
-        />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
         <Button onClick={() => setEditing({})}>
           <PlusIcon />
           {text.create}
         </Button>
-      </div>
-      <Panel flush>
-        <DataTable
-          columns={couponColumns((coupon) => setEditing({ coupon }))}
-          data={shown}
-          rowId={(row) => row.coupon.code}
-          empty={text.empty}
-        />
-      </Panel>
+      </PageActionBar>
+      <DataTable
+        columns={couponColumns((coupon) => setEditing({ coupon }))}
+        data={shown}
+        rowId={(row) => row.coupon.code}
+        empty={text.empty}
+        views={
+          <CountTabs
+            items={tabs}
+            value={status || ALL}
+            label={text.lead}
+            onChange={(id) => setStatus(id === ALL ? "" : id)}
+          />
+        }
+      />
       {editing && (
         <CouponDialog
           key={editing.coupon?.code ?? "new"}
@@ -140,16 +142,17 @@ function Board({ now }: { now: Date }) {
           onClose={() => setEditing(null)}
         />
       )}
-    </>
+    </Page>
   );
 }
 
 export function Coupons({ title }: ScreenProps) {
   const now = useNow();
-  return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      {now && <Board now={now} />}
-    </>
+  return now ? (
+    <Board title={title} now={now} />
+  ) : (
+    <Page>
+      <PageTitle>{title}</PageTitle>
+    </Page>
   );
 }

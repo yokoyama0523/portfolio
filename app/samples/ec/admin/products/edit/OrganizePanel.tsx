@@ -10,7 +10,7 @@ import {
 } from "../../../components/ui/select";
 import { productsPage } from "../../../content/office/products";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import type { ProductEditor } from "./useProductEditor";
 
 const text = productsPage.edit;
@@ -19,7 +19,7 @@ export function OrganizePanel({ editor }: { editor: ProductEditor }) {
   const formId = useId();
   const { draft, set } = editor;
   return (
-    <Panel>
+    <PageBlock title={text.organize}>
       <div className="grid gap-4">
         <FormRow id={`${formId}-category`} label={text.category}>
           <Select value={draft.category} onValueChange={(value) => set("category", value)}>
@@ -60,6 +60,6 @@ export function OrganizePanel({ editor }: { editor: ProductEditor }) {
           </p>
         )}
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

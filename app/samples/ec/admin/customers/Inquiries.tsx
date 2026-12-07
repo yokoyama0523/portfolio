@@ -3,9 +3,10 @@ import { customersPage } from "../../content/office/customers";
 import { paths } from "../../content/paths";
 import { CountTabs } from "../common/CountTabs";
 import { EmptyState } from "../common/EmptyState";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { timeStamp } from "../stats";
 import { useQueryState } from "../useQueryState";
@@ -30,11 +31,11 @@ export function Inquiries({ title, id }: ScreenProps) {
   }));
 
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
       <div className="grid grid-cols-inbox items-start gap-4 max-lg:grid-cols-one">
-        <Panel flush>
-          <div className="border-b px-3 py-3">
+        <PageBlock flush className="gap-0 py-0">
+          <div className="border-b border-border/50 p-3">
             <CountTabs items={tabs} value={active} label={title} onChange={setStatus} fill />
           </div>
           {rows.length ? (
@@ -74,13 +75,13 @@ export function Inquiries({ title, id }: ScreenProps) {
           ) : (
             <p className="px-4 py-10 text-center text-sm text-muted-foreground">{text.empty}</p>
           )}
-        </Panel>
+        </PageBlock>
         {selected ? (
           <InquiryThread key={selected.id} inquiry={selected} />
         ) : (
           <EmptyState title={text.pick} />
         )}
       </div>
-    </>
+    </Page>
   );
 }

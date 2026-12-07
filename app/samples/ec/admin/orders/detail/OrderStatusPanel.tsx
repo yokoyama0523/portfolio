@@ -11,7 +11,7 @@ import {
 import { ordersPage } from "../../../content/office/orders";
 import { orderStatuses } from "../../../content/orderStatus";
 import type { Order } from "../../../store/types";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { useOrderActions } from "../useOrderActions";
 
 const text = ordersPage.detail;
@@ -20,7 +20,7 @@ export function OrderStatusPanel({ order }: { order: Order }) {
   const actions = useOrderActions();
   const [status, setStatus] = useState(order.status);
   return (
-    <Panel title={text.status}>
+    <PageBlock title={text.status}>
       <div className="flex gap-2">
         <Select value={status} onValueChange={setStatus}>
           <SelectTrigger className="flex-1" aria-label={text.status}>
@@ -44,6 +44,6 @@ export function OrderStatusPanel({ order }: { order: Order }) {
           {text.save}
         </Button>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

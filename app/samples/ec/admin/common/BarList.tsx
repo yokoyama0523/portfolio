@@ -10,12 +10,12 @@ export function BarList({ rows, max }: { rows: BarRow[]; max?: number }) {
       {rows.map((row) => (
         <li
           key={row.id}
-          className="grid grid-cols-bar items-center gap-3 text-sm max-md:grid-cols-two"
+          className="grid grid-cols-two items-center gap-x-3 gap-y-1.5 text-sm @md:grid-cols-bar"
         >
           <span className="truncate">{row.label}</span>
           <Progress
             value={(row.value / top) * 100}
-            className="h-1.5 max-md:order-last max-md:col-span-2"
+            className="order-last col-span-2 h-1.5 @md:order-none @md:col-span-1"
             aria-hidden="true"
           />
           <span className="text-right font-en tabular-nums">{row.display}</span>

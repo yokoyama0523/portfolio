@@ -3,8 +3,8 @@ import { Link } from "react-router";
 import { Button } from "../../components/ui/button";
 import { marketingPage } from "../../content/office/marketing";
 import { paths } from "../../content/paths";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
+import { Page } from "../page/Page";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { ratio } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -76,15 +76,13 @@ function Board({ now }: { now: Date }) {
   const { rows, total, exportCsv } = useSegments(now);
   return (
     <>
-      <Panel flush>
-        <DataTable
-          columns={segmentColumns(total, (row) => exportCsv(row.id, row.list))}
-          data={rows}
-          rowId={(row) => row.id}
-          empty={text.total(0)}
-          paginate={false}
-        />
-      </Panel>
+      <DataTable
+        columns={segmentColumns(total, (row) => exportCsv(row.id, row.list))}
+        data={rows}
+        rowId={(row) => row.id}
+        empty={text.total(0)}
+        paginate={false}
+      />
       <p className="text-sm text-muted-foreground">{text.total(total)}</p>
     </>
   );
@@ -93,9 +91,9 @@ function Board({ now }: { now: Date }) {
 export function Segments({ title }: ScreenProps) {
   const now = useNow();
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
       {now && <Board now={now} />}
-    </>
+    </Page>
   );
 }

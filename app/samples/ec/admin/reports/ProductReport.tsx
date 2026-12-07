@@ -5,10 +5,12 @@ import { paths } from "../../content/paths";
 import { yen } from "../../store/pricing";
 import { BarsChart } from "../charts/BarsChart";
 import { BarList } from "../common/BarList";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { RowLink } from "../common/RowLink";
 import { Thumb } from "../common/Thumb";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { DataTable } from "../table/DataTable";
 import { columnsOf } from "../table/features";
@@ -66,35 +68,31 @@ function Report({ now, days }: { now: Date; days: number }) {
   const report = useProductReport(now, days);
   return (
     <>
-      <Panel
+      <DataTable
         title={text.ranking}
-        flush
-        action={
+        actions={
           <Button variant="outline" size="sm" onClick={report.exportCsv}>
             <DownloadIcon />
             {reportsPage.csv}
           </Button>
         }
-      >
-        <DataTable
-          columns={columns}
-          data={report.ranking}
-          rowId={(row) => row.id}
-          empty={text.none}
-        />
-      </Panel>
+        columns={columns}
+        data={report.ranking}
+        rowId={(row) => row.id}
+        empty={text.none}
+      />
       <div className="grid grid-cols-two gap-4 max-md:grid-cols-one">
-        <Panel title={text.byCategory}>
+        <PageBlock title={text.byCategory}>
           <BarList rows={report.byCategory.map((row) => ({ ...row, display: yen(row.value) }))} />
-        </Panel>
-        <Panel title={text.bySize}>
+        </PageBlock>
+        <PageBlock title={text.bySize}>
           <BarsChart
             data={report.bySize}
             name={head.units}
             format={text.units}
             label={text.bySize}
           />
-        </Panel>
+        </PageBlock>
       </div>
     </>
   );
@@ -104,9 +102,12 @@ export function ProductReport({ title }: ScreenProps) {
   const now = useNow();
   const range = useRange();
   return (
-    <>
-      <PageHeader title={title} actions={<RangePicker value={range.id} onChange={range.set} />} />
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <RangePicker value={range.id} onChange={range.set} />
+      </PageActionBar>
       {now && <Report now={now} days={range.days} />}
-    </>
+    </Page>
   );
 }

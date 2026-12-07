@@ -4,10 +4,12 @@ import { paths } from "../../content/paths";
 import type { ReturnRequest } from "../../store/office/types";
 import { yen } from "../../store/pricing";
 import { CountTabs } from "../common/CountTabs";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { RowLink } from "../common/RowLink";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageBlock } from "../page/PageBlock";
+import { PageLayout } from "../page/PageLayout";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { dateStamp } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -77,29 +79,34 @@ export function Returns({ title, id }: ScreenProps) {
   }));
 
   return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      <div className="grid grid-cols-page items-start gap-4 max-xl:grid-cols-one">
-        <Panel flush>
-          <div className="border-b px-4 py-3">
-            <CountTabs
-              items={tabs}
-              value={status || ALL}
-              label={title}
-              onChange={(next) => setStatus(next === ALL ? "" : next)}
-            />
-          </div>
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageLayout>
+        <PageBlock column="main" layout="bare">
           <DataTable
             columns={columns}
             data={rows}
             rowId={(entry) => entry.id}
             empty={text.empty}
+            views={
+              <CountTabs
+                items={tabs}
+                value={status || ALL}
+                label={title}
+                onChange={(next) => setStatus(next === ALL ? "" : next)}
+              />
+            }
+            viewOptions={false}
             pageSize={officeCommon.pageSizes[0]}
             active={selected?.id}
           />
-        </Panel>
-        {selected && <ReturnDetail key={`${selected.id}-${selected.status}`} entry={selected} />}
-      </div>
-    </>
+        </PageBlock>
+        {selected && (
+          <PageBlock column="side" layout="bare">
+            <ReturnDetail key={`${selected.id}-${selected.status}`} entry={selected} />
+          </PageBlock>
+        )}
+      </PageLayout>
+    </Page>
   );
 }

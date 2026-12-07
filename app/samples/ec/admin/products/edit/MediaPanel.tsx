@@ -2,15 +2,15 @@ import { image } from "../../../assets";
 import { Img } from "../../../components/Img";
 import { productsPage } from "../../../content/office/products";
 import { productById } from "../../../store/pricing";
-import { Panel } from "../../common/Panel";
 import { StatusBadge } from "../../common/StatusBadge";
+import { PageBlock } from "../../page/PageBlock";
 
 const text = productsPage.edit;
 
 export function MediaPanel({ id }: { id: string }) {
   const product = productById[id];
   return (
-    <Panel title={text.media} description={text.mediaHint}>
+    <PageBlock title={text.media} description={text.mediaHint}>
       {product && (
         <ul className="grid grid-cols-five gap-2 max-md:grid-cols-three">
           {product.variants
@@ -30,6 +30,6 @@ export function MediaPanel({ id }: { id: string }) {
             ))}
         </ul>
       )}
-    </Panel>
+    </PageBlock>
   );
 }

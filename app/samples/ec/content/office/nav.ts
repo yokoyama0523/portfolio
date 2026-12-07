@@ -48,8 +48,8 @@ export const officeSections: OfficeSection[] = [
       { id: "", label: "メールマガジン" },
       { id: "segments", label: "セグメント" },
       { id: "coupons", label: "クーポン" },
-      { id: "newsletter", label: "メールマガジンの編集", hidden: true },
-      { id: "compose", label: "メールマガジンを作る", hidden: true },
+      { id: "newsletter", label: "メールを編集", hidden: true },
+      { id: "compose", label: "メールを作成", hidden: true },
     ],
   },
   {
