@@ -12,6 +12,7 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarMenuSub,
@@ -59,7 +60,6 @@ export function AdminSidebar({ section, page }: Props) {
               const Icon = navIcons[item.icon];
               const current = item.id === section.id;
               const subs = item.pages.filter((sub) => !sub.hidden);
-              const badge = counts[item.id] ?? 0;
               if (subs.length < 2)
                 return (
                   <SidebarMenuItem key={item.id}>
@@ -83,28 +83,25 @@ export function AdminSidebar({ section, page }: Props) {
                       <SidebarMenuButton isActive={current} tooltip={item.label}>
                         <Icon />
                         <span>{item.label}</span>
-                        {badge > 0 && (
-                          <span className="ml-auto font-en text-xs tabular-nums">{badge}</span>
-                        )}
                         <ChevronRightIcon className="ml-auto transition-transform duration-200 group-state-open/collapsible:rotate-90" />
                       </SidebarMenuButton>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <SidebarMenuSub>
                         {subs.map((sub) => {
-                          const subBadge = sub.id ? (counts[`${item.id}/${sub.id}`] ?? 0) : 0;
+                          const count = counts[`${item.id}/${sub.id}`] ?? 0;
                           return (
                             <SidebarMenuSubItem key={sub.id}>
                               <SidebarMenuSubButton asChild isActive={current && sub.id === page}>
                                 <Link to={paths.admin(item.id, sub.id)}>
                                   <span>{sub.label}</span>
-                                  {subBadge > 0 && (
-                                    <span className="ml-auto font-en text-xs tabular-nums">
-                                      {subBadge}
-                                    </span>
-                                  )}
                                 </Link>
                               </SidebarMenuSubButton>
+                              {count > 0 && (
+                                <SidebarMenuBadge className="top-1 font-en">
+                                  {count}
+                                </SidebarMenuBadge>
+                              )}
                             </SidebarMenuSubItem>
                           );
                         })}

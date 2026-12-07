@@ -24,37 +24,41 @@ export type Crumb = { label: string; to?: string };
 export function AdminHeader({ crumbs }: { crumbs: Crumb[] }) {
   const now = useNow();
   return (
-    <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur-header print:hidden">
-      <SidebarTrigger className="-ml-1" aria-label={officeCommon.toggleSidebar} />
-      <Separator orientation="vertical" className="mr-2 h-4" />
-      <Breadcrumb className="min-w-0 flex-1">
-        <BreadcrumbList aria-label={officeShell.breadcrumb}>
-          {crumbs.map((crumb, i) => (
-            <Fragment key={crumb.label}>
-              {i > 0 && <BreadcrumbSeparator className="max-md:hidden" />}
-              <BreadcrumbItem className={i < crumbs.length - 1 ? "max-md:hidden" : undefined}>
-                {crumb.to ? (
-                  <BreadcrumbLink asChild>
-                    <Link to={crumb.to}>{crumb.label}</Link>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </Fragment>
-          ))}
-        </BreadcrumbList>
-      </Breadcrumb>
-      <span className="text-xs text-muted-foreground tabular-nums max-lg:hidden">
-        {now ? text.updated(timeStamp(now.toISOString())) : ""}
-      </span>
-      <AdminSearch />
-      <Button variant="ghost" size="sm" asChild className="max-md:hidden">
-        <a href={paths.home} target="_blank" rel="noopener">
-          <ExternalLinkIcon />
-          {text.openShop}
-        </a>
-      </Button>
+    <header className="flex h-12 shrink-0 items-center gap-2 border-b print:hidden">
+      <div className="flex w-full items-center gap-1 px-4 lg:gap-2 lg:px-6">
+        <SidebarTrigger className="-ml-1" aria-label={officeCommon.toggleSidebar} />
+        <Separator orientation="vertical" className="mx-2 vertical:h-4" />
+        <Breadcrumb className="min-w-0">
+          <BreadcrumbList aria-label={officeShell.breadcrumb}>
+            {crumbs.map((crumb, i) => (
+              <Fragment key={crumb.label}>
+                {i > 0 && <BreadcrumbSeparator className="max-md:hidden" />}
+                <BreadcrumbItem className={i < crumbs.length - 1 ? "max-md:hidden" : undefined}>
+                  {crumb.to ? (
+                    <BreadcrumbLink asChild>
+                      <Link to={crumb.to}>{crumb.label}</Link>
+                    </BreadcrumbLink>
+                  ) : (
+                    <BreadcrumbPage className="truncate">{crumb.label}</BreadcrumbPage>
+                  )}
+                </BreadcrumbItem>
+              </Fragment>
+            ))}
+          </BreadcrumbList>
+        </Breadcrumb>
+        <div className="ml-auto flex items-center gap-2">
+          <span className="text-xs text-muted-foreground tabular-nums max-lg:hidden">
+            {now ? text.updated(timeStamp(now.toISOString())) : ""}
+          </span>
+          <AdminSearch />
+          <Button variant="ghost" size="sm" asChild className="max-md:hidden">
+            <a href={paths.home} target="_blank" rel="noopener">
+              <ExternalLinkIcon />
+              {text.openShop}
+            </a>
+          </Button>
+        </div>
+      </div>
     </header>
   );
 }
