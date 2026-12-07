@@ -1,35 +1,27 @@
 import { useId } from "react";
-import { Button } from "../../../components/ui/button";
 import { Field, FieldLabel, FieldLegend, FieldSet } from "../../../components/ui/field";
 import { Input } from "../../../components/ui/input";
 import { RadioGroup, RadioGroupItem } from "../../../components/ui/radio-group";
 import { Textarea } from "../../../components/ui/textarea";
 import { marketingPage, segmentRules } from "../../../content/office/marketing";
 import { ymd } from "../../../lib/dates";
-import { ConfirmButton } from "../../common/ConfirmButton";
 import { FilterSelect } from "../../common/FilterSelect";
 import { FormRow } from "../../common/FormRow";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { segmentIdOf } from "../useNewsletters";
-import type { LetterAction, NewsletterDraft, Timing } from "./useNewsletterDraft";
+import type { NewsletterDraft, Timing } from "./useNewsletterDraft";
 
 const text = marketingPage.newsletters;
 const editor = text.editor;
 const timings: Timing[] = ["now", "later"];
 
-type Props = {
-  draft: NewsletterDraft;
-  reach: number;
-  now: Date;
-  onAction: (action: LetterAction) => void;
-  onRemove?: () => void;
-};
+type Props = { draft: NewsletterDraft; reach: number; now: Date };
 
-export function NewsletterForm({ draft, reach, now, onAction, onRemove }: Props) {
+export function NewsletterForm({ draft, reach, now }: Props) {
   const formId = useId();
   return (
-    <Panel>
-      <div className="grid gap-5">
+    <PageBlock title={editor.content}>
+      <div className="grid gap-6">
         <FormRow
           id={`${formId}-subject`}
           label={editor.subject}
@@ -94,29 +86,7 @@ export function NewsletterForm({ draft, reach, now, onAction, onRemove }: Props)
             </div>
           )}
         </FieldSet>
-        <div className="flex flex-wrap items-center gap-2 border-t pt-4">
-          {onRemove && (
-            <ConfirmButton
-              title={editor.remove}
-              description={editor.removeConfirm}
-              confirm={editor.remove}
-              destructive
-              onConfirm={onRemove}
-            >
-              <Button variant="ghost" className="text-destructive hover:text-destructive">
-                {editor.remove}
-              </Button>
-            </ConfirmButton>
-          )}
-          <span className="flex-1" />
-          <Button variant="outline" onClick={() => onAction("draft")}>
-            {editor.draft}
-          </Button>
-          <Button onClick={() => onAction("send")}>
-            {draft.timing === "later" ? editor.schedule : editor.send}
-          </Button>
-        </div>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

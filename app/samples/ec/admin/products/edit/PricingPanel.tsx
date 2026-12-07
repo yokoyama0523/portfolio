@@ -4,7 +4,7 @@ import { productsPage } from "../../../content/office/products";
 import { yen } from "../../../store/pricing";
 import { FormRow } from "../../common/FormRow";
 import { NumberInput } from "../../common/NumberInput";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { marginOf, profitOf } from "../productMeta";
 import type { ProductEditor } from "./useProductEditor";
 
@@ -14,8 +14,8 @@ export function PricingPanel({ editor }: { editor: ProductEditor }) {
   const formId = useId();
   const { draft, set } = editor;
   return (
-    <Panel title={text.pricing}>
-      <div className="grid grid-cols-three gap-4 max-md:grid-cols-one">
+    <PageBlock title={text.pricing}>
+      <div className="grid items-start gap-6 @md:grid-cols-3">
         <FormRow id={`${formId}-price`} label={text.price}>
           <NumberInput
             id={`${formId}-price`}
@@ -41,6 +41,6 @@ export function PricingPanel({ editor }: { editor: ProductEditor }) {
           </span>
         </div>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

@@ -5,7 +5,7 @@ import { Label } from "../../../components/ui/label";
 import { Textarea } from "../../../components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "../../../components/ui/toggle-group";
 import { customersPage } from "../../../content/office/customers";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { useNotes } from "../useNotes";
 
 const text = customersPage.detail;
@@ -14,7 +14,7 @@ export function NotesPanel({ email }: { email: string }) {
   const notes = useNotes(email);
   const tagsId = useId();
   return (
-    <Panel title={text.memo}>
+    <PageBlock title={text.memo}>
       <div className="grid gap-4">
         <Textarea
           aria-label={text.memo}
@@ -58,6 +58,6 @@ export function NotesPanel({ email }: { email: string }) {
           {text.save}
         </Button>
       </div>
-    </Panel>
+    </PageBlock>
   );
 }

@@ -23,8 +23,8 @@ export function InquiryThread({ inquiry }: { inquiry: Inquiry }) {
   const body = reply.trim();
 
   return (
-    <Card className="flex min-h-thread flex-col gap-0 py-0 shadow-xs">
-      <header className="grid gap-3 border-b px-5 py-4">
+    <Card className="flex min-h-thread flex-col gap-0 border-border/60 py-0 shadow-none">
+      <header className="grid gap-3 border-b border-border/50 px-6 py-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="grid gap-1">
             <h2 className="text-base font-semibold">{inquiry.subject}</h2>
@@ -76,7 +76,7 @@ export function InquiryThread({ inquiry }: { inquiry: Inquiry }) {
         </div>
       </header>
 
-      <ol className="grid flex-1 content-start gap-4 px-5 py-5">
+      <ol className="grid flex-1 content-start gap-4 px-6 py-5">
         {inquiry.messages.map((message) => {
           const staff = message.from === "staff";
           return (
@@ -108,7 +108,7 @@ export function InquiryThread({ inquiry }: { inquiry: Inquiry }) {
       </ol>
 
       <form
-        className="grid gap-2 border-t px-5 py-4"
+        className="grid gap-2 border-t border-border/50 px-6 py-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (!body) return;

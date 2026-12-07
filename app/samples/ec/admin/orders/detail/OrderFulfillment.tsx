@@ -11,8 +11,8 @@ import { useShop } from "../../../store/ShopContext";
 import type { Order } from "../../../store/types";
 import { FormRow } from "../../common/FormRow";
 import { OrderStatusBadge } from "../../common/OrderStatusBadge";
-import { Panel } from "../../common/Panel";
 import { StatusBadge } from "../../common/StatusBadge";
+import { PageBlock } from "../../page/PageBlock";
 import { useNow } from "../../useNow";
 import { awaitingPayment, shipByOf } from "../shipment";
 import { useOrderActions } from "../useOrderActions";
@@ -32,7 +32,7 @@ export function OrderFulfillment({ order }: { order: Order }) {
   const ready = !waiting && tracking.trim() !== "";
 
   return (
-    <Panel
+    <PageBlock
       title={text.fulfill}
       action={
         open ? (
@@ -88,6 +88,6 @@ export function OrderFulfillment({ order }: { order: Order }) {
           </Button>
         </form>
       )}
-    </Panel>
+    </PageBlock>
   );
 }

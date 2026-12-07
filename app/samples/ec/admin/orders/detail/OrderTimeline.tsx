@@ -5,7 +5,7 @@ import { Textarea } from "../../../components/ui/textarea";
 import { ordersPage } from "../../../content/office/orders";
 import { cn } from "../../../lib/utils";
 import type { Order } from "../../../store/types";
-import { Panel } from "../../common/Panel";
+import { PageBlock } from "../../page/PageBlock";
 import { timeStamp } from "../../stats";
 import { useOrderActions } from "../useOrderActions";
 import { useTimeline } from "../useTimeline";
@@ -19,7 +19,7 @@ export function OrderTimeline({ order, now }: { order: Order; now: Date }) {
   const note = memo.trim();
 
   return (
-    <Panel title={text.timeline}>
+    <PageBlock title={text.timeline}>
       <form
         className="mb-6 grid gap-2"
         onSubmit={(event) => {
@@ -66,6 +66,6 @@ export function OrderTimeline({ order, now }: { order: Order; now: Date }) {
           </li>
         ))}
       </ol>
-    </Panel>
+    </PageBlock>
   );
 }

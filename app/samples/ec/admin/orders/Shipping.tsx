@@ -13,10 +13,12 @@ import { islandOf } from "../../store/shipping";
 import type { Order } from "../../store/types";
 import { CommitInput } from "../common/CommitInput";
 import { CountTabs } from "../common/CountTabs";
-import { PageHeader } from "../common/PageHeader";
-import { Panel } from "../common/Panel";
 import { RowLink } from "../common/RowLink";
 import { StatusBadge } from "../common/StatusBadge";
+import { Page } from "../page/Page";
+import { PageActionBar } from "../page/PageActionBar";
+import { PageBlock } from "../page/PageBlock";
+import { PageTitle } from "../page/PageTitle";
 import type { ScreenProps } from "../screens";
 import { newestFirst } from "../stats";
 import { DataTable } from "../table/DataTable";
@@ -139,7 +141,7 @@ const shippingColumns = ({ tab, today, shipBy, trackingOf, setTracking }: Column
     }),
   ]);
 
-function Board({ tab, today }: { tab: string; today: string }) {
+function Board({ title, tab, today }: { title: string; tab: string; today: string }) {
   const actions = useOrderActions();
   const { lists, shipBy, exportB2, parseTracking } = useShipping(today);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -176,55 +178,54 @@ function Board({ tab, today }: { tab: string; today: string }) {
   };
 
   return (
-    <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <CountTabs
-          items={text.tabs.map((item) => ({ ...item, count: lists[item.id]?.length ?? 0 }))}
-          value={tab}
-          label={adminPage.orders.tabsLabel}
-          hrefOf={tabPath}
-        />
-        <div className="flex flex-wrap gap-2">
-          <Button variant="outline" disabled={!rows.length} onClick={() => exportB2(rows)}>
-            <DownloadIcon />
-            {text.exportB2}
+    <Page>
+      <PageTitle>{title}</PageTitle>
+      <PageActionBar>
+        <Button variant="outline" disabled={!rows.length} onClick={() => exportB2(rows)}>
+          <DownloadIcon />
+          {text.exportB2}
+        </Button>
+        <Button variant="outline" disabled={!rows.length} onClick={() => setSlip(rows)}>
+          <PrinterIcon />
+          {text.printSlips}
+        </Button>
+        {tab === readyTab.id && (
+          <Button disabled={!shippable.length} onClick={shipAll}>
+            <TruckIcon />
+            {text.ship}
           </Button>
-          <Button variant="outline" disabled={!rows.length} onClick={() => setSlip(rows)}>
-            <PrinterIcon />
-            {text.printSlips}
-          </Button>
-          {tab === readyTab.id && (
-            <Button disabled={!shippable.length} onClick={shipAll}>
-              <TruckIcon />
-              {text.ship}
+        )}
+      </PageActionBar>
+      <DataTable
+        key={tab}
+        columns={columns}
+        data={rows}
+        rowId={(order) => order.no}
+        empty={text.empty}
+        views={
+          <CountTabs
+            items={text.tabs.map((item) => ({ ...item, count: lists[item.id]?.length ?? 0 }))}
+            value={tab}
+            label={adminPage.orders.tabsLabel}
+            hrefOf={tabPath}
+          />
+        }
+        selectable={(order) => order.no}
+        bulk={(picked) => (
+          <>
+            <Button variant="outline" size="sm" onClick={() => exportB2(picked)}>
+              <DownloadIcon />
+              {text.exportB2}
             </Button>
-          )}
-        </div>
-      </div>
-      <Panel flush>
-        <DataTable
-          key={tab}
-          columns={columns}
-          data={rows}
-          rowId={(order) => order.no}
-          empty={text.empty}
-          selectable={(order) => order.no}
-          bulk={(picked) => (
-            <>
-              <Button variant="outline" size="sm" onClick={() => exportB2(picked)}>
-                <DownloadIcon />
-                {text.exportB2}
-              </Button>
-              <Button variant="outline" size="sm" onClick={() => setSlip(picked)}>
-                <PrinterIcon />
-                {text.printSlips}
-              </Button>
-            </>
-          )}
-        />
-      </Panel>
+            <Button variant="outline" size="sm" onClick={() => setSlip(picked)}>
+              <PrinterIcon />
+              {text.printSlips}
+            </Button>
+          </>
+        )}
+      />
       {tab === readyTab.id && (
-        <Panel title={text.importTitle} description={text.importHint}>
+        <PageBlock title={text.importTitle} description={text.importHint}>
           <div className="grid gap-3">
             <Textarea
               className="min-h-24 font-en"
@@ -245,10 +246,10 @@ function Board({ tab, today }: { tab: string; today: string }) {
               {text.importButton}
             </Button>
           </div>
-        </Panel>
+        </PageBlock>
       )}
       <Slip orders={slip} open={slip.length > 0} onOpenChange={(open) => open || setSlip([])} />
-    </>
+    </Page>
   );
 }
 
@@ -257,10 +258,11 @@ export function Shipping({ title, id }: ScreenProps) {
   const tab = id ?? readyTab.id;
   const known = id !== readyTab.id && text.tabs.some((item) => item.id === tab);
   if (!known) return <Navigate to={tabPath(readyTab.id)} replace />;
-  return (
-    <>
-      <PageHeader title={title} description={text.lead} />
-      {now && <Board tab={tab} today={ymd(now)} />}
-    </>
+  return now ? (
+    <Board title={title} tab={tab} today={ymd(now)} />
+  ) : (
+    <Page>
+      <PageTitle>{title}</PageTitle>
+    </Page>
   );
 }
