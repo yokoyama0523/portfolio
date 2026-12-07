@@ -1,12 +1,8 @@
 import type { Ref } from "react";
 import { home } from "../../content/home";
-import { cn } from "../../lib/utils";
 import { Img } from "../Img";
 
 const { hero } = home;
-
-const scaled = { vectorEffect: "non-scaling-stroke" } as const;
-const mark = "fill-blue stroke-none";
 
 export function Hero({ ref }: { ref: Ref<HTMLElement> }) {
   return (
@@ -21,29 +17,19 @@ export function Hero({ ref }: { ref: Ref<HTMLElement> }) {
       <div className="relative px-gut pb-hero">
         <h1 className="font-min text-hero leading-hero font-bold tracking-6">
           <span className="block">
-            <span className="relative inline-block px-figure">
+            <span className="relative inline-block">
               {hero.figure}
-              <svg
-                className="absolute inset-x-0 -bottom-tick h-half overflow-visible fill-none stroke-blue stroke-thin"
-                viewBox="0 0 100 20"
-                preserveAspectRatio="none"
+              <span
                 aria-hidden="true"
-                {...scaled}
+                className="absolute top-full left-0 flex h-3 w-full -translate-y-1/2 items-center justify-between border-x border-sky"
               >
-                <line x1="0" y1="14" x2="100" y2="14" {...scaled} />
-                <line x1="0" y1="8" x2="0" y2="20" {...scaled} />
-                <line x1="100" y1="8" x2="100" y2="20" {...scaled} />
-                <path className={mark} d="M0 14 l7 -2.5 v5 z" />
-                <path className={mark} d="M100 14 l-7 -2.5 v5 z" />
-                <text
-                  x="50"
-                  y="6"
-                  textAnchor="middle"
-                  className={cn(mark, "font-got text-6 tracking-5")}
-                >
+                <span className="absolute inset-x-0 top-1/2 h-px bg-sky" />
+                <span className="ml-px size-1.5 rotate-45 border-b border-l border-sky" />
+                <span className="mr-px size-1.5 rotate-45 border-t border-r border-sky" />
+                <span className="absolute left-full ml-3 font-got text-12 leading-none font-normal tracking-4 whitespace-nowrap text-sky">
                   {hero.tolerance}
-                </text>
-              </svg>
+                </span>
+              </span>
             </span>
             {hero.unit}
           </span>

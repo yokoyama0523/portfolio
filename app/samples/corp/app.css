@@ -14,6 +14,7 @@
   --color-ink: #111;
   --color-mute: #6b6f74;
   --color-blue: #0047ab;
+  --color-sky: #8fb2ff;
   --color-steel: #eceef1;
   --color-line: #dfe2e6;
   --color-line-strong: #cfd4da;
@@ -45,7 +46,6 @@
   --text-xl--line-height: 28px;
   --text-2xl: 24px;
   --text-2xl--line-height: 32px;
-  --text-6: 6px;
   --text-10: 10px;
   --text-10\.5: 10.5px;
   --text-11: 11px;
@@ -99,12 +99,11 @@
   --radius-*: initial;
   --radius-circle: 50%;
 
-  --stroke-width-thin: 1.2;
   --stroke-width-mark: 1.5;
 
   --spacing-gut: clamp(20px, 5vw, 80px);
   --spacing-gut-sm: clamp(20px, 5vw, 72px);
-  --spacing-sec: clamp(80px, 12vw, 170px);
+  --spacing-sec: clamp(64px, 9vw, 120px);
   --spacing-head: clamp(36px, 5vw, 64px);
   --spacing-hero: clamp(48px, 7vw, 96px);
   --spacing-hero-md: 88vh;
@@ -112,9 +111,6 @@
   --spacing-works: clamp(16px, 3vw, 40px);
   --spacing-wide: clamp(24px, 5vw, 80px);
   --spacing-label: 0.9em;
-  --spacing-figure: 0.08em;
-  --spacing-tick: 0.42em;
-  --spacing-half: 0.5em;
   --spacing-no: 3em;
   --spacing-btns: 260px;
   --spacing-list: 1.3em;
