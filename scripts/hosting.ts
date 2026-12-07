@@ -33,7 +33,10 @@ export const writeRedirects = (
   retired: string[],
   movedPaths: Record<string, string>,
 ) => {
-  const relocated = Object.entries(movedPaths).map(([from, to]) => redirect(from, to));
+  const relocated = Object.entries(movedPaths).flatMap(([from, to]) => [
+    redirect(from, to),
+    redirect(`${from}/`, to),
+  ]);
   const moved = ids.flatMap((id) => [
     redirect(`/${id}`, `/portfolio/${id}/`),
     redirect(`/${id}/*`, `/portfolio/${id}/:splat`),
