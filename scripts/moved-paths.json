@@ -1,3 +1,17 @@
 {
-  "/portfolio/ec/admin/stock": "/portfolio/ec/admin/products/stock/"
+  "/portfolio/ec/admin/stock": "/portfolio/ec/admin/products/stock/",
+  "/portfolio/dental/news/2025-year-end": "/portfolio/dental/news/1/",
+  "/portfolio/dental/news/windows": "/portfolio/dental/news/2/",
+  "/portfolio/dental/news/denture-slots": "/portfolio/dental/news/3/",
+  "/portfolio/dental/news/new-hygienist": "/portfolio/dental/news/4/",
+  "/portfolio/dental/news/2026-golden-week": "/portfolio/dental/news/5/",
+  "/portfolio/dental/news/oral-health-week": "/portfolio/dental/news/6/",
+  "/portfolio/dental/news/parking": "/portfolio/dental/news/7/",
+  "/portfolio/dental/news/web-change": "/portfolio/dental/news/8/",
+  "/portfolio/dental/news/2026-summer": "/portfolio/dental/news/9/",
+  "/portfolio/dental/news/orthodontist-days": "/portfolio/dental/news/10/",
+  "/portfolio/dental/news/whitening-fees": "/portfolio/dental/news/11/",
+  "/portfolio/dental/news/web-questionnaire": "/portfolio/dental/news/12/",
+  "/portfolio/dental/news/2026-labor-day": "/portfolio/dental/news/13/",
+  "/portfolio/dental/news/2026-year-end": "/portfolio/dental/news/14/"
 }
