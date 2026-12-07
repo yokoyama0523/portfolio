@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
-import { company } from "../content/company";
+import { paths } from "../content/paths";
 import { quote } from "../content/quote";
 import { QuoteButton } from "./QuoteButton";
 import type { QuoteForm } from "./useQuoteForm";
@@ -45,7 +45,7 @@ export function DonePane({ form }: { form: QuoteForm }) {
       </div>
       <p className="mt-7 mb-p">
         <QuoteButton asChild tone="ghost">
-          <Link to={company.paths.home}>{text.back}</Link>
+          <Link to={paths.home}>{text.back}</Link>
         </QuoteButton>
       </p>
     </section>

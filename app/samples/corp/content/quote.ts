@@ -1,4 +1,5 @@
 import { company } from "./company";
+import { paths } from "./paths";
 
 export type Mode = "quote" | "visit";
 
@@ -7,7 +8,7 @@ export const quote = {
   modes: {
     quote: {
       meta: { title: `図面で見積もる｜${company.legalName}`, slug: "quote/" },
-      path: company.paths.quote,
+      path: paths.quote,
       tab: "図面で見積もり",
       title: "図面で見積もる",
       lead: "図面と、材質・数量・納期を送ってください。3営業日以内に、担当からお見積もりを返します。",
@@ -19,7 +20,7 @@ export const quote = {
     },
     visit: {
       meta: { title: `工場見学の申し込み｜${company.legalName}`, slug: "quote/visit/" },
-      path: company.paths.visit,
+      path: paths.visit,
       tab: "工場見学の申し込み",
       title: "工場見学の申し込み",
       lead: "横浜工場をご案内します。加工の現場と測定室を、技術の担当が90分で。",

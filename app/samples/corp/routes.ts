@@ -1,6 +1,7 @@
 import { index, layout, prefix, route } from "@react-router/dev/routes";
+import { corpBase } from "./routing";
 
-export default prefix("portfolio/corp", [
+export default prefix(corpBase, [
   layout("samples/corp/layout.tsx", [
     index("samples/corp/pages/home.tsx"),
     route("quote", "samples/corp/pages/quote.tsx"),

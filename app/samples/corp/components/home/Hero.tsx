@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import { home } from "../../content/home";
+import { cn } from "../../lib/utils";
 import { Img } from "../Img";
 
 const { hero } = home;
@@ -38,7 +39,7 @@ export function Hero({ ref }: { ref: Ref<HTMLElement> }) {
                   x="50"
                   y="6"
                   textAnchor="middle"
-                  className={`${mark} font-got text-6 tracking-5`}
+                  className={cn(mark, "font-got text-6 tracking-5")}
                 >
                   {hero.tolerance}
                 </text>
