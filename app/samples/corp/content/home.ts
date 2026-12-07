@@ -125,7 +125,6 @@ export const home = {
         drawing: "M-2041",
         name: "内視鏡用 先端部品",
         image: image("p-tip.jpg"),
-        focus: "tip",
         material: "SUS316L",
         tolerance: "±0.003",
         quantity: "月 2,000個",

@@ -140,7 +140,7 @@
   --transition-property-header: color, background;
   --transition-property-bg: background;
 
-  --object-position-tip: 62% 50%;
+  --object-position-hero: 72% 50%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);

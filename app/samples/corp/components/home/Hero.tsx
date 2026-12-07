@@ -16,7 +16,7 @@ export function Hero({ ref }: { ref: Ref<HTMLElement> }) {
       aria-label={hero.label}
     >
       <div className="absolute inset-0 after:absolute after:inset-0 after:bg-hero-fade">
-        <Img image={hero.image} priority className="size-full object-cover" />
+        <Img image={hero.image} priority className="size-full object-cover max-md:object-hero" />
       </div>
       <div className="relative px-gut pb-hero">
         <h1 className="font-min text-hero leading-hero font-bold tracking-6">
