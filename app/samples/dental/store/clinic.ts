@@ -47,7 +47,7 @@ type State = {
 
 export type ClinicData = Pick<State, "reservations" | "settings">;
 
-const PREFIX = "madobe_v2_";
+const PREFIX = "madobe_v3_";
 
 const am = { open: true, start: "9:30", end: "13:00" };
 const pm = { open: true, start: "14:30", end: "19:00" };
@@ -332,4 +332,5 @@ export const useClinic = () => useSyncExternalStore(subscribe, snapshot, () => n
 export const newId = (date: string) =>
   `M${date.replace(/-/g, "").slice(2)}-${String(Math.floor(Math.random() * 900) + 100)}`;
 
-export const newNewsId = () => `post-${Date.now().toString(36)}`;
+export const newNewsId = (news: NewsPost[]) =>
+  String(Math.max(0, ...[...seedNews, ...news].map((post) => Number(post.id) || 0)) + 1);

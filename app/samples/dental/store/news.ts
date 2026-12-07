@@ -12,7 +12,7 @@ export const newsState = (post: NewsPost, today: string): NewsState => {
 
 export const byNewest = (a: NewsPost, b: NewsPost) => {
   if (a.date !== b.date) return a.date < b.date ? 1 : -1;
-  return a.id < b.id ? 1 : -1;
+  return Number(b.id) - Number(a.id);
 };
 
 export const dotDate = (date: string) => date.replace(/-/g, ".");
