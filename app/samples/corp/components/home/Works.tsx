@@ -1,6 +1,5 @@
 import { Fragment } from "react";
 import { home } from "../../content/home";
-import { cn } from "../../lib/utils";
 import { Img } from "../Img";
 import { Section } from "./Section";
 import { SectionBody } from "./SectionBody";
@@ -8,7 +7,6 @@ import { SectionHead } from "./SectionHead";
 
 const { works } = home;
 const specKeys = ["material", "tolerance", "quantity"] as const;
-const framing: Record<string, string> = { tip: "object-tip" };
 
 export function Works() {
   return (
@@ -18,10 +16,7 @@ export function Works() {
         {works.items.map((item) => (
           <article key={item.drawing}>
             <div className="relative aspect-4/3 overflow-hidden bg-ink" data-dwg={item.drawing}>
-              <Img
-                image={item.image}
-                className={cn("size-full object-cover", item.focus && framing[item.focus])}
-              />
+              <Img image={item.image} className="size-full object-cover" />
             </div>
             <div>
               <span className="mt-3.5 block text-11 tracking-8 text-blue">

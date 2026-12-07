@@ -1,15 +1,10 @@
-import { type FormEvent, useEffect, useRef, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 import { toast } from "sonner";
 import { type Mode, quote } from "../content/quote";
-import {
-  addDays,
-  isWeekend,
-  jpDate,
-  receiptSerial,
-  shortDateWithDay,
-  startOfToday,
-} from "../lib/dates";
+import { startOfToday } from "../lib/dates";
 import { isEmail, isFilled, isPhone } from "../lib/validation";
+import { defaultSettings, officeActions, useOffice } from "../store/office";
+import { visitSlots } from "../store/requests";
 
 export const STEP = { content: 1, contact: 2, confirm: 3, done: 4 } as const;
 
@@ -19,7 +14,6 @@ const requiredFields = Object.keys(validators) as RequiredField[];
 
 export type Drawing = { id: number; name: string; size: number };
 export type Part = { id: number; name: string; material: string; quantity: string; finish: string };
-export type VisitSlot = { label: string; title: string; full: boolean };
 
 const initialContact = {
   company: "",
@@ -39,22 +33,6 @@ const newPart = (id: number): Part => ({
   finish: quote.parts.finishes[0],
 });
 
-const visitSlots = (today: Date) => {
-  const slots: VisitSlot[] = [];
-  let day = addDays(today, 1);
-  while (slots.length < quote.visit.slotCount) {
-    if (!isWeekend(day)) {
-      slots.push({
-        label: `${jpDate(day)}${quote.visit.time}`,
-        title: `${shortDateWithDay(day)}${quote.visit.time}`,
-        full: (day.getDate() * 3 + slots.length) % 4 === 0,
-      });
-    }
-    day = addDays(day, 1);
-  }
-  return slots;
-};
-
 const isRequired = (field: ContactField): field is RequiredField =>
   (requiredFields as string[]).includes(field);
 
@@ -65,8 +43,7 @@ export function useQuoteForm(mode: Mode) {
   const [parts, setParts] = useState<Part[]>([newPart(0)]);
   const [due, setDue] = useState(quote.due.initial);
   const [note, setNote] = useState("");
-  const [slots, setSlots] = useState<VisitSlot[]>([]);
-  const [slot, setSlot] = useState("");
+  const [picked, setSlot] = useState("");
   const [interests, setInterests] = useState<string[]>(quote.visit.initialInterests);
   const [people, setPeople] = useState(quote.visit.initialPeople);
   const [contact, setContact] = useState(initialContact);
@@ -75,15 +52,18 @@ export function useQuoteForm(mode: Mode) {
   const [askingSkip, setAskingSkip] = useState(false);
   const fieldRefs = useRef<Partial<Record<RequiredField, HTMLInputElement | null>>>({});
 
-  useEffect(() => {
-    const list = visitSlots(startOfToday());
-    setSlots(list);
-    setSlot(list.find((s) => !s.full)?.label ?? "");
-  }, []);
+  const office = useOffice();
+  const settings = office?.settings ?? defaultSettings;
+  const slots = office
+    ? visitSlots(settings, office.visits, startOfToday(), quote.visit.slotCount)
+    : [];
+  const open = slots.filter((item) => !item.full);
+  const slot = open.some((item) => item.date === picked) ? picked : (open[0]?.date ?? "");
 
   const go = (next: number) => {
     setStep(next);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" });
   };
 
   const takeId = () => {
@@ -156,8 +136,31 @@ export function useQuoteForm(mode: Mode) {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const stamp = new Date().toISOString().slice(2, 10).replace(/-/g, "");
-    setReceipt(`${quote.modes[mode].receiptPrefix}${stamp}-${receiptSerial()}`);
+    const id =
+      mode === "quote"
+        ? officeActions.addQuote({
+            client: contact,
+            drawings: drawings.map(({ name, size }) => ({ name, size })),
+            parts: parts
+              .filter((part) => part.name.trim())
+              .map(({ name, material, quantity, finish }) => ({
+                name,
+                material,
+                quantity,
+                finish,
+              })),
+            due,
+            note,
+          })
+        : officeActions.addVisit({
+            client: contact,
+            date: slot,
+            time: settings.visitTime,
+            interests,
+            people,
+            note,
+          });
+    setReceipt(id);
     go(STEP.done);
   };
 
@@ -179,6 +182,7 @@ export function useQuoteForm(mode: Mode) {
     slots,
     slot,
     setSlot,
+    visitTime: settings.visitTime,
     interests,
     toggleInterest,
     people,
@@ -193,6 +197,7 @@ export function useQuoteForm(mode: Mode) {
     confirmSkip,
     leaveContact,
     receipt,
+    booked: office?.visits.find((visit) => visit.id === receipt),
     submit,
   };
 }

@@ -9,9 +9,9 @@ import { Hero } from "../components/home/Hero";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
+import { useScrolledPast } from "../hooks/useScrolledPast";
 import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
-import { useScrolledPast } from "../lib/useScrolledPast";
 
 export const meta = () => pageMeta(home.meta);
 

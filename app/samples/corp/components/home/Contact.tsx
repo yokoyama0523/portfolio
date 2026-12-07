@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { company } from "../../content/company";
 import { home } from "../../content/home";
+import { paths } from "../../content/paths";
 import { cn } from "../../lib/utils";
 import { Lines } from "../Lines";
 import { Section } from "./Section";
@@ -52,10 +53,10 @@ export function Contact() {
           </div>
         </div>
         <div className="grid min-w-btns gap-2.5">
-          <ContactLink tone="solid" to={company.paths.quote}>
+          <ContactLink tone="solid" to={paths.quote}>
             {contact.quote}
           </ContactLink>
-          <ContactLink tone="outline" to={company.paths.visit}>
+          <ContactLink tone="outline" to={paths.visit}>
             {contact.visit}
           </ContactLink>
           <div className="mt-2 text-center text-11.5 text-on-dark-4">
