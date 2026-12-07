@@ -7,6 +7,7 @@
   --breakpoint-sm: 641px;
   --breakpoint-md: 861px;
   --breakpoint-lg: 1025px;
+  --breakpoint-xl: 1360px;
 
   --color-*: initial;
   --color-white: #fff;
@@ -125,6 +126,8 @@
   --container-tabs: 480px;
   --container-box: 560px;
   --container-people: 200px;
+  --container-admin: 1200px;
+  --container-login: 400px;
 
   --background-image-hero-fade: linear-gradient(
     180deg,
@@ -148,10 +151,17 @@
   --grid-template-columns-line: 1fr auto;
   --grid-template-columns-slots: repeat(auto-fill, minmax(150px, 1fr));
   --grid-template-columns-sum: 8em 1fr;
+  --grid-template-columns-detail: minmax(0, 1fr) 340px;
+  --grid-template-columns-dash: minmax(0, 1.4fr) minmax(0, 1fr);
+  --grid-template-columns-field: 5.5em minmax(0, 1fr);
+  --grid-template-columns-todo: minmax(0, 1fr) 7em 8em;
+  --grid-template-columns-todo-sm: minmax(0, 1fr) auto;
 }
 
 @custom-variant dark (&:is(.dark *));
 @custom-variant legend (&[data-variant="legend"]);
+@custom-variant vertical (&[data-orientation="vertical"]);
+@custom-variant state-open (&[data-state="open"]);
 
 @utility palt-tnum {
   font-feature-settings:

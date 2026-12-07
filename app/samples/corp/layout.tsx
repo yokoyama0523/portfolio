@@ -5,8 +5,9 @@ import "@fontsource/zen-kaku-gothic-new/700.css";
 import { Outlet, useMatches } from "react-router";
 import "./app.css";
 import { Credit } from "./components/Credit";
+import { DemoSwitch } from "./components/DemoSwitch";
 import { SiteToaster } from "./components/SiteToaster";
-import { pageText } from "./lib/chrome";
+import { isAdminPage, pageText } from "./lib/chrome";
 import { cn } from "./lib/utils";
 
 const textScale = {
@@ -15,14 +16,17 @@ const textScale = {
 };
 
 export default function CorpLayout() {
-  const text = pageText(useMatches());
+  const matches = useMatches();
+  const text = pageText(matches);
+  const admin = isAdminPage(matches);
   return (
     <>
       <div className={cn("bg-white font-got text-ink antialiased", text && textScale[text])}>
         <Outlet />
-        <Credit />
+        {!admin && <Credit />}
       </div>
-      <SiteToaster />
+      {!admin && <SiteToaster />}
+      <DemoSwitch />
     </>
   );
 }
