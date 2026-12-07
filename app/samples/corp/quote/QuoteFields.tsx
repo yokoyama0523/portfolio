@@ -48,7 +48,7 @@ function Drawings({ form }: { form: QuoteForm }) {
         }}
       >
         <Input
-          className="sr-only"
+          className="sr-only size-px border-0 p-0"
           type="file"
           multiple
           accept={quote.drawings.accept}
