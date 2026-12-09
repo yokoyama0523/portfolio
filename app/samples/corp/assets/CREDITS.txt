@@ -7,3 +7,12 @@ p-chamber.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 p-barrel.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 eq-lathe.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 eq-edm.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+stock.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+turning.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+cutting.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+grinding.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+measuring.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+assembly.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+mold.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+unit.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+exterior.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
