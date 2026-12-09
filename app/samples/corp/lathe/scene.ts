@@ -12,9 +12,8 @@ import {
   WebGLRenderer,
 } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import type { LathePartId, LatheStepId } from "../content/lathe";
+import type { LathePartId } from "../content/lathe";
 import { createChips, type Emitter } from "./chips";
-import { createDrawing, type Screen } from "./drawing";
 import { type Look, looks } from "./looks";
 import { createChuck, createLaser } from "./machine";
 import { LENGTH, type Part, parts } from "./parts";
@@ -22,7 +21,7 @@ import { type Op, type OpKind, opsOf } from "./plan";
 import { createProfile, createRevolved } from "./revolve";
 import { createCut, cutAt, profileOf, profileSize, radiusAt } from "./shape";
 import { createSurface } from "./surface";
-import { buildTimeline, type Frame, type ToolId } from "./timeline";
+import { buildTimeline, type Frame, type Shot, type ToolId } from "./timeline";
 import { createDrill, createGroovingTool, createTurningTool } from "./tools";
 
 const CENTER = 28;
@@ -30,35 +29,59 @@ const TOOL_ANGLE = -0.12;
 const FOV = 16;
 const NARROW = 861;
 const VIEW = {
-  wide: { x: 0.69, y: 0.36, width: 206, height: 128, yaw: 0.46, pitch: 0.2 },
-  narrow: { x: 0.53, y: 0.47, width: 108, height: 150, yaw: 0.42, pitch: 0.22 },
+  wide: {
+    x: 0.69,
+    y: 0.36,
+    closeX: 0.64,
+    closeY: 0.4,
+    width: 206,
+    height: 128,
+    yaw: 0.46,
+    pitch: 0.2,
+  },
+  narrow: {
+    x: 0.5,
+    y: 0.4,
+    closeX: 0.5,
+    closeY: 0.4,
+    width: 108,
+    height: 150,
+    yaw: 0.42,
+    pitch: 0.22,
+  },
 };
-const INTRO = { length: 2.4, yaw: 0.5, pitch: -0.14, distance: 0.32 };
+type View = (typeof VIEW)["wide"];
+type Lens = { zoom: number; yaw: number; pitch: number; follow: number };
+const LENS: Record<Exclude<Shot, "measure">, Lens> = {
+  rough: { zoom: 0.34, yaw: 0.92, pitch: 0.12, follow: 1 },
+  groove: { zoom: 0.4, yaw: 0.58, pitch: 0.32, follow: 1 },
+  drill: { zoom: 0.46, yaw: 1.18, pitch: 0.16, follow: 0 },
+  finish: { zoom: 0.3, yaw: 0.26, pitch: 0.06, follow: 1 },
+};
+const OPENING: Lens = { zoom: 1.45, yaw: 0.18, pitch: -0.04, follow: 0 };
+const CLOSEST = 0.3;
+const REST = 0.86;
+const SETTLE = { lens: 0.85, focus: 0.45 };
+const ORBIT = { yaw: 0.07, pitch: 0.025, speed: 0.22 };
 const PARALLAX = { yaw: 0.07, pitch: 0.045, follow: 3 };
+const HOLD = 4.2;
+const FADE = { out: 650, in: 1000 };
 const CHIP_RATE: Record<OpKind, number> = { rough: 36, groove: 16, drill: 26, finish: 10 };
 const SPIN = (Math.PI * 2 * 0.4) / 1000;
 const HEAT = 900;
 
-export type LatheReport = (step: number, progress: number) => void;
-
 type Options = {
   reduced: boolean;
-  part: LathePartId;
-  steps: readonly LatheStepId[];
-  report: LatheReport;
+  delay: number;
+  order: readonly LathePartId[];
+  onPart: (id: LathePartId) => void;
 };
 
-const ease = (x: number) => 1 - (1 - x) ** 3;
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
+const toward = (from: number, to: number, rate: number) => from + (to - from) * rate;
 
-export const createLathe = (
-  canvas: HTMLCanvasElement,
-  overlay: HTMLCanvasElement,
-  options: Options,
-) => {
-  const { reduced, steps, report } = options;
-  const drawing = createDrawing(overlay);
-  if (!drawing) return null;
+export const createLathe = (canvas: HTMLCanvasElement, options: Options) => {
+  const { reduced, order, onPart } = options;
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({
@@ -94,7 +117,7 @@ export const createLathe = (
   const spindle = new Group();
   rig.add(spindle);
 
-  const segments = window.matchMedia(`(max-width: ${NARROW - 1}px)`).matches ? 72 : 128;
+  const segments = window.matchMedia(`(max-width: ${NARROW - 1}px)`).matches ? 96 : 160;
   const revolved = createRevolved(profileSize, segments);
   const surface = createSurface();
   const work = new Mesh(revolved.geometry, surface.material);
@@ -130,78 +153,98 @@ export const createLathe = (
   const side = new Vector3(0, 0, 1);
   const emitter: Emitter = { origin: new Vector3(), radial, tangent, axial: outward };
 
-  const camera = new PerspectiveCamera(FOV, 1, 10, 4000);
+  const camera = new PerspectiveCamera(FOV, 1, 4, 4000);
   const cut = createCut();
   const profile = createProfile(profileSize);
-  const point = new Vector3();
-  const view = new Vector3();
-  const across = new Vector3();
-  const axis = new Vector3(1, 0, 0);
+  const aim = new Vector3();
+  const focus = new Vector3();
+  const lens: Lens = { ...OPENING };
 
-  let part: Part = parts[options.part];
+  let id: LathePartId = order[0];
+  let part: Part = parts[id];
   let ops: Op[] = opsOf(part);
-  let look: Look = looks[options.part];
+  let look: Look = looks[id];
   let timeline = buildTimeline(ops, look.pace);
   let width = 0;
   let height = 0;
   let distance = 300;
-  let t = 0;
-  let intro = 0;
+  let t = -options.delay;
   let angle = 0;
   let clock = 0;
   let shownCut = "";
   let pointer = { x: 0, y: 0 };
   let follow = { x: 0, y: 0 };
   let active = false;
+  let disposed = false;
+  let switching = false;
+  let fade: Animation | null = null;
   let frameId = 0;
   let last = 0;
-  let laserState: { z: number; diameter: number; strength: number } | null = null;
 
-  const narrow = () => width < NARROW;
-  const viewOf = () => (narrow() ? VIEW.narrow : VIEW.wide);
+  const viewOf = (): View => (width < NARROW ? VIEW.narrow : VIEW.wide);
 
-  const project = (z: number, lift: number): Screen => {
-    point.set(z - CENTER, 0, 0);
-    view.copy(point).sub(camera.position).normalize();
-    across.crossVectors(axis, view).normalize();
-    point.addScaledVector(across, lift).project(camera);
-    return { x: (point.x * 0.5 + 0.5) * width, y: (-point.y * 0.5 + 0.5) * height };
+  const lensOf = (shot: Shot | null): Lens => {
+    if (shot === null || shot === "measure") {
+      const view = viewOf();
+      return { zoom: REST, yaw: view.yaw, pitch: view.pitch, follow: 0 };
+    }
+    return LENS[shot];
   };
 
-  const frameCamera = () => {
-    const target = viewOf();
-    const k = reduced ? 1 : ease(clamp(intro / INTRO.length));
-    const yaw = target.yaw + INTRO.yaw * (1 - k) + follow.x * PARALLAX.yaw;
-    const pitch = target.pitch + INTRO.pitch * (1 - k) + follow.y * PARALLAX.pitch;
-    const reach = distance * (1 + INTRO.distance * (1 - k));
-    camera.position.set(
-      Math.sin(yaw) * Math.cos(pitch) * reach,
-      Math.sin(pitch) * reach,
-      Math.cos(yaw) * Math.cos(pitch) * reach,
-    );
-    camera.lookAt(0, 0, 0);
-    camera.updateMatrixWorld();
+  const aimAt = (frame: Frame, target: Lens) => {
+    const anchor = frame.shot === "drill" ? LENGTH - CENTER : 0;
+    aim.set(anchor, 0, 0);
+    if (target.follow === 0 || frame.tool === null) return aim;
+    const z = Math.min(LENGTH, Math.max(2, frame.at.z));
+    const r = frame.tool === "drill" ? 0 : Math.min(part.stock, Math.max(0, frame.at.r)) * 0.55;
+    return aim.set(z - CENTER, 0, 0).addScaledVector(radial, r);
   };
 
   const fit = () => {
-    const target = viewOf();
+    const view = viewOf();
     const aspect = width / height;
     const tan = Math.tan(((FOV / 2) * Math.PI) / 180);
-    distance = Math.max(target.width / 2 / (tan * aspect), target.height / 2 / tan);
+    distance = Math.max(view.width / 2 / (tan * aspect), view.height / 2 / tan);
     camera.aspect = aspect;
-    camera.setViewOffset(
-      width,
-      height,
-      (0.5 - target.x) * width,
-      (0.5 - target.y) * height,
-      width,
-      height,
+  };
+
+  const placeCamera = () => {
+    const view = viewOf();
+    const close = clamp((REST - lens.zoom) / (REST - CLOSEST));
+    const orbit = Math.sin(clock * ORBIT.speed);
+    const yaw = lens.yaw + follow.x * PARALLAX.yaw + orbit * ORBIT.yaw * (1 - close);
+    const pitch = lens.pitch + follow.y * PARALLAX.pitch + orbit * ORBIT.pitch * (1 - close);
+    const reach = distance * lens.zoom;
+    camera.position.set(
+      focus.x + Math.sin(yaw) * Math.cos(pitch) * reach,
+      focus.y + Math.sin(pitch) * reach,
+      focus.z + Math.cos(yaw) * Math.cos(pitch) * reach,
     );
+    camera.lookAt(focus);
+    const x = toward(view.x, view.closeX, close);
+    const y = toward(view.y, view.closeY, close);
+    camera.setViewOffset(width, height, (0.5 - x) * width, (0.5 - y) * height, width, height);
     camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  };
+
+  const steer = (frame: Frame, dt: number) => {
+    const target = lensOf(frame.shot);
+    const rate = 1 - Math.exp(-dt / SETTLE.lens);
+    lens.zoom = toward(lens.zoom, target.zoom, rate);
+    lens.yaw = toward(lens.yaw, target.yaw, rate);
+    lens.pitch = toward(lens.pitch, target.pitch, rate);
+    focus.lerp(aimAt(frame, target), 1 - Math.exp(-dt / SETTLE.focus));
+  };
+
+  const snap = (frame: Frame, shot: Shot | null) => {
+    const target = lensOf(shot);
+    Object.assign(lens, target);
+    focus.copy(aimAt(frame, target));
   };
 
   const placeTools = (frame: Frame) => {
-    for (const id of Object.keys(tools) as ToolId[]) tools[id].visible = id === frame.tool;
+    for (const tool of Object.keys(tools) as ToolId[]) tools[tool].visible = tool === frame.tool;
     if (!frame.tool) return;
     const group = tools[frame.tool];
     group.position.set(frame.at.z, 0, 0);
@@ -218,24 +261,11 @@ export const createLathe = (
     }
     placeTools(frame);
     if (frame.sweep === null || frame.sweep >= 1) {
-      laserState = null;
       laser.place(0, 0, 0);
-    } else {
-      const z = LENGTH + 1 - frame.sweep * (LENGTH + 2);
-      const radius = radiusAt(cut, z);
-      const strength = Math.sin(Math.PI * frame.sweep) ** 0.5;
-      laser.place(z, radius, strength);
-      laserState = { z, diameter: radius * 2, strength };
+      return;
     }
-  };
-
-  const stepIndex = (frame: Frame) =>
-    frame.step === null ? steps.length : steps.indexOf(frame.step);
-
-  const draw = (frame: Frame) => {
-    renderer.render(scene, camera);
-    drawing.draw({ frame, laser: laserState, clock, project });
-    report(stepIndex(frame), frame.stepProgress);
+    const z = LENGTH + 1 - frame.sweep * (LENGTH + 2);
+    laser.place(z, radiusAt(cut, z), Math.sin(Math.PI * frame.sweep) ** 0.5);
   };
 
   const emit = (frame: Frame) => {
@@ -254,28 +284,66 @@ export const createLathe = (
     return emitter;
   };
 
+  const load = (next: LathePartId) => {
+    id = next;
+    part = parts[next];
+    ops = opsOf(part);
+    look = looks[next];
+    surface.setLook(look);
+    chips.setLook(look);
+    chuck.setGrip(part.stock);
+    drill.setSize(part.bore.radius, part.bore.depth);
+    timeline = buildTimeline(ops, look.pace);
+    shownCut = "";
+    chips.clear();
+  };
+
   const still = () => {
     t = timeline.total + 1;
     const frame = timeline.frameAt(t);
-    chips.clear();
     heat.intensity = 0;
     apply(frame);
-    frameCamera();
-    draw(frame);
+    snap(frame, null);
+    placeCamera();
+    renderer.render(scene, camera);
+  };
+
+  const advance = () => {
+    if (switching) return;
+    switching = true;
+    fade?.cancel();
+    const out = canvas.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: FADE.out,
+      easing: "ease-in",
+      fill: "forwards",
+    });
+    out.finished
+      .then(() => {
+        if (disposed) return;
+        load(order[(order.indexOf(id) + 1) % order.length]);
+        t = 0;
+        const frame = timeline.frameAt(t);
+        apply(frame);
+        snap(frame, "rough");
+        onPart(id);
+        fade = canvas.animate([{ opacity: 0 }, { opacity: 1 }], {
+          duration: FADE.in,
+          easing: "ease-out",
+          fill: "forwards",
+        });
+        out.cancel();
+        switching = false;
+      })
+      .catch(() => {
+        switching = false;
+      });
   };
 
   const tick = (now: number) => {
     frameId = requestAnimationFrame(tick);
     const dt = Math.min(0.05, last ? (now - last) / 1000 : 0);
     last = now;
-    const settled =
-      t > timeline.total + 1 &&
-      chips.alive === 0 &&
-      intro >= INTRO.length &&
-      Math.abs(pointer.x - follow.x) + Math.abs(pointer.y - follow.y) < 0.002;
-    if (settled) return;
     t += dt;
-    intro += dt;
     clock += dt;
     const blend = 1 - Math.exp(-dt * PARALLAX.follow);
     follow = {
@@ -293,8 +361,10 @@ export const createLathe = (
       heat.position.copy(source.origin).addScaledVector(radial, 2.5).addScaledVector(tangent, 3);
     }
     heat.intensity = source ? HEAT * (0.85 + 0.15 * Math.sin(clock * 47)) : heat.intensity * 0.85;
-    frameCamera();
-    draw(frame);
+    steer(frame, dt);
+    placeCamera();
+    renderer.render(scene, camera);
+    if (t > timeline.total + HOLD && order.length > 1) advance();
   };
 
   const resize = () => {
@@ -302,18 +372,19 @@ export const createLathe = (
     width = Math.round(box.width);
     height = Math.round(box.height);
     if (width === 0 || height === 0) return;
-    const ratio = Math.min(window.devicePixelRatio, 2);
-    renderer.setPixelRatio(ratio);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height, false);
-    drawing.resize(width, height, ratio);
     fit();
-    if (reduced) still();
-    else last = 0;
-    if (!reduced && !active) {
+    if (reduced) {
+      still();
+      return;
+    }
+    last = 0;
+    if (!active) {
       const frame = timeline.frameAt(t);
       apply(frame);
-      frameCamera();
-      draw(frame);
+      placeCamera();
+      renderer.render(scene, camera);
     }
   };
 
@@ -329,29 +400,6 @@ export const createLathe = (
   };
   if (fine && !reduced) window.addEventListener("pointermove", onPointer, { passive: true });
 
-  const restart = () => {
-    shownCut = "";
-    if (reduced) {
-      still();
-      return;
-    }
-    t = 0;
-    chips.clear();
-  };
-
-  const setPart = (id: LathePartId) => {
-    part = parts[id];
-    ops = opsOf(part);
-    look = looks[id];
-    surface.setLook(look);
-    chips.setLook(look);
-    chuck.setGrip(part.stock);
-    drill.setSize(part.bore.radius, part.bore.depth);
-    drawing.setPart(part);
-    timeline = buildTimeline(ops, look.pace);
-    restart();
-  };
-
   const setActive = (next: boolean) => {
     if (reduced || next === active) return;
     active = next;
@@ -364,9 +412,11 @@ export const createLathe = (
   };
 
   const dispose = () => {
+    disposed = true;
     cancelAnimationFrame(frameId);
     observer.disconnect();
     window.removeEventListener("pointermove", onPointer);
+    fade?.cancel();
     revolved.geometry.dispose();
     surface.material.dispose();
     chuck.dispose();
@@ -380,10 +430,11 @@ export const createLathe = (
     renderer.dispose();
   };
 
-  setPart(options.part);
+  load(id);
+  focus.copy(aimAt(timeline.frameAt(0), LENS.rough));
   resize();
 
-  return { setPart, replay: restart, setActive, dispose };
+  return { setActive, dispose };
 };
 
 export type Lathe = NonNullable<ReturnType<typeof createLathe>>;
