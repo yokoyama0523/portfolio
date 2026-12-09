@@ -27,6 +27,7 @@
   --color-on-dark-2: rgb(255 255 255 / 0.75);
   --color-on-dark-3: rgb(255 255 255 / 0.7);
   --color-on-dark-4: rgb(255 255 255 / 0.6);
+  --color-track: rgb(255 255 255 / 0.18);
   --color-placeholder: #757575;
   --color-black: #000;
 
@@ -125,6 +126,8 @@
   --container-people: 200px;
   --container-admin: 1200px;
   --container-login: 400px;
+  --container-rail: 22rem;
+  --container-rail-sm: 19rem;
 
   --background-image-stage: radial-gradient(
     ellipse 62% 58% at 64% 42%,
@@ -144,6 +147,9 @@
     rgb(17 17 17 / 0.6) 26%,
     rgb(17 17 17 / 0) 52%
   );
+  --background-image-hero-veil-narrow:
+    linear-gradient(180deg, rgb(17 17 17 / 0.9) 0%, rgb(17 17 17 / 0.72) 24%, rgb(17 17 17 / 0) 36%),
+    linear-gradient(0deg, rgb(17 17 17 / 0.92) 0%, rgb(17 17 17 / 0.6) 26%, rgb(17 17 17 / 0) 52%);
 
   --default-transition-timing-function: ease;
   --ease-precise: cubic-bezier(0.16, 1, 0.3, 1);
