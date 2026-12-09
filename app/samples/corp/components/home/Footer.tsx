@@ -1,6 +1,8 @@
 import { company } from "../../content/company";
 import { home } from "../../content/home";
+import { cn } from "../../lib/utils";
 import { Logo } from "../Logo";
+import { Reveal } from "../Reveal";
 
 export function Footer() {
   return (
@@ -18,12 +20,18 @@ export function Footer() {
         </nav>
       </div>
       <div className="mt-5">{home.footer.copy}</div>
-      <p
-        aria-hidden="true"
-        className="mt-12 pb-2 text-center font-min text-wordmark leading-wordmark font-bold tracking-4 whitespace-nowrap text-ink select-none max-md:mt-8"
-      >
-        {company.name}
-      </p>
+      <Reveal className="mt-12 max-md:mt-8">
+        <p
+          aria-hidden="true"
+          className="flex justify-center pb-2 font-min text-wordmark leading-wordmark font-bold tracking-4 whitespace-nowrap text-ink select-none"
+        >
+          {[...company.name].map((char, i) => (
+            <span key={char} className="overflow-hidden">
+              <span className={cn("mask-rise duration-1400", `stagger-${i}`)}>{char}</span>
+            </span>
+          ))}
+        </p>
+      </Reveal>
     </footer>
   );
 }
