@@ -1,6 +1,6 @@
 import type { UIMatch } from "react-router";
 
-export type ChromeHandle = { text?: "home" | "form"; admin?: true };
+export type ChromeHandle = { text?: "site" | "form"; admin?: true };
 
 const handleOf = (matches: UIMatch[]) => matches.at(-1)?.handle as ChromeHandle | undefined;
 

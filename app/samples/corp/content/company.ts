@@ -1,9 +1,57 @@
+import { image } from "../assets";
+
 export const company = {
   name: "ミナト精機",
   legalName: "株式会社ミナト精機",
-  latin: "MINATO SEIKI CO., LTD.",
+  latin: "MINATO SEIKI",
   mark: "M",
   tel: "045-123-4567",
   hours: "平日 8:30〜17:30",
+  postal: "〒236-0004",
   address: "神奈川県横浜市金沢区福浦 2-7-1",
+  station: "シーサイドライン 福浦駅から徒歩6分",
+  copyright: "© 2026 MINATO SEIKI",
+};
+
+export const companyPage = {
+  meta: { title: "会社概要｜株式会社ミナト精機", slug: "company/" },
+  title: "会社概要",
+  lead: "1968年の創業から、横浜で精密部品をつくってきました。会社の基本情報と、工場にある設備をまとめています。",
+  profileTitle: "基本情報",
+  profile: [
+    { term: "社名", detail: "株式会社ミナト精機" },
+    { term: "所在地", detail: `${company.postal}　${company.address}` },
+    { term: "創業", detail: "1968年4月" },
+    { term: "資本金", detail: "4,800万円" },
+    { term: "代表者", detail: "代表取締役　港 健一" },
+    { term: "従業員", detail: "86名（2026年4月時点）" },
+    { term: "事業内容", detail: "精密部品の切削・研削・放電加工、測定、ユニット組立" },
+    { term: "取引業界", detail: "医療機器、半導体製造装置、光学機器、産業機械" },
+    { term: "認証", detail: "ISO 9001、ISO 13485" },
+    { term: "敷地", detail: "4,200㎡（第一棟・第二棟・恒温測定室）" },
+  ],
+  equipmentTitle: "主な設備",
+  equipmentNote: "2026年4月時点。台数は稼働中のものです。",
+  equipmentHead: { kind: "区分", name: "設備", count: "台数" },
+  equipment: [
+    { kind: "切削", name: "5軸マシニングセンタ", count: 12 },
+    { kind: "切削", name: "横形マシニングセンタ", count: 6 },
+    { kind: "旋削", name: "複合加工機", count: 8 },
+    { kind: "旋削", name: "CNC自動旋盤", count: 10 },
+    { kind: "研削", name: "円筒研削盤", count: 4 },
+    { kind: "研削", name: "平面研削盤", count: 5 },
+    { kind: "放電", name: "ワイヤ放電加工機", count: 3 },
+    { kind: "測定", name: "三次元測定機", count: 3 },
+    { kind: "測定", name: "画像測定機", count: 2 },
+    { kind: "自動化", name: "ワーク交換ロボット", count: 4 },
+  ],
+  accessTitle: "所在地",
+  access: [
+    { term: "住所", detail: `${company.postal}　${company.address}` },
+    { term: "最寄り駅", detail: company.station },
+    { term: "車", detail: "首都高速湾岸線 幸浦出口から約5分。来客用の駐車場が4台分あります。" },
+    { term: "電話", detail: `${company.tel}（${company.hours}）` },
+  ],
+  accessImage: image("exterior.jpg"),
+  accessAlt: "ミナト精機 本社工場の外観",
 };
