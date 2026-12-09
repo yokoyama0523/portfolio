@@ -1,8 +1,9 @@
-import type { LatheStepId } from "../content/lathe";
 import { LENGTH, type Point } from "./parts";
 import type { Op, OpKind } from "./plan";
 
 export type ToolId = "turn" | "groove" | "drill" | "finish";
+
+export type Shot = OpKind | "measure";
 
 type Segment = {
   tool: ToolId;
@@ -13,18 +14,16 @@ type Segment = {
   op: number | null;
 };
 
-type Span = { id: LatheStepId; start: number; end: number };
+type Span = { id: Shot; start: number; end: number };
 
 export type Frame = {
   tool: ToolId | null;
   at: Point;
   contact: OpKind | null;
   progress: Array<number | null>;
-  step: LatheStepId | null;
-  stepProgress: number;
+  shot: Shot | null;
   spindle: number;
   sweep: number | null;
-  dims: number;
 };
 
 export type Timeline = {
@@ -50,12 +49,12 @@ const TOOL: Record<OpKind, ToolId> = {
 
 const FEED = { rough: 64, groove: 10, drill: 30, finish: 34 };
 const RAPID = { approach: 0.42, back: 0.26, move: 0.24, retract: 0.14, park: 0.36 };
-const DRAWING = 2.3;
+const LEAD = 0.4;
 const LIFT = 2.5;
 const CLEAR = 1.2;
 const PECK = { least: 10, ratio: 3, back: 0.6, mouth: 1.5 };
-const SPIN = { from: 1.6, up: 0.7, down: 0.9 };
-const MEASURE = { start: 0.35, sweep: 1.8, dims: 0.8 };
+const SPIN = { from: 0, up: 0.7, down: 0.9, rest: 0.035 };
+const MEASURE = { start: 0.35, sweep: 1.8 };
 
 const ease = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2);
 const clamp = (x: number) => Math.min(1, Math.max(0, x));
@@ -89,8 +88,8 @@ const touching = (op: Op, at: Point) => {
 
 export const buildTimeline = (ops: readonly Op[], pace: number): Timeline => {
   const segments: Segment[] = [];
-  const spans: Span[] = [{ id: "drawing", start: 0, end: DRAWING }];
-  let time = DRAWING;
+  const spans: Span[] = [];
+  let time = LEAD;
   let tool: ToolId = "turn";
   let at: Point = PARK.turn;
 
@@ -104,8 +103,9 @@ export const buildTimeline = (ops: readonly Op[], pace: number): Timeline => {
     const lengths = cumulative(path);
     add(path, lengths[lengths.length - 1] / (speed * pace), op);
   };
-  const begin = (id: LatheStepId) => {
-    spans[spans.length - 1].end = time;
+  const begin = (id: Shot) => {
+    const previous = spans.at(-1);
+    if (previous) previous.end = time;
     spans.push({ id, start: time, end: time });
   };
   const use = (next: ToolId) => {
@@ -116,7 +116,7 @@ export const buildTimeline = (ops: readonly Op[], pace: number): Timeline => {
   };
 
   ops.forEach((op, index) => {
-    const fresh = spans[spans.length - 1].id !== op.kind;
+    const fresh = spans.at(-1)?.id !== op.kind;
     if (fresh) {
       begin(op.kind);
       use(TOOL[op.kind]);
@@ -170,8 +170,7 @@ export const buildTimeline = (ops: readonly Op[], pace: number): Timeline => {
   rapid(PARK[tool], RAPID.park);
   const cutEnd = time;
   const sweepStart = cutEnd + MEASURE.start;
-  const dimsStart = sweepStart + MEASURE.sweep;
-  const total = dimsStart + MEASURE.dims;
+  const total = sweepStart + MEASURE.sweep;
   spans[spans.length - 1].end = total;
 
   const frameAt = (t: number): Frame => {
@@ -198,17 +197,17 @@ export const buildTimeline = (ops: readonly Op[], pace: number): Timeline => {
     }
     const span = spans.find((item) => t >= item.start && t < item.end) ?? null;
     const spindle =
-      t < cutEnd ? clamp((t - SPIN.from) / SPIN.up) : 1 - clamp((t - cutEnd) / SPIN.down);
+      t < cutEnd
+        ? clamp((t - SPIN.from) / SPIN.up)
+        : Math.max(SPIN.rest, 1 - clamp((t - cutEnd) / SPIN.down));
     return {
       tool: current ? current.tool : null,
       at,
       contact,
       progress,
-      step: span ? span.id : null,
-      stepProgress: span ? clamp((t - span.start) / (span.end - span.start)) : 1,
+      shot: span ? span.id : null,
       spindle,
       sweep: t >= sweepStart ? clamp((t - sweepStart) / MEASURE.sweep) : null,
-      dims: clamp((t - dimsStart) / MEASURE.dims),
     };
   };
 
