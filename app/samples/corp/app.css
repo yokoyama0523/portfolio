@@ -69,6 +69,12 @@
   --text-h1: clamp(24px, 3vw, 32px);
   --text-h2: clamp(26px, 3.4vw, 44px);
   --text-value: clamp(30px, 3.4vw, 44px);
+  --text-statement: clamp(20px, 2.8vw, 40px);
+  --text-biz: clamp(26px, 3.3vw, 46px);
+  --text-step: clamp(36px, 4vw, 58px);
+  --text-flow: clamp(28px, 3.4vw, 48px);
+  --text-marquee: clamp(64px, 11vw, 168px);
+  --text-wordmark: 17vw;
 
   --text-shadow-*: initial;
   --text-shadow-header: 0 1px 10px var(--color-shade);
@@ -82,6 +88,8 @@
   --leading-normal: 1.5;
   --leading-body: 1.9;
   --leading-loose: 2;
+  --leading-statement: 1.95;
+  --leading-wordmark: 1.05;
 
   --tracking-*: initial;
   --tracking-tight: -0.01em;
@@ -108,7 +116,6 @@
   --spacing-sec: clamp(64px, 9vw, 120px);
   --spacing-head: clamp(36px, 5vw, 64px);
   --spacing-hero: clamp(48px, 7vw, 96px);
-  --spacing-hero-md: 88vh;
   --spacing-cols: clamp(20px, 4vw, 56px);
   --spacing-works: clamp(16px, 3vw, 40px);
   --spacing-wide: clamp(24px, 5vw, 80px);
@@ -117,6 +124,14 @@
   --spacing-btns: 260px;
   --spacing-list: 1.3em;
   --spacing-p: 1em;
+  --spacing-flow: 380vh;
+  --spacing-panel: min(72vh, 80vw);
+  --spacing-intro: min(30rem, 80vw);
+  --spacing-panel-gap: clamp(28px, 4vw, 64px);
+  --spacing-sticky: 15vh;
+  --spacing-spec: 58vh;
+  --spacing-preview: clamp(240px, 22vw, 340px);
+  --spacing-lift: clamp(48px, 9vw, 140px);
   --container-text: 30em;
   --container-lede: 38em;
   --container-contact: 34em;
@@ -126,8 +141,7 @@
   --container-people: 200px;
   --container-admin: 1200px;
   --container-login: 400px;
-  --container-rail: 22rem;
-  --container-rail-sm: 19rem;
+  --container-gauge: 12rem;
 
   --background-image-stage: radial-gradient(
     ellipse 62% 58% at 64% 42%,
@@ -156,6 +170,7 @@
   --ease-shutter: cubic-bezier(0.76, 0, 0.24, 1);
   --transition-property-header: color, background, translate;
   --transition-property-bg: background;
+  --transition-property-clip: clip-path;
 
   --object-position-hero: 72% 50%;
   --grid-template-columns-one: 1fr;
@@ -166,6 +181,8 @@
   --grid-template-columns-info: 5em 1fr;
   --grid-template-columns-news: 6.5em 1fr;
   --grid-template-columns-line: 1fr auto;
+  --grid-template-columns-biz: minmax(0, 1fr) minmax(0, 1.25fr) 14em;
+  --grid-template-columns-tech: minmax(0, 1.75fr) minmax(0, 1fr);
   --grid-template-columns-slots: repeat(auto-fill, minmax(150px, 1fr));
   --grid-template-columns-sum: 8em 1fr;
   --grid-template-columns-detail: minmax(0, 1fr) 340px;
@@ -192,6 +209,12 @@
     var(--tw-animation-delay, 0s) backwards;
   --animate-drop: drop var(--tw-animation-duration, 1s) cubic-bezier(0.16, 1, 0.3, 1)
     var(--tw-animation-delay, 0s) backwards;
+  --animate-open: open var(--tw-animation-duration, 0.95s) cubic-bezier(0.76, 0, 0.24, 1)
+    var(--tw-animation-delay, 0s) backwards;
+  --animate-glimpse: glimpse var(--tw-animation-duration, 1.25s) ease var(--tw-animation-delay, 0s)
+    backwards;
+  --animate-marquee: marquee var(--tw-animation-duration, 48s) linear infinite;
+  --animate-cue: cue var(--tw-animation-duration, 2.4s) cubic-bezier(0.76, 0, 0.24, 1) infinite;
 
   @keyframes rise {
     from {
@@ -241,6 +264,50 @@
     from {
       opacity: 0;
       translate: 0 -100%;
+    }
+  }
+
+  @keyframes open {
+    from {
+      translate: 0 0;
+    }
+  }
+
+  @keyframes glimpse {
+    0% {
+      opacity: 0;
+    }
+    18%,
+    72% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes marquee {
+    to {
+      translate: -50% 0;
+    }
+  }
+
+  @keyframes cue {
+    0% {
+      scale: 1 0;
+      transform-origin: top;
+    }
+    45% {
+      scale: 1 1;
+      transform-origin: top;
+    }
+    55% {
+      scale: 1 1;
+      transform-origin: bottom;
+    }
+    100% {
+      scale: 1 0;
+      transform-origin: bottom;
     }
   }
 }
@@ -419,13 +486,39 @@
   }
 }
 
+@utility clip-shut {
+  clip-path: inset(100% 0 0 0);
+}
+
+@utility clip-open {
+  clip-path: inset(0 0 0 0);
+}
+
+@utility dash-unit {
+  stroke-dasharray: 1;
+}
+
+@utility text-outline {
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.42);
+}
+
 @utility clip-box {
   clip-path: inset(0 0 0 0);
 }
 
 @layer base {
-  html:has([data-smooth-scroll]) {
-    @apply motion-safe:scroll-smooth;
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  html.lenis.lenis-smooth {
+    scroll-behavior: auto;
+  }
+
+  html.lenis.lenis-stopped {
+    overflow: clip;
   }
 
   :focus-visible {

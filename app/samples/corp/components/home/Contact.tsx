@@ -38,9 +38,28 @@ function ContactLink({
   );
 }
 
+function Marquee() {
+  return (
+    <div aria-hidden="true" className="-mx-gut mb-sec overflow-hidden select-none max-md:mb-16">
+      <div className="flex w-max motion-safe:animate-marquee">
+        {[0, 1].map((copy) => (
+          <span
+            key={copy}
+            className="flex-none pr-16 font-min text-marquee leading-none font-bold tracking-6 text-outline"
+          >
+            {contact.marquee}
+            <span className="pl-16">{contact.marquee}</span>
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Contact() {
   return (
     <Section id={contact.id} tone="ink">
+      <Marquee />
       <SectionBody>
         <Reveal className="grid grid-cols-line items-center gap-wide max-md:grid-cols-one">
           <div>

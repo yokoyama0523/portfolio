@@ -17,12 +17,12 @@ function Dimension() {
       aria-hidden="true"
       className="absolute top-full left-0 flex h-3 w-full -translate-y-1/2 items-center justify-between"
     >
-      <span className="absolute inset-y-0 left-0 w-px bg-sky motion-safe:animate-draw-y lag-2500" />
-      <span className="absolute inset-y-0 right-0 w-px bg-sky motion-safe:animate-draw-y lag-2500" />
-      <span className="absolute inset-x-0 top-1/2 h-px bg-sky motion-safe:animate-draw-x lag-2650" />
-      <span className="ml-0.5 size-1.5 rotate-45 border-b border-l border-sky motion-safe:animate-fade lag-3100" />
-      <span className="mr-0.5 size-1.5 rotate-45 border-t border-r border-sky motion-safe:animate-fade lag-3100" />
-      <span className="absolute left-full ml-3 font-got text-12 leading-none font-normal tracking-4 whitespace-nowrap text-sky motion-safe:animate-slide-x lag-3200">
+      <span className="absolute inset-y-0 left-0 w-px bg-sky motion-safe:animate-draw-y lag-3300" />
+      <span className="absolute inset-y-0 right-0 w-px bg-sky motion-safe:animate-draw-y lag-3300" />
+      <span className="absolute inset-x-0 top-1/2 h-px bg-sky motion-safe:animate-draw-x lag-3450" />
+      <span className="ml-0.5 size-1.5 rotate-45 border-b border-l border-sky motion-safe:animate-fade lag-3900" />
+      <span className="mr-0.5 size-1.5 rotate-45 border-t border-r border-sky motion-safe:animate-fade lag-3900" />
+      <span className="absolute left-full ml-3 font-got text-12 leading-none font-normal tracking-4 whitespace-nowrap text-sky motion-safe:animate-slide-x lag-4000">
         {hero.tolerance}
       </span>
     </span>
@@ -38,16 +38,22 @@ export function Hero({ ref, stage }: Props) {
   return (
     <section
       ref={ref}
-      className="relative flex min-h-screen items-end overflow-hidden bg-ink bg-stage text-white max-md:min-h-hero-md max-md:bg-stage-narrow"
+      className="relative flex min-h-svh items-end overflow-hidden bg-ink bg-stage text-white max-md:bg-stage-narrow"
       aria-label={hero.label}
     >
       <div ref={frame} className="absolute inset-0">
         {stage}
       </div>
+      <span
+        aria-hidden="true"
+        className="absolute bottom-0 left-1/2 h-16 w-px overflow-hidden bg-track motion-safe:animate-fade lag-2600 max-md:hidden"
+      >
+        <span className="block size-full bg-white motion-safe:animate-cue" />
+      </span>
       <div ref={copy} className="relative px-gut pb-hero">
         <h1 className="font-min text-hero leading-hero font-bold tracking-6">
           <span className="-mb-3 block overflow-hidden pb-3">
-            <span className="block motion-safe:animate-rise lag-700">
+            <span className="block motion-safe:animate-rise lag-1500">
               <span className="relative inline-block">
                 <Readout value={hero.figure} play="load" />
                 <Dimension />
@@ -56,13 +62,13 @@ export function Hero({ ref, stage }: Props) {
             </span>
           </span>
           <span className="block overflow-hidden">
-            <span className="block motion-safe:animate-rise lag-850">{hero.second}</span>
+            <span className="block motion-safe:animate-rise lag-1650">{hero.second}</span>
           </span>
         </h1>
-        <p className="mt-5.5 max-w-text text-13.5 text-on-dark motion-safe:animate-fade-up lag-1300">
+        <p className="mt-5.5 max-w-text text-13.5 text-on-dark motion-safe:animate-fade-up lag-2100">
           {hero.lead}
         </p>
-        <div className="mt-4.5 flex flex-wrap gap-7 text-11.5 text-on-dark-3 motion-safe:animate-fade-up lag-1450">
+        <div className="mt-4.5 flex flex-wrap gap-7 text-11.5 text-on-dark-3 motion-safe:animate-fade-up lag-2250">
           {hero.meta.map((item) => (
             <span key={item}>{item}</span>
           ))}

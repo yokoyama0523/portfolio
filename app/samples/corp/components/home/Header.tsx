@@ -10,7 +10,7 @@ export function Header({ solid, tucked }: Props) {
   return (
     <header
       className={cn(
-        "fixed inset-x-0 top-0 z-30 flex items-center justify-between px-gut py-4.5 transition-header duration-500 ease-precise motion-safe:animate-drop lag-1400",
+        "fixed inset-x-0 top-0 z-30 flex items-center justify-between px-gut py-4.5 transition-header duration-500 ease-precise motion-safe:animate-drop lag-2000",
         tucked && "-translate-y-full focus-within:translate-y-0",
         solid
           ? "bg-veil text-ink text-shadow-none backdrop-blur-sm"

@@ -1,13 +1,20 @@
 import { type RefObject, useEffect } from "react";
 
-type Start = "enter" | "top";
+export type ScrubStart = "enter" | "top" | "pin" | "read";
 
-type Options = { track: RefObject<HTMLElement | null>; start: Start };
+type Options = { track: RefObject<HTMLElement | null>; start: ScrubStart };
 
 const LENGTH = 1000;
 
-const progressOf = (box: DOMRect, view: number, start: Start) => {
-  const value = start === "top" ? -box.top / box.height : (view - box.top) / (view + box.height);
+export const scrubProgress = (box: DOMRect, view: number, start: ScrubStart) => {
+  const value =
+    start === "top"
+      ? -box.top / box.height
+      : start === "pin"
+        ? -box.top / Math.max(1, box.height - view)
+        : start === "read"
+          ? (view * 0.88 - box.top) / (view * 0.42)
+          : (view - box.top) / (view + box.height);
   return Math.min(1, Math.max(0, value));
 };
 
@@ -26,7 +33,7 @@ export function useScrub(
     let frame = 0;
     const update = () => {
       frame = 0;
-      const progress = progressOf(range.getBoundingClientRect(), window.innerHeight, start);
+      const progress = scrubProgress(range.getBoundingClientRect(), window.innerHeight, start);
       animation.currentTime = progress * LENGTH;
     };
     const schedule = () => {
