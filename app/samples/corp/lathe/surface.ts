@@ -12,11 +12,12 @@ const fragmentHead = [
   "varying float vCut;",
   "varying float vAxis;",
 ].join("\n");
-const colorBody = "diffuseColor.rgb *= vCut < 0.25 ? stockShade : 1.0;";
+const colorBody =
+  "diffuseColor.rgb *= vCut < 0.25 ? stockShade : 1.0 - clamp((1.0 - vCut) * 0.36, 0.0, 0.18);";
 const roughnessBody = [
   "float markWidth = fwidth(vAxis) / feedMark;",
   "float mark = (0.5 + 0.5 * sin(vAxis * 6.2831853 / feedMark)) * clamp(1.0 - markWidth * 2.5, 0.0, 1.0);",
-  "roughnessFactor = vCut < 0.25 ? stockRoughness : clamp(roughnessFactor + (1.0 - vCut) * (0.1 + 0.07 * mark), 0.04, 1.0);",
+  "roughnessFactor = vCut < 0.25 ? stockRoughness : clamp(roughnessFactor + (1.0 - vCut) * (0.55 + 0.25 * mark), 0.04, 1.0);",
 ].join("\n");
 
 export const createSurface = () => {
@@ -49,7 +50,7 @@ export const createSurface = () => {
     material.anisotropy = look.anisotropy;
     material.clearcoat = look.metalness > 0.5 ? 0 : 0.3;
     material.clearcoatRoughness = 0.4;
-    uniforms.stockRoughness.value = Math.min(1, look.roughness + 0.45);
+    uniforms.stockRoughness.value = Math.min(1, look.roughness + 0.5);
     uniforms.stockShade.value = look.stock;
     material.needsUpdate = true;
   };

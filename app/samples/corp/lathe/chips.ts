@@ -1,11 +1,12 @@
 import {
-  CatmullRomCurve3,
+  BufferGeometry,
   Color,
+  DoubleSide,
   DynamicDrawUsage,
+  Float32BufferAttribute,
   InstancedMesh,
   MeshStandardMaterial,
   Object3D,
-  TubeGeometry,
   Vector3,
 } from "three";
 import type { Look } from "./looks";
@@ -14,24 +15,35 @@ const LIMIT = 160;
 const GRAVITY = 380;
 const DRAG = 0.9;
 
-const helix = (turns: number, radius: number, pitch: number, flare: number) => {
-  const steps = Math.ceil(turns * 14);
-  const points = Array.from({ length: steps + 1 }, (_, i) => {
+const ribbon = (turns: number, radius: number, pitch: number, flare: number, width: number) => {
+  const steps = Math.ceil(turns * 22);
+  const positions: number[] = [];
+  const indices: number[] = [];
+  for (let i = 0; i <= steps; i += 1) {
     const k = i / steps;
     const angle = k * turns * Math.PI * 2;
     const spread = radius * (1 + flare * k);
-    return new Vector3(Math.cos(angle) * spread, k * pitch * turns, Math.sin(angle) * spread);
-  });
-  const curve = new CatmullRomCurve3(points);
-  const geometry = new TubeGeometry(curve, Math.ceil(turns * 18), 0.16, 4, false);
+    const x = Math.cos(angle) * spread;
+    const y = k * pitch * turns;
+    const z = Math.sin(angle) * spread;
+    positions.push(x, y - width / 2, z, x, y + width / 2, z);
+    if (i < steps) {
+      const a = i * 2;
+      indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
   geometry.center();
   return geometry;
 };
 
 const shapes = {
-  curl: () => helix(1.8, 0.8, 1.3, 0.25),
-  ribbon: () => helix(2.6, 1.2, 1.1, 0.15),
-  needle: () => helix(0.35, 1.6, 0.4, 0),
+  curl: () => ribbon(1.6, 1.5, 1.7, 0.2, 0.7),
+  ribbon: () => ribbon(2.4, 1.9, 1.5, 0.1, 1),
+  needle: () => ribbon(0.45, 1.8, 0.7, 0, 0.8),
 };
 
 type Chip = {
@@ -53,7 +65,7 @@ export const createChips = () => {
     ribbon: shapes.ribbon(),
     needle: shapes.needle(),
   };
-  const material = new MeshStandardMaterial({ metalness: 0.9, roughness: 0.3 });
+  const material = new MeshStandardMaterial({ metalness: 0.9, roughness: 0.3, side: DoubleSide });
   const mesh = new InstancedMesh(geometries.curl, material, LIMIT);
   mesh.instanceMatrix.setUsage(DynamicDrawUsage);
   mesh.frustumCulled = false;
@@ -83,8 +95,8 @@ export const createChips = () => {
         .multiplyScalar(6 + Math.random() * 14),
       turn: new Vector3(Math.random() * 6, Math.random() * 6, Math.random() * 6),
       age: 0,
-      life: 1.1 + Math.random() * 0.8,
-      size: 0.55 + Math.random() * 0.75,
+      life: 0.6 + Math.random() * 0.45,
+      size: 0.6 + Math.random() * 0.45,
       tint: metal ? 0.6 + Math.random() * 0.55 : 0.85 + Math.random() * 0.2,
     });
   };

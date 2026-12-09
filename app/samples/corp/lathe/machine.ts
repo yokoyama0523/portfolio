@@ -4,23 +4,18 @@ import {
   Color,
   CylinderGeometry,
   DoubleSide,
-  ExtrudeGeometry,
   Group,
   LatheGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
-  Path,
   PlaneGeometry,
   ShaderMaterial,
-  Shape,
   TorusGeometry,
   Vector2,
 } from "three";
-import { PART } from "./part";
 
-const JAW = { inner: PART.stock, outer: PART.stock + 12, from: -9, to: -1, width: 9 };
-const INSERT = { side: 9.7, nose: (80 * Math.PI) / 180, thickness: 2.4 };
+const JAW = { depth: 12, from: -9, to: -1, width: 9 };
 const SKY = new Color("#8fb2ff");
 
 const profile = (points: ReadonlyArray<readonly [number, number]>) =>
@@ -59,15 +54,19 @@ export const createChuck = () => {
   );
   group.add(shell);
   const jaws = new Group();
-  const base = new BoxGeometry(JAW.to - JAW.from - 2, JAW.outer - JAW.inner, JAW.width);
+  const base = new BoxGeometry(JAW.to - JAW.from - 2, JAW.depth, JAW.width);
   const tip = new BoxGeometry(JAW.to - JAW.from, 4.5, JAW.width);
+  const slides: Group[] = [];
   for (let k = 0; k < 3; k += 1) {
     const jaw = new Group();
+    const slide = new Group();
     const block = new Mesh(base, steel);
-    block.position.set((JAW.from + JAW.to - 2) / 2, (JAW.inner + JAW.outer) / 2 + 0.6, 0);
+    block.position.set((JAW.from + JAW.to - 2) / 2, JAW.depth / 2 + 0.6, 0);
     const grip = new Mesh(tip, steel);
-    grip.position.set((JAW.from + JAW.to) / 2, JAW.inner + 2.25, 0);
-    jaw.add(block, grip);
+    grip.position.set((JAW.from + JAW.to) / 2, 2.25, 0);
+    slide.add(block, grip);
+    slides.push(slide);
+    jaw.add(slide);
     jaw.rotation.x = (k * Math.PI * 2) / 3;
     jaws.add(jaw);
   }
@@ -90,55 +89,13 @@ export const createChuck = () => {
     steel.dispose();
   };
 
-  return { group, dispose };
-};
-
-export const createTool = () => {
-  const carbide = new MeshStandardMaterial({ color: "#6d7178", metalness: 1, roughness: 0.22 });
-  const holderMaterial = new MeshStandardMaterial({
-    color: "#7c838d",
-    metalness: 1,
-    roughness: 0.34,
-  });
-  const shape = new Shape();
-  const side = INSERT.side;
-  const along = new Vector2(Math.cos(Math.PI / 18), Math.sin(Math.PI / 18)).multiplyScalar(side);
-  const up = new Vector2(
-    Math.cos(Math.PI / 18 + INSERT.nose),
-    Math.sin(Math.PI / 18 + INSERT.nose),
-  ).multiplyScalar(side);
-  shape.moveTo(0, 0);
-  shape.lineTo(along.x, along.y);
-  shape.lineTo(along.x + up.x, along.y + up.y);
-  shape.lineTo(up.x, up.y);
-  shape.closePath();
-  const center = along.clone().add(up).multiplyScalar(0.5);
-  const hole = new Path();
-  hole.absarc(center.x, center.y, 1.9, 0, Math.PI * 2, true);
-  shape.holes.push(hole);
-  const insertGeometry = new ExtrudeGeometry(shape, {
-    depth: INSERT.thickness,
-    bevelEnabled: true,
-    bevelThickness: 0.18,
-    bevelSize: 0.18,
-    bevelSegments: 1,
-  });
-  insertGeometry.translate(0, 0, -INSERT.thickness / 2);
-  const insert = new Mesh(insertGeometry, carbide);
-  const holderGeometry = new BoxGeometry(14, 60, 12);
-  const holder = new Mesh(holderGeometry, holderMaterial);
-  holder.position.set(6.5, 33, -INSERT.thickness / 2 - 5.6);
-  const group = new Group();
-  group.add(insert, holder);
-
-  const dispose = () => {
-    insertGeometry.dispose();
-    holderGeometry.dispose();
-    carbide.dispose();
-    holderMaterial.dispose();
+  const setGrip = (radius: number) => {
+    slides.forEach((slide) => {
+      slide.position.y = radius;
+    });
   };
 
-  return { group, dispose };
+  return { group, setGrip, dispose };
 };
 
 export const createLaser = () => {
