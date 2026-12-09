@@ -1,6 +1,7 @@
 import { home } from "../../content/home";
 import { cn } from "../../lib/utils";
 import { Img } from "../Img";
+import { Parallax } from "../Parallax";
 import { Reveal } from "../Reveal";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
 import { Section } from "./Section";
@@ -10,6 +11,11 @@ import { SectionHead } from "./SectionHead";
 const { equip } = home;
 
 const photoDelays = ["", "md:delay-150", "md:delay-300"];
+const layouts = [
+  { span: "col-span-6 max-md:col-span-2", shape: "aspect-4/3" },
+  { span: "col-span-3 max-md:col-span-1", shape: "aspect-3/4" },
+  { span: "col-span-3 max-md:col-span-1", shape: "aspect-square" },
+];
 
 const columns = [
   { key: "name", wide: false },
@@ -62,15 +68,17 @@ export function Equip() {
             </TableBody>
           </Table>
         </Reveal>
-        <div className="mt-10 grid grid-cols-three gap-3 max-md:grid-cols-one">
+        <div className="mt-16 grid grid-cols-12 items-end gap-3 max-md:mt-10 max-md:grid-cols-2">
           {equip.photos.map((item, i) => (
-            <Reveal key={item.caption}>
+            <Reveal key={item.caption} className={layouts[i].span}>
               <figure>
-                <div className={cn("aspect-4/3 overflow-hidden wipe-in", photoDelays[i])}>
-                  <Img
-                    image={item.image}
-                    className={cn("size-full object-cover zoom-settle", photoDelays[i])}
-                  />
+                <div className={cn("overflow-hidden wipe-in", layouts[i].shape, photoDelays[i])}>
+                  <Parallax>
+                    <Img
+                      image={item.image}
+                      className={cn("size-full object-cover zoom-settle", photoDelays[i])}
+                    />
+                  </Parallax>
                 </div>
                 <figcaption className="mt-2 text-11.5 text-mute rise-in delay-500">
                   {item.caption}

@@ -1,61 +1,39 @@
-import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
-import { type LathePartId, lathe as text } from "../content/lathe";
+import { type RefObject, useEffect, useState } from "react";
+import { type LathePartId, lathe } from "../content/lathe";
 import type { Lathe } from "./scene";
 
-type Refs = {
-  canvas: RefObject<HTMLCanvasElement | null>;
-  overlay: RefObject<HTMLCanvasElement | null>;
-  frame: RefObject<HTMLElement | null>;
-};
+const OPENING = 1.5;
+const order = lathe.parts.map((part) => part.id);
 
-const METER = 1000;
-const fill: Keyframe[] = [{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }];
-const stepIds = text.steps.map((step) => step.id);
-
-export function useLathe({ canvas, overlay, frame }: Refs, part: LathePartId) {
-  const lathe = useRef<Lathe | null>(null);
-  const chosen = useRef(part);
-  const shown = useRef(0);
-  const meter = useRef<Animation | null>(null);
+export function useLathe(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  frame: RefObject<HTMLElement | null>,
+) {
   const [failed, setFailed] = useState(false);
-  const [step, setStep] = useState(0);
-
-  const report = useCallback((index: number, progress: number) => {
-    if (index !== shown.current) {
-      shown.current = index;
-      setStep(index);
-      return;
-    }
-    if (meter.current) meter.current.currentTime = progress * METER;
-  }, []);
-
-  const attachMeter = useCallback((node: HTMLElement | null) => {
-    meter.current?.cancel();
-    meter.current = node ? node.animate(fill, { duration: METER, fill: "both" }) : null;
-    meter.current?.pause();
-  }, []);
+  const [part, setPart] = useState<LathePartId>(order[0]);
 
   useEffect(() => {
     const base = canvas.current;
-    const top = overlay.current;
     const area = frame.current;
-    if (!base || !top || !area) return;
+    if (!base || !area) return;
+    const mounted = performance.now();
     let disposed = false;
+    let lathe: Lathe | null = null;
     let observer: IntersectionObserver | null = null;
     import("./scene")
       .then(({ createLathe }) => {
         if (disposed) return;
-        const created = createLathe(base, top, {
+        lathe = createLathe(base, {
           reduced: window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-          part: chosen.current,
-          steps: stepIds,
-          report,
+          delay: Math.max(0, OPENING - (performance.now() - mounted) / 1000),
+          order,
+          onPart: setPart,
         });
-        if (!created) {
+        if (!lathe) {
           setFailed(true);
           return;
         }
-        lathe.current = created;
+        const created = lathe;
         observer = new IntersectionObserver((entries) => {
           created.setActive(entries.some((entry) => entry.isIntersecting));
         });
@@ -65,18 +43,9 @@ export function useLathe({ canvas, overlay, frame }: Refs, part: LathePartId) {
     return () => {
       disposed = true;
       observer?.disconnect();
-      lathe.current?.dispose();
-      lathe.current = null;
+      lathe?.dispose();
     };
-  }, [canvas, overlay, frame, report]);
+  }, [canvas, frame]);
 
-  useEffect(() => {
-    if (chosen.current === part) return;
-    chosen.current = part;
-    lathe.current?.setPart(part);
-  }, [part]);
-
-  const replay = useCallback(() => lathe.current?.replay(), []);
-
-  return { failed, replay, step, meter: attachMeter };
+  return { failed, part };
 }

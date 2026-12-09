@@ -3,10 +3,10 @@ import { cn } from "../lib/utils";
 
 const timing = {
   load: [
-    "motion-safe:animate-roll lag-800 animation-duration-1100",
-    "motion-safe:animate-roll lag-850 animation-duration-1350",
-    "motion-safe:animate-roll lag-900 animation-duration-1650",
-    "motion-safe:animate-roll lag-950 animation-duration-2050",
+    "motion-safe:animate-roll lag-1600 animation-duration-1100",
+    "motion-safe:animate-roll lag-1650 animation-duration-1350",
+    "motion-safe:animate-roll lag-1700 animation-duration-1650",
+    "motion-safe:animate-roll lag-1750 animation-duration-2050",
   ],
   seen: [
     "roll-in delay-200 duration-1000",
