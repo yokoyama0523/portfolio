@@ -1,7 +1,6 @@
 import { type RefObject, useEffect } from "react";
-import { scrubProgress } from "./useScrub";
+import { followScroll, SCRUB_LENGTH } from "./useScrub";
 
-const LENGTH = 1000;
 const LINE = { gap: 140, length: 480 };
 const LABEL = { from: 640, length: 320 };
 
@@ -36,22 +35,11 @@ export function useMarkScrub(
       ),
     ];
     for (const animation of animations) animation.pause();
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const progress = scrubProgress(range.getBoundingClientRect(), window.innerHeight, "read");
-      for (const animation of animations) animation.currentTime = progress * LENGTH;
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    const stop = followScroll(range, "read", (progress) => {
+      for (const animation of animations) animation.currentTime = progress * SCRUB_LENGTH;
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      stop();
       for (const animation of animations) animation.cancel();
     };
   }, [drawing, track, mark]);

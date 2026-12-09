@@ -4,9 +4,9 @@ export type ScrubStart = "enter" | "top" | "pin" | "read";
 
 type Options = { track: RefObject<HTMLElement | null>; start: ScrubStart };
 
-const LENGTH = 1000;
+export const SCRUB_LENGTH = 1000;
 
-export const scrubProgress = (box: DOMRect, view: number, start: ScrubStart) => {
+const progressOf = (box: DOMRect, view: number, start: ScrubStart) => {
   const value =
     start === "top"
       ? -box.top / box.height
@@ -16,6 +16,29 @@ export const scrubProgress = (box: DOMRect, view: number, start: ScrubStart) => 
           ? (view * 0.88 - box.top) / (view * 0.42)
           : (view - box.top) / (view + box.height);
   return Math.min(1, Math.max(0, value));
+};
+
+export const followScroll = (
+  range: HTMLElement,
+  start: ScrubStart,
+  apply: (progress: number) => void,
+) => {
+  let frame = 0;
+  const update = () => {
+    frame = 0;
+    apply(progressOf(range.getBoundingClientRect(), window.innerHeight, start));
+  };
+  const schedule = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+  update();
+  window.addEventListener("scroll", schedule, { passive: true });
+  window.addEventListener("resize", schedule);
+  return () => {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("scroll", schedule);
+    window.removeEventListener("resize", schedule);
+  };
 };
 
 export function useScrub(
@@ -28,24 +51,13 @@ export function useScrub(
     const range = track.current;
     if (!element || !range) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const animation = element.animate(keyframes, { duration: LENGTH, fill: "both" });
+    const animation = element.animate(keyframes, { duration: SCRUB_LENGTH, fill: "both" });
     animation.pause();
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const progress = scrubProgress(range.getBoundingClientRect(), window.innerHeight, start);
-      animation.currentTime = progress * LENGTH;
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
+    const stop = followScroll(range, start, (progress) => {
+      animation.currentTime = progress * SCRUB_LENGTH;
+    });
     return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
+      stop();
       animation.cancel();
     };
   }, [target, keyframes, track, start]);
