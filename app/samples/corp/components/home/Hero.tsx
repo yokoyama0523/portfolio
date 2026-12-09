@@ -1,6 +1,7 @@
-import { type ReactNode, type Ref, useRef } from "react";
+import { type Ref, useRef } from "react";
 import { home } from "../../content/home";
 import { useScrub } from "../../hooks/useScrub";
+import { Img } from "../Img";
 import { Readout } from "../Readout";
 
 const { hero } = home;
@@ -10,6 +11,8 @@ const lift: Keyframe[] = [
   { transform: "translateY(-18%)", opacity: 0, offset: 0.75 },
   { transform: "translateY(-24%)", opacity: 0 },
 ];
+
+const drift: Keyframe[] = [{ transform: "translateY(0)" }, { transform: "translateY(22%)" }];
 
 function Dimension() {
   return (
@@ -29,20 +32,34 @@ function Dimension() {
   );
 }
 
-type Props = { ref: Ref<HTMLElement>; stage: ReactNode };
+type Props = { ref: Ref<HTMLElement> };
 
-export function Hero({ ref, stage }: Props) {
+export function Hero({ ref }: Props) {
   const frame = useRef<HTMLDivElement>(null);
+  const photo = useRef<HTMLDivElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   useScrub(copy, lift, { track: frame, start: "top" });
+  useScrub(photo, drift, { track: frame, start: "top" });
   return (
     <section
       ref={ref}
-      className="relative flex min-h-svh items-end overflow-hidden bg-ink bg-stage text-white max-md:bg-stage-narrow"
+      className="relative flex min-h-svh items-end overflow-hidden bg-ink text-white"
       aria-label={hero.label}
     >
       <div ref={frame} className="absolute inset-0">
-        {stage}
+        <div ref={photo} className="absolute inset-0">
+          <Img
+            image={hero.image}
+            alt={hero.alt}
+            priority
+            className="size-full object-cover motion-safe:animate-push lag-900 max-md:object-hero"
+          />
+        </div>
+        <div className="pointer-events-none absolute inset-0 bg-hero-veil max-md:bg-hero-veil-narrow" />
+        <p className="absolute right-gut bottom-hero grid justify-items-end gap-1 text-11.5 tracking-6 text-on-dark-3 max-md:top-22 max-md:right-auto max-md:bottom-auto max-md:left-gut max-md:justify-items-start motion-safe:animate-fade lag-2600">
+          <span className="text-sky">{hero.caption.place}</span>
+          <span>{hero.caption.text}</span>
+        </p>
       </div>
       <span
         aria-hidden="true"

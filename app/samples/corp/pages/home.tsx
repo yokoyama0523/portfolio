@@ -16,7 +16,6 @@ import { useDarkBeneath } from "../hooks/useDarkBeneath";
 import { useScrolledPast } from "../hooks/useScrolledPast";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import { useTucked } from "../hooks/useTucked";
-import { LatheStage } from "../lathe/LatheStage";
 import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
@@ -37,7 +36,7 @@ export default function CorpHome() {
       <Opening />
       <Header tone={solid ? (dark ? "night" : "day") : "clear"} tucked={tucked} />
       <main>
-        <Hero ref={hero} stage={<LatheStage />} />
+        <Hero ref={hero} />
         <Statement />
         <Biz />
         <Tech />
