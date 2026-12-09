@@ -6,10 +6,12 @@ import { Equip } from "../components/home/Equip";
 import { Footer } from "../components/home/Footer";
 import { Header } from "../components/home/Header";
 import { Hero } from "../components/home/Hero";
+import { Materials } from "../components/home/Materials";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
 import { useScrolledPast } from "../hooks/useScrolledPast";
+import { useTucked } from "../hooks/useTucked";
 import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
@@ -22,11 +24,13 @@ const HEADER_HEIGHT = 70;
 export default function CorpHome() {
   const hero = useRef<HTMLElement>(null);
   const solid = useScrolledPast(hero, HEADER_HEIGHT);
+  const tucked = useTucked(hero, HEADER_HEIGHT);
   return (
     <>
-      <Header solid={solid} />
+      <Header solid={solid} tucked={tucked} />
       <main data-smooth-scroll>
         <Hero ref={hero} />
+        <Materials />
         <Biz />
         <Tech />
         <Equip />
