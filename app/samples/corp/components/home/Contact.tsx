@@ -45,7 +45,7 @@ function Marquee() {
         {[0, 1].map((copy) => (
           <span
             key={copy}
-            className="flex-none pr-16 font-min text-marquee leading-none font-bold tracking-6 text-outline"
+            className="flex-none pr-16 font-min text-marquee leading-tight font-bold tracking-6 text-outline"
           >
             {contact.marquee}
             <span className="pl-16">{contact.marquee}</span>

@@ -232,7 +232,7 @@ export const home = {
   },
   contact: {
     id: "contact",
-    title: ["図面を送るだけで、", "3営業日以内に見積もります。"],
+    title: ["図面を送るだけで、", ["3営業日以内に", "見積もります。"]],
     text: "材質・数量・納期をひとこと添えてください。製作が難しい形状は、その理由と代わりの案を一緒に返します。",
     formatsLabel: "対応形式",
     formats: "DXF・STEP・IGES・PDF・手書きのスケッチ",
