@@ -1,11 +1,11 @@
-import { image } from "../assets";
+import { image, wideImage } from "../assets";
 
 export const aboutPage = {
   meta: { title: "私たちについて｜株式会社ミナト精機", slug: "about/" },
   title: "私たちについて",
   lead: "横浜の金沢区で、医療機器や半導体製造装置の部品をつくっている会社です。どんな考えでものをつくっているのかをお伝えします。",
-  image: image("floor.jpg"),
-  alt: "マシニングセンタが並ぶミナト精機の第一棟",
+  image: wideImage("shop.jpg"),
+  alt: "始業前の第一棟。マシニングセンタが並び、奥を作業者が歩いている",
   philosophy: {
     title: [["図面の外側まで、"], ["責任を持つ。"]],
     body: [
@@ -17,8 +17,8 @@ export const aboutPage = {
   message: {
     title: "代表あいさつ",
     name: "代表取締役　港 健一",
-    image: image("eq-lathe.jpg"),
-    alt: "創業のころから使い続けている旋盤の後継機",
+    image: image("hands.jpg"),
+    alt: "マイクロメーターで部品の寸法を測る手元",
     body: [
       "ミナト精機は1968年、祖父が中古の旋盤2台で始めた工場です。当時から変わらないのは、頼まれた部品を、頼まれた以上の出来で返すという姿勢です。",
       "いまは86人の社員と、50台を超える機械があります。それでも、一つひとつの部品を誰がつくり、誰が測ったのかは、すべて記録に残しています。",
