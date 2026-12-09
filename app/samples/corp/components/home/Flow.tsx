@@ -25,6 +25,7 @@ export function Flow() {
       ref={pin}
       id={flow.id}
       aria-label={flow.label}
+      data-surface="dark"
       className="relative h-flow bg-ink text-white motion-reduce:h-auto"
     >
       <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden motion-reduce:static motion-reduce:h-auto motion-reduce:py-sec">

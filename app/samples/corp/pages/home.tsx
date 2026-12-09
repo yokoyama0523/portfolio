@@ -12,6 +12,7 @@ import { Statement } from "../components/home/Statement";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
+import { useDarkBeneath } from "../hooks/useDarkBeneath";
 import { useScrolledPast } from "../hooks/useScrolledPast";
 import { useSmoothScroll } from "../hooks/useSmoothScroll";
 import { useTucked } from "../hooks/useTucked";
@@ -29,11 +30,12 @@ export default function CorpHome() {
   const hero = useRef<HTMLElement>(null);
   const solid = useScrolledPast(hero, HEADER_HEIGHT);
   const tucked = useTucked(hero, HEADER_HEIGHT);
+  const dark = useDarkBeneath(HEADER_HEIGHT / 2);
   useSmoothScroll();
   return (
     <>
       <Opening />
-      <Header solid={solid} tucked={tucked} />
+      <Header tone={solid ? (dark ? "night" : "day") : "clear"} tucked={tucked} />
       <main>
         <Hero ref={hero} stage={<LatheStage />} />
         <Statement />

@@ -21,7 +21,6 @@
   --color-line-strong: #cfd4da;
   --color-err: #b4432b;
   --color-drop: #eef3ff;
-  --color-veil: rgb(255 255 255 / 0.92);
   --color-shade: rgb(0 0 0 / 0.5);
   --color-on-dark: rgb(255 255 255 / 0.85);
   --color-on-dark-2: rgb(255 255 255 / 0.75);
@@ -168,7 +167,7 @@
   --default-transition-timing-function: ease;
   --ease-precise: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-shutter: cubic-bezier(0.76, 0, 0.24, 1);
-  --transition-property-header: color, background, translate;
+  --transition-property-header: color, background, border-color, translate;
   --transition-property-bg: background;
   --transition-property-clip: clip-path;
 
