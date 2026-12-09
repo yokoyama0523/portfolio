@@ -18,14 +18,12 @@ export const home = {
   quoteLabel: "図面で見積もる",
   hero: {
     label: "紹介",
-    image: image("hero.jpg"),
     figure: "0.002",
     unit: "mmを、",
     tolerance: "±0.002",
     second: "当たり前にする仕事。",
     lead: "医療機器・半導体製造装置・光学機器の部品を、試作1個から量産まで。図面の公差より一桁厳しい社内基準で、横浜の工場から出荷しています。",
     meta: ["横浜市金沢区", "精密切削・金型・装置組立", "創業 1968年"],
-    scroll: { label: "スクロール", href: "#materials" },
   },
   materials: {
     id: "materials",

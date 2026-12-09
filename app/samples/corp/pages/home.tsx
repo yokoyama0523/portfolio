@@ -12,6 +12,7 @@ import { Works } from "../components/home/Works";
 import { home } from "../content/home";
 import { useScrolledPast } from "../hooks/useScrolledPast";
 import { useTucked } from "../hooks/useTucked";
+import { LatheStage } from "../lathe/LatheStage";
 import type { ChromeHandle } from "../lib/chrome";
 import { pageMeta } from "../lib/meta";
 
@@ -29,7 +30,7 @@ export default function CorpHome() {
     <>
       <Header solid={solid} tucked={tucked} />
       <main data-smooth-scroll>
-        <Hero ref={hero} />
+        <Hero ref={hero} stage={<LatheStage />} />
         <Materials />
         <Biz />
         <Tech />
