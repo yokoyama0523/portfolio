@@ -142,24 +142,9 @@
   --container-login: 400px;
   --container-gauge: 12rem;
 
-  --background-image-stage: radial-gradient(
-    ellipse 62% 58% at 64% 42%,
-    #2b2f36 0%,
-    #1a1c20 48%,
-    #111 100%
-  );
-  --background-image-stage-narrow: radial-gradient(
-    ellipse 95% 42% at 50% 34%,
-    #2b2f36 0%,
-    #1a1c20 55%,
-    #111 100%
-  );
-  --background-image-hero-veil: linear-gradient(
-    0deg,
-    rgb(17 17 17 / 0.92) 0%,
-    rgb(17 17 17 / 0.6) 26%,
-    rgb(17 17 17 / 0) 52%
-  );
+  --background-image-hero-veil:
+    linear-gradient(180deg, rgb(17 17 17 / 0.55) 0%, rgb(17 17 17 / 0) 18%),
+    linear-gradient(0deg, rgb(17 17 17 / 0.92) 0%, rgb(17 17 17 / 0.6) 26%, rgb(17 17 17 / 0) 52%);
   --background-image-hero-veil-narrow:
     linear-gradient(180deg, rgb(17 17 17 / 0.9) 0%, rgb(17 17 17 / 0.72) 24%, rgb(17 17 17 / 0) 36%),
     linear-gradient(0deg, rgb(17 17 17 / 0.92) 0%, rgb(17 17 17 / 0.6) 26%, rgb(17 17 17 / 0) 52%);
@@ -171,7 +156,7 @@
   --transition-property-bg: background;
   --transition-property-clip: clip-path;
 
-  --object-position-hero: 72% 50%;
+  --object-position-hero: 86% 50%;
   --grid-template-columns-one: 1fr;
   --grid-template-columns-two: 1fr 1fr;
   --grid-template-columns-three: repeat(3, 1fr);
@@ -214,6 +199,8 @@
     backwards;
   --animate-marquee: marquee var(--tw-animation-duration, 48s) linear infinite;
   --animate-cue: cue var(--tw-animation-duration, 2.4s) cubic-bezier(0.76, 0, 0.24, 1) infinite;
+  --animate-push: push var(--tw-animation-duration, 11s) cubic-bezier(0.22, 0.61, 0.36, 1)
+    var(--tw-animation-delay, 0s) backwards;
 
   @keyframes rise {
     from {
@@ -282,6 +269,12 @@
     }
     100% {
       opacity: 0;
+    }
+  }
+
+  @keyframes push {
+    from {
+      scale: 1.16;
     }
   }
 
