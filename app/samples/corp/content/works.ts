@@ -172,7 +172,7 @@ export const works = [
     tolerance: "真円度 0.001mm",
     volume: "月200個",
     process: ["旋削", "熱処理の手配", "円筒研削"],
-    image: image("cnc.jpg"),
+    image: image("sleeve.jpg"),
     alt: "焼入れのあとに研削で仕上げたスリーブ",
     summary:
       "高速で回る軸を支える筒です。真円度は0.001mm。焼入れで硬くしたあと、研削で仕上げます。",
