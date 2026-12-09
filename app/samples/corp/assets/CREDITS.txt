@@ -1,4 +1,4 @@
-hero.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
+wide/hero.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 cnc.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 robot.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
 floor.jpg	Google Gemini（画像生成AI）	https://gemini.google.com/
