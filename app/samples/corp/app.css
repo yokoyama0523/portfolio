@@ -188,17 +188,19 @@
 }
 
 @utility frame-narrow {
-  --frame-x: 6%;
+  --frame-l: var(--spacing-gut);
+  --frame-r: var(--spacing-gut);
   --frame-b: 36%;
 }
 
 @utility frame-wide {
-  --frame-x: 24%;
-  --frame-b: 26%;
+  --frame-l: calc(var(--spacing-gut) + (100% - 2 * var(--spacing-gut)) * 7 / 12);
+  --frame-r: var(--spacing-gut);
+  --frame-b: 22%;
 }
 
 @utility clip-frame {
-  clip-path: inset(0% var(--frame-x) var(--frame-b) var(--frame-x));
+  clip-path: inset(0% var(--frame-r) var(--frame-b) var(--frame-l));
 }
 
 @utility palt-tnum {

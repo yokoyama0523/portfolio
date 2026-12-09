@@ -6,7 +6,7 @@ import { Reveal } from "../Reveal";
 import { Phrases } from "../site/Phrases";
 
 const open: Keyframe[] = [
-  { clipPath: "inset(0% var(--frame-x) var(--frame-b) var(--frame-x))" },
+  { clipPath: "inset(0% var(--frame-r) var(--frame-b) var(--frame-l))" },
   { clipPath: "inset(0% 0% 0% 0%)" },
 ];
 
@@ -46,7 +46,7 @@ export function Hero() {
         <div className="sticky top-0 h-svh overflow-hidden">
           <div
             ref={frame}
-            className="frame-narrow md:frame-wide absolute inset-0 motion-safe:clip-frame"
+            className="frame-narrow lg:frame-wide absolute inset-0 motion-safe:clip-frame"
           >
             <div ref={photo} className="size-full motion-safe:scale-118">
               <Img
