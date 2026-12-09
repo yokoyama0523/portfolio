@@ -253,12 +253,6 @@
   }
 }
 
-@keyframes marquee {
-  to {
-    translate: -50% 0;
-  }
-}
-
 @custom-variant dark (&:is(.dark *));
 @custom-variant legend (&[data-variant="legend"]);
 @custom-variant vertical (&[data-orientation="vertical"]);
@@ -408,15 +402,6 @@
   @media (prefers-reduced-motion: no-preference) {
     &:where([data-seen="true"] *):not(:where([data-seen="false"] *)) {
       animation: sweep 1.8s var(--ease-shutter) 0.1s backwards;
-    }
-  }
-}
-
-@utility marquee-track {
-  @media (prefers-reduced-motion: no-preference) {
-    animation: marquee 64s linear infinite;
-    &:where([data-paused="true"]) {
-      animation-play-state: paused;
     }
   }
 }

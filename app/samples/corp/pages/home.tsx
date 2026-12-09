@@ -6,7 +6,6 @@ import { Equip } from "../components/home/Equip";
 import { Footer } from "../components/home/Footer";
 import { Header } from "../components/home/Header";
 import { Hero } from "../components/home/Hero";
-import { Materials } from "../components/home/Materials";
 import { Tech } from "../components/home/Tech";
 import { Works } from "../components/home/Works";
 import { home } from "../content/home";
@@ -31,7 +30,6 @@ export default function CorpHome() {
       <Header solid={solid} tucked={tucked} />
       <main data-smooth-scroll>
         <Hero ref={hero} stage={<LatheStage />} />
-        <Materials />
         <Biz />
         <Tech />
         <Equip />
