@@ -12,8 +12,8 @@ import { SectionTitle } from "./SectionTitle";
 const { contact } = home;
 
 const tones = {
-  solid: "bg-white font-bold text-ink",
-  outline: "",
+  solid: "bg-white font-bold text-ink before:bg-blue hover:text-white focus-visible:text-white",
+  outline: "before:bg-white hover:text-ink focus-visible:text-ink",
 };
 
 function ContactLink({
@@ -28,7 +28,7 @@ function ContactLink({
   return (
     <Link
       className={cn(
-        "block border border-white px-7 py-4 text-center text-13 tracking-8",
+        "relative isolate block overflow-hidden border border-white px-7 py-4 text-center text-13 tracking-8 transition-colors duration-500 ease-precise before:absolute before:inset-0 before:-z-1 before:origin-left before:scale-x-0 before:transition-transform before:duration-500 before:ease-precise hover:before:scale-x-100 focus-visible:before:scale-x-100",
         tones[tone],
       )}
       to={to}
